@@ -6,9 +6,13 @@ def reflect(db, q, mode):
     start = monotonic()
     helped = False
     while True:
-        line = input("声に出すか手元で書き、完了したらEnter（? / :s / :q）> ").strip()
+        line = input("声に出すか手元で書き、完了したらEnter（? / :s / :q / :a 解答例）> ").strip()
         if line in (":q", ":s"):
             return line
+        if line == ":a":
+            print("解答例", q.answers[1], q.why)
+            record(db, q, False, True, monotonic() - start, mode + "/自己評価")
+            return "review"
         if line != "?":
             break
         print(q.hint)
