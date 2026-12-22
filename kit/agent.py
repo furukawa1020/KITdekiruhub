@@ -76,6 +76,7 @@ def overview(db, day):
 
 
 class Session:
+    exam = False
     def __init__(self, db, request, day=None):
         self.day = day or date.today()
         self.request = request
@@ -139,8 +140,11 @@ class Session:
             ok = correct(answer, q.answers)
         else:
             ok = bool(rating)
-        self.elapsed = monotonic() - self.opened
-        self.attempt = record(db, q, ok, self.helped, monotonic()-self.started, mode, self.day)
+        end = self.submitted if self.exam else monotonic()
+        self.elapsed = end - self.opened
+        if self.exam:
+            ok = ok and self.elapsed <= self.limit*60
+        self.attempt = record(db, q, ok, self.helped, end-self.started, mode, self.day)
         from kit.training.confidence import save
         save(db, self.attempt, self.confidence)
         self.current = None

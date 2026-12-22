@@ -55,7 +55,7 @@ class Editor:
         self.code.insert("1.0", app.drafts.get(q.id, "# Python  /  Read stdin and print the answer\n"))
         self.code.bind("<<Modified>>", self.changed)
         self.code.edit_modified(False)
-        if drafts.read(q.id) is not None:
+        if not self.session.exam and drafts.read(q.id) is not None:
             button(frame(box, pady=4), "前回の下書きを開く", self.restore)
         self.code.focus_set()
         row = frame(box, pady=10)
@@ -117,6 +117,8 @@ class Editor:
                 "内容を確認した自分の解答ですか？", parent=self.app.root):
             return
         self.action = action
+        if action == "submit" and self.session.exam:
+            self.session.submitted = monotonic()
         source = self.save() if action == "submit" else self.code.get("1.0", "end-1c")
         self.running = True
         self.code.configure(state="disabled")
@@ -146,6 +148,9 @@ class Editor:
         if self.action == "sample":
             self.result.config(text=error or "入力例を通過しました。本提出はまだです。")
             return
+        if self.session.exam:
+            self.session.exam_error = error
+            return self.finish(not error)
         if error:
             self.result.config(text=error + "\n修正して再提出するか、復習に回せます。")
             if self.failure_id is None:
@@ -178,5 +183,5 @@ class Editor:
                 s.estimated += self.q.mins
                 ok, when = False, schedule(history(db))[self.q.id]
             else:
-                ok, when = self.session.finish(db, rating=passed, mode="desktop/judge")
+                ok, when = self.session.finish(db, rating=passed, mode="exam/code" if self.session.exam else "desktop/judge")
         self.app.feedback(self.q, ok, when)
