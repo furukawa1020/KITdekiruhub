@@ -21,6 +21,9 @@ LABELS["hash"] = "ハッシュ表"
 PREFIXES["prefix"] = "prefix"
 LABELS["prefix"] = "累積和"
 
+PREFIXES["pointer"] = "window"
+LABELS["window"] = "窓とポインタ"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
