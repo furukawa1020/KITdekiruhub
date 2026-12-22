@@ -1,0 +1,10 @@
+form1|english|1|1|Please respond ___ to this message. (prompt / promptly)|promptly|修飾されるのは動詞 respond。|動作の仕方を示す副詞 promptly。形容詞 prompt は a prompt reply で使う。
+form2|english|1|1|The new policy has improved employee ___. (satisfy / satisfaction)|satisfaction|improved の目的語が必要。|employee satisfaction は従業員満足度。satisfy は動詞。
+form3|english|1|1|The instructions were surprisingly ___. (clear / clearly)|clear|were の補語を探す。|状態を表す形容詞 clear。surprisingly は clear の程度を表す。
+form4|english|1|1|We need a ___ estimate. (rely / reliable)|reliable|冠詞と名詞の間。|名詞 estimate を修飾する形容詞。rely は rely on のように使う動詞。
+form5|english|2|1|The system runs ___ during peak hours. (smooth / smoothly)|smoothly|runs の様子を説明。|動作の仕方を表す副詞。a smooth transition の smooth は形容詞。
+form6|english|2|1|All ___ must bring photo identification. (apply / applicants)|applicants|本人確認書類を持参するのは人。|助動詞 must より前に主語が必要。applications は申請書。
+form7|english|2|1|The manager approved the ___ of new equipment. (purchase / purchased)|purchase|the ___ of の名詞を選ぶ。|purchase は名詞でも使える。the purchase of ... は購入という行為。
+form8|english|2|1|The results are ___ different. (significant / significantly)|significantly|different は形容詞。|形容詞を修飾する副詞が必要。形容詞 significant なら a significant difference。
+form9|english|2|1|Please ___ the form before submitting it. (completion / complete)|complete|Please の次は命令の動詞。|complete を動詞として使い、書類を完成させる。
+form10|english|3|1|The device is designed for ___ of use. (ease / easily)|ease|前置詞 for が率いる句の中心。|ease of use は使いやすさ。easily は副詞。

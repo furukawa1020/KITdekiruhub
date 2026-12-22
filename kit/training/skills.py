@@ -51,6 +51,9 @@ LABELS["debug"] = "バグ発見"
 PREFIXES["work"] = "words"
 LABELS["words"] = "文脈語彙"
 
+PREFIXES["form"] = "form"
+LABELS["form"] = "品詞"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
