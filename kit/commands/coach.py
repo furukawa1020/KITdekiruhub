@@ -6,7 +6,7 @@ from kit.db import connect
 from kit.history import history
 from .budget import minutes
 from .practice import ask
-from .today import plan
+from .today import plan, options, time_limit
 
 
 def session(db, limit=None, focus=None):
@@ -17,8 +17,8 @@ def session(db, limit=None, focus=None):
         limit = max(0, minutes(db, today) - spent)
     start = monotonic()
     tried = set()
-    total = passed = 0
-    while (remaining := limit - int((monotonic() - start) / 60)) > 0:
+    total = passed = estimated = 0
+    while (remaining := limit - max(estimated, int((monotonic() - start) / 60))) > 0:
         choices = plan(db, today, remaining, tried, focus)
         if not choices:
             print("今日の候補はここまで。")
@@ -31,6 +31,7 @@ def session(db, limit=None, focus=None):
             break
         if result == ":s":
             continue
+        estimated += q.mins
         total += 1
         passed += result == "pass"
     print(f"今回の自力正解 {passed}/{total}問 ｜ review --all で復習予定を確認")
@@ -38,8 +39,8 @@ def session(db, limit=None, focus=None):
 
 def run(args):
     with connect() as db:
-        session(db, args.minutes)
+        session(db, time_limit(args), args.focus)
 
 
 def register(group):
-    command(group, "coach", "正誤に応じて次の問題を選ぶ", run).add_argument("--minutes", type=int)
+    options(command(group, "coach", "正誤に応じて次の問題を選ぶ", run))

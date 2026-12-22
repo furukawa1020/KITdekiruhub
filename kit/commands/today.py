@@ -67,8 +67,23 @@ def show(items):
 
 def run(args):
     with connect() as db:
-        show(plan(db, date.today(), args.minutes))
+        show(plan(db, date.today(), time_limit(args), focus=args.focus))
+
+
+def options(parser):
+    duration = parser.add_mutually_exclusive_group()
+    duration.add_argument("--minutes", type=int, help="今回の時間枠（分）")
+    duration.add_argument("--quick", action="store_true", help="5分だけ")
+    parser.add_argument("--focus", choices=SUBJECTS, help="今回に限りこの科目に集中")
+
+
+def time_limit(args):
+    if args.quick:
+        return 5
+    if args.minutes is not None and not 0 <= args.minutes <= 1440:
+        raise ValueError("0〜1440分で指定してください")
+    return args.minutes
 
 
 def register(group):
-    command(group, "today", "今日の問題と選んだ理由", run).add_argument("--minutes", type=int)
+    options(command(group, "today", "今日の問題と選んだ理由", run))

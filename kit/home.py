@@ -10,7 +10,7 @@ from kit.commands.today import plan
 
 ACTIONS = {
     "1": ("今日の演習", ["coach"]),
-    "2": ("5分だけ", ["coach", "--minutes", "5"]),
+    "2": ("5分だけ", ["coach", "--quick"]),
     "3": ("基礎診断", ["diagnose"]),
     "4": ("復習", ["review", "--start"]),
     "5": ("研究面接", ["oral"]),
