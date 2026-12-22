@@ -15,6 +15,9 @@ ORIGINAL["warm2"] = "grammar"
 PREFIXES = {"vocab": "words", "gram": "grammar", "read": "reading", "talk": "talk"}
 
 
+PREFIXES["hash"] = "hash"
+LABELS["hash"] = "ハッシュ表"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
