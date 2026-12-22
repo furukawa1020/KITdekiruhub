@@ -54,3 +54,11 @@ class Training(Case):
             record(db, q, True)
             record(db, new, True)
             self.assertEqual(transfer_results(history(db)), {new.id: True})
+
+    def test_diagnosis(self):
+        from kit.training.select import diagnosis
+        picked = diagnosis([], 12)
+        self.assertEqual({q.subject for q in picked}, {"english", "code"})
+        self.assertLessEqual(sum(q.mins for q in picked), 12)
+        self.assertEqual(len(set(skill(q.id, q.subject) for q in picked)), len(picked))
+        self.assertNotIn(picked[0], diagnosis([], 12, [picked[0].id]))
