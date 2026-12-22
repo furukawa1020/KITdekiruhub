@@ -1,0 +1,10 @@
+verb1|english|1|1|One of the files ___ missing. (is / are)|is|主語の中心は One。|of the files は修飾。中心が単数なので is。
+verb2|english|1|1|We ___ the order yesterday. (receive / received)|received|yesterday に注目。|過去の特定時点の出来事には過去形。
+verb3|english|1|1|The list of participants ___ on the desk. (is / are)|is|リストはいくつあるか。|of 以下を外して The list is と考える。
+verb4|english|1|1|Please wait until the manager ___. (returns / will return)|returns|未来の時を表す副詞節。|until に続く未来の出来事は通常現在形を使う。
+verb5|english|2|1|The company ___ here since 2019. (has operated / operated)|has operated|今も営業中。|過去の開始から今までの継続を現在完了で示す。
+verb6|english|2|1|By the time I arrived, the meeting ___ already ended. (had / has)|had|到着した時より前。|過去を基準にさらに過去の出来事を示す過去完了。
+verb7|english|2|1|The results of the survey ___ encouraging. (was / were)|were|survey に引かれない。|中心の results は複数なので were。
+verb8|english|2|1|Neither of the two proposals ___ acceptable in formal written English. (is / be)|is|現在形の述語が必要。|neither を主語に取る通常の文。単独の原形 be は述語になれない。
+verb9|english|2|1|The equipment ___ every month. (is inspected / inspect)|is inspected|点検を受ける側が主語。|equipment は不可算名詞。習慣的な受動態なので is inspected。
+verb10|english|3|1|If the figures ___ revised tomorrow, we will update the report. (are / will be)|are|条件の if 節。|未来の条件は現在形の受動態で表す。

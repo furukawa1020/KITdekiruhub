@@ -57,6 +57,9 @@ LABELS["form"] = "品詞"
 PREFIXES["link"] = "link"
 LABELS["link"] = "前置詞と接続"
 
+PREFIXES["verb"] = "verb"
+LABELS["verb"] = "主語と時制"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
