@@ -11,7 +11,7 @@ from kit.training.debug import advice
 from kit.history import record
 
 from kit.commands.codebook import CASES
-from kit.commands.judge import check
+from kit.commands.judge import check, execute
 from kit.db import home, connect
 
 
@@ -25,6 +25,14 @@ def evaluate(key, source, sample=False):
             if message:
                 return f"ケース {index}  {message}\n入力例\n{stdin}\n{advice(message)}"
     return None
+
+
+def experiment(source, data):
+    with TemporaryDirectory() as folder:
+        program = Path(folder) / "scratch.py"
+        program.write_text(source, encoding="utf-8")
+        ok, result = execute(program, data)
+        return "出力　" + (result or "（空）") if ok else result
 
 
 class Editor:
@@ -51,7 +59,21 @@ class Editor:
         self.run_button = button(row, "保存して採点", self.run, INK, GREEN)
         button(row, "入力例で試す", lambda: self.run("sample"))
         button(row, "下書きを保存", self.save)
+        button(row, "自分の入力", self.custom_input)
         self.result = label(box, "自分で書いたコードだけを実行してください。", 14, PURPLE)
+
+    def custom_input(self):
+        from kit.desktop import frame, button, label
+        if hasattr(self, "stdin"):
+            self.stdin.focus_set()
+            return
+        panel = frame(self.box, pady=5)
+        label(panel, "標準入力（改行可）。この実行は採点しません。", 14)
+        self.stdin = tk.Text(panel, height=3, width=36, font=("Consolas", -15))
+        self.stdin.pack(fill="x")
+        self.stdin.insert("1.0", CASES[self.q.id][0][0])
+        button(frame(panel), "入力を試す", lambda: self.run("custom"))
+        self.stdin.focus_set()
 
     def indent(self, event):
         self.code.insert("insert", "    ")
@@ -88,7 +110,10 @@ class Editor:
         self.run_button.configure(state="disabled")
         self.result.config(text="採点中… この画面でお待ちください。")
         executor = ThreadPoolExecutor(max_workers=1)
-        self.future = executor.submit(evaluate, self.q.id, source, action == "sample")
+        if action == "custom":
+            self.future = executor.submit(experiment, source, self.stdin.get("1.0", "end-1c"))
+        else:
+            self.future = executor.submit(evaluate, self.q.id, source, action == "sample")
         executor.shutdown(wait=False)
         self.app.root.after(80, self.done)
 
@@ -102,6 +127,9 @@ class Editor:
         self.code.configure(state="normal")
         self.run_button.configure(state="normal")
         error = self.future.result()
+        if self.action == "custom":
+            self.result.config(text=error)
+            return
         if self.action == "sample":
             self.result.config(text=error or "入力例を通過しました。本提出はまだです。")
             return

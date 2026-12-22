@@ -12,7 +12,7 @@ from kit.history import record
 from .codebook import CASES
 
 
-def check(path, stdin, expected, timeout=2):
+def execute(path, stdin, timeout=2):
     path = Path(path).resolve(strict=True)
     if path.suffix != ".py" or not path.is_file():
         raise ValueError("自分で作成した .py ファイルを指定してください")
@@ -23,15 +23,24 @@ def check(path, stdin, expected, timeout=2):
                                   input=(stdin + "\n").encode(), stdout=stdout, stderr=stderr,
                                   timeout=timeout, check=False)
         except subprocess.TimeoutExpired:
-            return "時間超過"
+            return False, "時間超過"
         if proc.returncode:
             stderr.seek(0)
-            return "実行エラー " + stderr.read(800).decode(errors="replace").strip()
+            return False, "実行エラー " + stderr.read(800).decode(errors="replace").strip()
         stdout.seek(0)
         output = stdout.read(4097)
         actual = output.decode(errors="replace").strip()
-        if len(output) > 4096 or actual != expected:
-            return f"不一致 ｜ 期待 {expected!r} / 実際 {actual[:100]!r}"
+        if len(output) > 4096:
+            return False, "出力上限 4096 バイトを超えました"
+        return True, actual
+
+
+def check(path, stdin, expected, timeout=2):
+    success, actual = execute(path, stdin, timeout)
+    if not success:
+        return actual
+    if actual != expected:
+        return f"不一致 ｜ 期待 {expected!r} / 実際 {actual[:100]!r}"
     return None
 
 
