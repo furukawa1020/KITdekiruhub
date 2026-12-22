@@ -215,8 +215,6 @@ class Desktop:
         from kit.training.codeexam import CodeExam
         with connect() as db:
             self.session = CodeExam(db)
-        for q in self.session.tasks:
-            self.drafts.pop(q.id, None)
         self.next_question()
 
     def train(self, kind="daily", limit=None):
@@ -284,7 +282,10 @@ class Desktop:
             self.answer.bind("<Return>", lambda e: self.submit())
         row = frame(box, pady=(8, 0))
         if not s.exam:
-            self.hint_button = button(row, "ヒント", self.hint)
+            if transcript(q):
+                self.hint_button = self.player.script_button
+            else:
+                self.hint_button = button(row, "ヒント", self.hint)
             self.stage = 0
             button(row, "保留して次へ", self.next_question)
         button(row, "終了", self.end_session)
@@ -338,6 +339,8 @@ class Desktop:
         if s.exam:
             title = "時間内に全ケース通過" if ok else "時間切れ" if s.elapsed > 60*s.limit else "未通過"
         box = self.screen("", title, f"{SUBJECTS[q.subject]}    /    {q.id.upper()}")
+        if q.subject == "code" and not s.exam:
+            self.drafts.pop(q.id, None)
         if getattr(s, "exam_error", None):
             label(box, s.exam_error, 15, SUB)
         solution = q.answers[1] if q.answers[0] == "@self" else q.answers[0]
@@ -360,8 +363,11 @@ class Desktop:
         rule(box)
         label(box, f"次の復習は {when.month}月{when.day}日。今回の自力正解は {s.passed}/{s.total} 問です。")
         row = frame(box, pady=20)
-        button(row, "次へ  →", self.next_question, INK, GREEN)
-        button(row, "今日はここまで", self.end_session)
+        if not s.request.one and s.remaining > 0:
+            button(row, "次へ  →", self.next_question, INK, GREEN)
+            button(row, "今日はここまで", self.end_session)
+        else:
+            button(row, "今回のまとめへ", self.end_session, INK, GREEN)
 
         if q.subject in ("code", "english") and (not ok or s.helped or s.confidence == "勘"):
             from kit.training.mistakes import controls
