@@ -1,0 +1,8 @@
+bug1|trace|1|2|最後の要素も出したい。直す行番号は？\n1 a = [4,5,6]\n2 for i in range(len(a)-1):\n3     print(a[i])|2|range の上限を確認。|len(a) を上限にすれば 0,1,2 になる。
+bug2|trace|1|2|空のリストで IndexError の発生行は？\n1 a = []\n2 if len(a) >= 0:\n3     print(a[0])|3|長さ0でも条件が成立する。|3行目の参照で例外になる。原因の2行目を if a: に直す。
+bug3|trace|1|2|配列を降順に並べて返すつもり。実際の戻り値は？\n1 def order(a):\n2     return a.sort(reverse=True)|None|その場で変更するメソッドの戻り値。|sort は配列自体を変更し None を返す。別の配列を返すなら sorted を使う。
+bug4|trace|2|2|このコードの出力は？\n1 a = [[0]*2]*3\n2 a[0][1] = 4\n3 print(a[2][1])|4|各行は独立か。|同じ行を3回参照している。内包表記で行ごとにリストを生成すると解消。
+bug5|trace|2|3|a=[1,3] で無限ループ。左端の更新を直す行番号は？\n1 lo, hi = 0, 1\n2 while lo < hi:\n3     mid = (lo + hi) // 2\n4     if a[mid] < 3: lo = mid\n5     else: hi = mid|4|最初の mid と lo は同じ。|a[mid] が3未満なら候補外なので lo = mid + 1 とする。
+bug6|trace|2|2|全て負の列で誤る。a=[-7,-2] のとき出力される数は？\n1 best = 0\n2 for x in a: best = max(best,x)\n3 print(best)|0|0より大きな値はあるか。|初期値を a[0] にする。空配列が許されるなら例外処理を別に決める。
+bug7|trace|2|2|FIFO のつもりで a=[2,5,7] に a.pop() を使うと、取り出される値は？|7|既定では末尾から外す。|キューは古い要素を先に出す。deque.popleft() なら2。
+bug8|trace|3|3|この式は x=0 で何の例外になる？ 例外クラス名で回答。\n10/x > 2 and x != 0|ZeroDivisionError|短絡評価は左辺から。|x != 0 を先に置くとゼロ除算を避けられる。

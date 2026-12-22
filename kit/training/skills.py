@@ -45,6 +45,9 @@ LABELS["heap"] = "優先度付きキュー"
 PREFIXES["string"] = "scan"
 LABELS["scan"] = "基本走査"
 
+PREFIXES["bug"] = "debug"
+LABELS["debug"] = "バグ発見"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
