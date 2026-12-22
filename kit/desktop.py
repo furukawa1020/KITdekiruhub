@@ -253,7 +253,8 @@ class Desktop:
             button(row, "採点する", self.submit, INK, GREEN)
             self.answer.bind("<Return>", lambda e: self.submit())
         row = frame(box, pady=(8, 0))
-        button(row, "ヒント", self.hint)
+        self.hint_button = button(row, "ヒント", self.hint)
+        self.stage = 0
         button(row, "保留して次へ", self.next_question)
         button(row, "終了", self.home)
 
@@ -261,9 +262,17 @@ class Desktop:
         self.session.confidence = self.certainty.get()
 
     def hint(self):
-        if not self.session.helped:
+        from kit.training.hints import ladder
+        steps = ladder(self.session.current)
+        if self.stage < len(steps):
             self.session.helped = True
-            label(self.hint_area, self.session.current.hint, 17, PURPLE, True, pady=12)
+            title, tip = steps[self.stage]
+            label(self.hint_area, f"{title}　{tip}", 16, PURPLE, True, pady=5)
+            self.stage += 1
+            if self.stage < len(steps):
+                self.hint_button.configure(text="次のヒント")
+            else:
+                self.hint_button.configure(state="disabled")
 
     def rubric(self):
         q = self.session.current
