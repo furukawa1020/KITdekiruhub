@@ -1,0 +1,136 @@
+"""Small, deterministic cross-checks. Prefer exhaustive answers to a second fast solution."""
+from functools import lru_cache
+from itertools import combinations, permutations
+from random import Random
+
+
+def line(a):
+    return " ".join(map(str, a))
+
+
+def subsets(a):
+    return (c for n in range(len(a)+1) for c in combinations(a, n))
+
+
+@lru_cache(maxsize=256)
+def merge_cost(values):
+    if len(values) == 1:
+        return 0
+    return min(a+b+merge_cost(tuple(sorted([a+b]+[x for k, x in enumerate(values)
+                                               if k not in {i, j}])))
+               for (i, a), (j, b) in combinations(enumerate(values), 2))
+
+
+def sample(key, r):
+    n = r.randint(2, 6)
+    a = [r.randint(-3, 5) for _ in range(n)]
+    b = [abs(x)+1 for x in a]
+    t = r.randint(-3, 7)
+    k = r.randint(1, n)
+    text = "".join(r.choices("abcde", k=n))
+    segments = [a[i:j] for i in range(n) for j in range(i+1, n+1)]
+    if key == "code1":
+        return line(a), sum(x for x in a if not x % 2)
+    if key == "code2":
+        return text, next((x for x in text if text.count(x) == 1), "-1")
+    if key == "code3":
+        return f"{k}\n{line(a)}", max(sum(x) for x in segments if len(x) == k)
+    if key == "code4":
+        source = rest = "".join(r.choices("()[]", k=n*2))
+        while "()" in rest or "[]" in rest:
+            rest = rest.replace("()", "").replace("[]", "")
+        return source, "NO" if rest else "YES"
+    if key == "code5":
+        value = r.randint(1, 60)
+        best = min(i+j+value-6*i-4*j for i in range(value//6+1)
+                   for j in range(value//4+1) if 6*i+4*j <= value)
+        return str(value), best
+    if key in {"code6", "paths1"}:
+        edges = [pair for pair in combinations(range(n), 2) if r.random() < .38]
+        data = "\n".join([f"{n} {len(edges)}"] + [f"{u+1} {v+1}" for u, v in edges])
+        d = [[0 if u == v else n for u in range(n)] for v in range(n)]
+        for u, v in edges:
+            d[u][v] = d[v][u] = 1
+        for mid in range(n):
+            for i in range(n):
+                for j in range(n):
+                    d[i][j] = min(d[i][j], d[i][mid]+d[mid][j])
+        if key == "code6":
+            return data, d[0][-1] if d[0][-1] < n else -1
+        return data, len({tuple(x < n for x in row) for row in d})
+    if key == "paths2":
+        grid = ["".join(r.choices("..#", k=n)) for _ in range(n)]
+        grid[0], grid[-1] = "."+grid[0][1:], grid[-1][:-1]+"."
+        d = {(0, 0): 0}
+        for _ in range(n*n):
+            for (i, j), dist in list(d.items()):
+                for y, x in ((i+1,j), (i-1,j), (i,j+1), (i,j-1)):
+                    if 0 <= y < n and 0 <= x < n and grid[y][x] == ".":
+                        d[y, x] = min(d.get((y, x), n*n), dist+1)
+        return "\n".join([f"{n} {n}", *grid]), d.get((n-1, n-1), -1)
+    if key == "hash1":
+        return f"{t}\n{line(a)}", "YES" if any(sum(p) == t for p in combinations(a, 2)) else "NO"
+    if key == "hash2":
+        return line(a), sum(x == y for x, y in combinations(a, 2))
+    if key == "prefix1":
+        return f"{n} 2\n{line(a)}\n1 {k}\n{k} {n}", f"{sum(a[:k])}\n{sum(a[k-1:])}"
+    if key == "prefix2":
+        return f"{t}\n{line(a)}", sum(sum(x) == t for x in segments)
+    if key == "pointer1":
+        return f"{k}\n{line(sorted(a))}", sum(abs(x-y) <= k for x, y in combinations(a, 2))
+    if key == "pointer2":
+        return f"{3*k}\n{line(b)}", min((j-i for i, j in combinations(range(n+1), 2)
+                                          if sum(b[i:j]) >= 3*k), default=0)
+    if key == "binary1":
+        return f"{t}\n{line(sorted(a))}", sum(x < t for x in a)
+    if key == "binary2":
+        cuts = combinations(range(1, n), k-1)
+        return f"{k}\n{line(b)}", min(max(sum(b[i:j]) for i, j in zip((0, *c), (*c, n))) for c in cuts)
+    if key == "stack1":
+        rest = text
+        while True:
+            i = next((i for i in range(len(rest)-1) if rest[i] == rest[i+1]), None)
+            if i is None:
+                return text, rest or "EMPTY"
+            rest = rest[:i]+rest[i+2:]
+    if key == "stack2":
+        return "\n".join([str(2*n+1)]+[f"+ {x}" for x in b]+["-"]*(n+1)), "\n".join(map(str, b))+"\nEMPTY"
+    if key == "greedy1":
+        intervals = sorted((x, x+r.randint(1, 5)) for x in a)
+        data = "\n".join([str(n)] + [line(p) for p in intervals])
+        return data, max(len(s) for s in subsets(intervals) if all(x[1] <= y[0] for x, y in zip(s, s[1:])))
+    if key == "greedy2":
+        return line(b), min(sum(sum(p[:i]) for i in range(n)) for p in permutations(b))
+    if key == "dp1":
+        return line(a), max(sum(a[i] for i in s) for s in subsets(range(n))
+                            if all(j-i > 1 for i, j in zip(s, s[1:])))
+    if key == "dp2":
+        routes = [(0, *s, n-1) for s in subsets(range(1, n-1))]
+        return line(b), min(sum(abs(b[i]-b[j]) for i, j in zip(s, s[1:]))
+                            for s in routes if all(j-i <= 2 for i, j in zip(s, s[1:])))
+    if key == "heap1":
+        return f"{k}\n{line(a)}", max(map(sum, combinations(a, k)))
+    if key == "heap2":
+        return line(b), merge_cost(tuple(b))
+    if key == "string1":
+        return text, max(j-i for i, j in combinations(range(n+1), 2) if len(set(text[i:j])) == 1)
+    if key == "string2":
+        target = "".join(r.choices(text, k=k))
+        return f"{text}\n{target}", "YES" if tuple(target) in subsets(text) else "NO"
+    raise KeyError(key)
+
+
+def expand(cases, seed=724, count=4):
+    expanded = {}
+    for key, original in cases.items():
+        r = Random(f"{seed}/{key}")
+        pool = dict(original)
+        for _ in range(count*20):
+            data, answer = sample(key, r)
+            if data in pool and str(answer) != pool[data]:
+                raise ValueError("期待値の矛盾 " + key)
+            pool[data] = str(answer)
+            if len(pool) >= len(original)+count:
+                break
+        expanded[key] = list(pool.items())
+    return expanded
