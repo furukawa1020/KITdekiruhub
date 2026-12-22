@@ -104,3 +104,11 @@ class DesktopTest(Case):
         self.assertIsNone(alerts.popup)
         with connect() as db:
             self.assertTrue(preferences(db)["snooze"])
+
+    def test_guided(self):
+        self.app.train("diagnosis", 12)
+        self.assertEqual(self.app.session.current.subject, "code")
+        self.app.next_question()
+        self.assertEqual(self.app.session.current.subject, "english")
+        self.app.train()
+        self.assertEqual(self.app.session.limit, 15)

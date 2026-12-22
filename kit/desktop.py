@@ -7,6 +7,7 @@ from tkinter import messagebox
 
 from kit.alerts import Alerts
 from kit.editor import Editor
+from kit.training.session import Guided
 from kit.commands.codebook import CASES
 from kit.agent import Request, Session, interpret, overview
 from kit.commands.budget import minutes, set_time
@@ -154,6 +155,9 @@ class Desktop:
         box = self.screen("今日の提案", title, f"{day:%Y  /  %m  /  %d}     TODAY")
         label(box, f"残りの目安 {info['left']} 分      復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
               15, SUB)
+        row = frame(box, pady=(18, 0))
+        button(row, "実装と英語  15分", self.train, INK, GREEN)
+        button(row, "初回チェック", lambda: self.train("diagnosis", 12))
         rule(box)
         if suggestions:
             q, why = suggestions[0]
@@ -198,6 +202,11 @@ class Desktop:
                          INK if i % 2 == 0 else PALE, GREEN if i % 2 == 0 else INK,
                          expand=True, fill="x")
             btn.configure(width=16, pady=14)
+
+    def train(self, kind="daily", limit=15):
+        with connect() as db:
+            self.session = Guided(db, kind, limit)
+        self.next_question()
 
     def begin(self, req):
         with connect() as db:
