@@ -1,0 +1,12 @@
+work1|english|1|1|Please ___ your reservation by noon. 予約を確認する（c）|confirm|confirmation の動詞。|confirm a reservation は予約内容を確かめる。by noon は正午まで。
+work2|english|1|1|The workshop was ___ until Monday. 延期された（p）|postponed|postpone を受動態に。|postpone A until B で A を B まで延期する。取り消すなら cancel。
+work3|english|1|1|A copy of the invoice is ___. 添付されている（a）|attached|attach の過去分詞。|添付されたのは invoice の写し。主語が単数なので is attached。
+work4|english|1|1|The fee does not ___ lunch. 含む（i）|include|include と including の違いに注意。|does not の後は動詞の原形。昼食代は料金に含まれない。
+work5|english|1|1|You can ___ a refund online. 返金を申請する（r）|request|request は動詞にもなる。|request a refund は返金を求める。返金が確定した意味までは含まない。
+work6|english|1|1|The bus will ___ at 8 a.m. 出発する（d）|depart|departure の動詞。|depart は出発、arrive は到着。at は時刻の前。
+work7|english|2|1|The position requires ___ experience in customer service. 以前の（p）|prior~previous|prior to の prior を形容詞として使える。|prior experience と previous experience はどちらも過去の経験を指す。
+work8|english|2|1|To ___ for the grant, applicants must be enrolled. 資格を満たす（q）|qualify|qualification の動詞。|qualify for の後に資格の対象が続く。ここでは助成金。
+work9|english|2|1|Please ___ the equipment before use. 点検する（i）|inspect|inspection の動詞。|inspect は状態や不備を注意深く点検する動詞。
+work10|english|2|1|All travel costs will be ___. 払い戻される（r）|reimbursed|reimbursement の動詞を過去分詞にする。|立替費用を返すときは reimburse。主語が費用なので受動態。
+work11|english|2|1|The contract will ___ next week. 有効期限が切れる（e）|expire|expiration の動詞。|expire は期限が切れる、renew は更新する。
+work12|english|2|1|We will ___ staff of any changes. 知らせる（n）|notify|notify someone of something。|notify の直後に人、of の後に変更内容が来る。
