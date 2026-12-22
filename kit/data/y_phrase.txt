@@ -1,0 +1,10 @@
+phrase1|english|1|1|予約を取る。___ an appointment. （make / do）|make|予約や取り決めを作る。|make an appointment は診療や面談の予定を取る。
+phrase2|english|1|1|締切に間に合う。___ a deadline. （meet / join）|meet|基準を満たすときと同じ動詞。|meet a deadline と miss a deadline は対になる。
+phrase3|english|1|1|メモを取る。___ notes. （take / catch）|take|take を用いる定型句。|take notes during a lecture は講義中にメモを取る。
+phrase4|english|1|1|責任を負っている。be responsible ___ the schedule. （for / of）|for|責任の対象を続ける。|be responsible for + 名詞・動名詞。
+phrase5|english|2|1|申請書に記入する。___ the application form. （2語、fill から）|fill in~fill out|fill と短い副詞。|fill in と fill out はどちらも書式に記入する意味で使える。
+phrase6|english|2|1|会議に参加する。___ in the discussion. （2語、take から）|take part|part を使う。|take part in は participate in と近い表現。
+phrase7|english|2|1|実験を実施する。___ an experiment. （2語、carry から）|carry out|計画を実行に移す句動詞。|carry out は計画・調査・実験の実施に使える。
+phrase8|english|2|1|限られた時間を最大限に利用する。make ___ of our time. （2語）|the most|most に定冠詞を付ける。|make the most of は使える機会を最大限に生かすこと。
+phrase9|english|2|1|申請の要件を満たす。___ the requirements. （meet / run）|meet|deadline と同じ動詞が使える。|meet requirements は条件を満たす。
+phrase10|english|3|1|新しい結果を考慮に入れる。take the findings into ___. （a から）|account|take ... into account。|take X into account と consider X は近い意味。
