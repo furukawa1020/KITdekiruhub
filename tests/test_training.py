@@ -73,3 +73,15 @@ class Training(Case):
             self.assertEqual({q.subject for q in items}, {"code", "english"})
             self.assertLessEqual(sum(q.mins for q in items), 15)
             self.assertEqual([], daily(db, date.today(), 0))
+
+    def test_confidence(self):
+        from kit.agent import Request, Session
+        from kit.db import connect
+        from kit.training.confidence import ratings, advice
+        with connect() as db:
+            s = Session(db, Request(focus="english"))
+            s.advance(db)
+            s.confidence = "自信あり"
+            s.finish(db, "???")
+            self.assertEqual(ratings(db)[s.attempt], "自信あり")
+            self.assertIn("予想", advice(s.confidence, False))

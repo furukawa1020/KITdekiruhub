@@ -232,6 +232,13 @@ class Desktop:
                           f"{q.id.upper()}     /     約 {q.mins} 分     /     {s.reason}")
         self.busy = True
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
+        if q.subject in ("code", "english"):
+            confidence = frame(box, pady=(0, 9))
+            self.certainty = tk.StringVar(self.root)
+            for value in ("自信あり", "迷った", "勘"):
+                tk.Radiobutton(confidence, text=value, value=value, variable=self.certainty,
+                               command=self.rate, font=face(14), bg=PAPER, fg=SUB,
+                               activebackground=PAPER).pack(side="left", padx=(0, 14))
         self.hint_area = frame(box)
         self.actions = frame(box)
         if q.id in CASES:
@@ -249,6 +256,9 @@ class Desktop:
         button(row, "ヒント", self.hint)
         button(row, "保留して次へ", self.next_question)
         button(row, "終了", self.home)
+
+    def rate(self):
+        self.session.confidence = self.certainty.get()
 
     def hint(self):
         if not self.session.helped:
@@ -281,6 +291,10 @@ class Desktop:
         solution = q.answers[1] if q.answers[0] == "@self" else q.answers[0]
         label(box, f"解答例　{solution}", 20, PURPLE, True, pady=10)
         label(box, q.why, 18, pady=6)
+        from kit.training.confidence import advice
+        tip = advice(s.confidence, ok)
+        if tip:
+            label(box, tip, 16, PURPLE, True, pady=10)
         rule(box)
         label(box, f"次の復習は {when.month}月{when.day}日。今回の自力正解は {s.passed}/{s.total} 問です。")
         row = frame(box, pady=20)
