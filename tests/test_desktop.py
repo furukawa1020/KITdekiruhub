@@ -173,3 +173,20 @@ class DesktopTest(Case):
             exam.submit()
         self.root.update()
         self.assertTrue(exam.paper.saved)
+
+    def test_custom_drill(self):
+        from kit.training.preferences import Plan, settings
+        app = self.app
+        for share, target in [(0, "english"), (100, "code")]:
+            app.settings()
+            for widget, value in [(app.share, share), (app.drill_time, 20)]:
+                widget.delete(0, "end")
+                widget.insert(0, str(value))
+            app.save_settings()
+            app.train()
+            self.assertEqual(app.session.current.subject, target)
+            with connect() as db:
+                self.assertEqual(settings(db), Plan(20, share))
+                self.assertTrue(all(q.subject == target for q, _ in app.session.choices(db)))
+        with self.assertRaises(ValueError):
+            Plan(2, 101)
