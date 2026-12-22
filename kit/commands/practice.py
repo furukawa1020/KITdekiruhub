@@ -3,7 +3,7 @@ from time import monotonic
 from kit.bank import lookup
 from kit.cli import command
 from kit.db import connect
-from kit.grading import correct
+from kit.grading import grade
 from kit.history import record
 from kit.reflection import reflect
 
@@ -24,7 +24,7 @@ def ask(db, q, mode="practice"):
             print(q.hint)
             helped = True
             continue
-        ok = answer != ":a" and correct(answer, q.answers)
+        ok = answer != ":a" and grade(q, answer)
         record(db, q, ok, helped, monotonic() - start, mode)
         print("正解" if ok else f"復習しよう ｜ 解答例 {q.answers[0]}")
         print(q.why)

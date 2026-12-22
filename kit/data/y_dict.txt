@@ -1,0 +1,10 @@
+dict1|english|1|2|書き取り。聞こえた英文を入力。|Please check your email.|Please check your email.|check your email のつながりを再確認。
+dict2|english|1|2|書き取り。依頼の英文を入力。|Could you send me the file?|Could you send me the file?|Could you と send me のまとまりで聞く。
+dict3|english|1|2|書き取り。予定の英文を入力。|The meeting starts at nine.|The meeting starts at nine.|三人称単数の starts と時刻の at。
+dict4|english|1|2|書き取り。場所の英文を入力。|The keys are on the desk.|The keys are on the desk.|keys と are のつながり、on の位置を確認。
+dict5|english|2|2|書き取り。注文についての英文を入力。|Your order will arrive by Friday.|Your order will arrive by Friday.|will arrive と by Friday の2つに切る。
+dict6|english|2|2|書き取り。出張についての英文を入力。|She has already booked a flight.|She has already booked a flight.|現在完了の has と冠詞 a に注意。
+dict7|english|2|2|書き取り。講演についての英文を入力。|The speaker will answer questions after lunch.|The speaker will answer questions after lunch.|questions の複数形と after lunch。
+dict8|english|2|2|書き取り。移転についての英文を入力。|Our office has moved to the third floor.|Our office has moved to the third floor.|moved の語尾と the third floor。
+dict9|english|3|3|書き取り。実験についての英文を入力。|We need more data to support this conclusion.|We need more data to support this conclusion.|目的を示す to と指示語 this に注意。
+dict10|english|3|3|書き取り。研究結果についての英文を入力。|The results may depend on the size of the sample.|The results may depend on the size of the sample.|depend on と the size of の連結を確認。
