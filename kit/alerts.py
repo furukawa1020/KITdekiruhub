@@ -6,7 +6,7 @@ from tkinter import filedialog, messagebox
 
 from kit.agent import Request, overview
 from kit.db import connect
-from kit.reminders import alarm_calendar, claim, configure, preferences, snooze
+from kit.reminders import alarm_calendar, claim, configure, preferences, snooze, targeted, suggestion
 
 
 class Alerts:
@@ -17,6 +17,11 @@ class Alerts:
         self.app.tab("通知", self.settings)
         self.refresh()
         self.timer = self.root.after(1500, self.tick)
+        self.root.bind("<Destroy>", self.stop, add="+")
+
+    def stop(self, event):
+        if event.widget is self.root:
+            self.root.after_cancel(self.timer)
 
     def refresh(self):
         with connect() as db:
@@ -42,14 +47,20 @@ class Alerts:
         box = self.app.screen("通知", "学習の通知を設定する", "REMINDER")
         with connect() as db:
             pref = preferences(db)
+            self.focused = tk.BooleanVar(self.root, value=targeted(db))
         state = "オン" if pref["enabled"] else "オフ"
         label(box, f"アプリの通知は現在 {state} です。時刻は端末の現地時間です。", 16, SUB)
+        from kit.desktop import face, PAPER
+        tk.Checkbutton(box, text="実装・英語のうち、今日まだ解いていない科目を知らせる",
+                       variable=self.focused, bg=PAPER, fg=INK, activebackground=PAPER,
+                       font=face(16, True)).pack(anchor="w", pady=(15, 0))
+        label(box, "配分が0％の科目は対象外。下の「この時刻に通知」で保存します。", 14, SUB)
         row = frame(box, pady=18)
         self.clock = entry(row, pref["at"], width=7, padx=(0, 10))
         button(row, "この時刻に通知", lambda: self.save(True), INK, GREEN)
         button(row, "オフにする", lambda: self.save(False))
         label(box, "アプリの起動中に、学習のある日のみ1回お知らせします。"
-              "最小化していても届きます。終了中、休養日、すでに解いた日には通知しません。", 16)
+              "最小化していても届きます。終了中と休養日は通知しません。上のチェックがない場合は、1問でも解くとその日の通知を止めます。", 16)
         button(frame(box, pady=16), "テスト通知を表示", lambda: self.show(test=True))
         rule(box)
         label(box, "アプリを閉じている時間にも知らせる", 19, bold=True)
@@ -62,6 +73,7 @@ class Alerts:
         with connect() as db:
             value = self.clock.get() if enabled else preferences(db)["at"]
             configure(db, enabled, value)
+            targeted(db, self.focused.get())
         if not enabled:
             self.close_popup()
         self.refresh()
@@ -89,15 +101,23 @@ class Alerts:
             self.popup.lift()
             return
         with connect() as db:
-            info = overview(db, datetime.now().date())
+            day = datetime.now().date()
+            info = overview(db, day)
+            self.pick = suggestion(db, day) if targeted(db) else None
         window = self.popup = tk.Toplevel(self.root, bg=PAPER, highlightbackground=PURPLE, highlightthickness=2)
         window.title("KIT ｜ 今日の1問")
         window.attributes("-topmost", True)
         window.protocol("WM_DELETE_WINDOW", self.close_popup)
         body = frame(window, padx=22, pady=18)
         label(body, "KIT    /    テスト通知" if test else "KIT    /    今日の1問", 14, PURPLE, True)
-        label(body, "5分だけ、一緒に解こう。", 24, bold=True, pady=(6, 8))
+        title = "5分だけ、一緒に解こう。"
         line = f"復習の候補が {info['reviews']} 問あります。" if info["reviews"] else "今の配分から次の1問を選びます。"
+        if self.pick:
+            from kit.commands.subjects import SUBJECTS
+            q, reason = self.pick
+            title = f"{SUBJECTS[q.subject]}を1問、約{q.mins}分。"
+            line = reason
+        label(body, title, 24, bold=True, pady=(6, 8))
         if info["deadlines"]:
             line += "  近い締切もあります。"
         label(body, line, 15)
@@ -121,4 +141,9 @@ class Alerts:
         self.close_popup()
         self.root.deiconify()
         self.root.lift()
-        self.app.begin(Request(limit=5))
+        if self.app.busy:
+            return
+        if self.pick:
+            self.app.single(self.pick[0])
+        else:
+            self.app.begin(Request(limit=5))
