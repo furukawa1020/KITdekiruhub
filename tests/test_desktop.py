@@ -190,3 +190,17 @@ class DesktopTest(Case):
                 self.assertTrue(all(q.subject == target for q, _ in app.session.choices(db)))
         with self.assertRaises(ValueError):
             Plan(2, 101)
+
+    def test_targeted_popup(self):
+        from kit.history import record
+        from kit.bank import lookup
+        with connect() as db:
+            record(db, lookup("code1"), True, mode="desktop/judge")
+        alerts = self.app.alerts
+        alerts.settings()
+        alerts.focused.set(True)
+        alerts.save(True)
+        alerts.show(test=True)
+        self.assertEqual(alerts.pick[0].subject, "english")
+        alerts.start()
+        self.assertEqual(self.app.session.current, alerts.pick[0])

@@ -54,7 +54,10 @@ def claim(db, now):
     if not minutes(db, day):
         return False
     from kit.history import history
-    if any(row["day"] == str(day) for row in history(db)):
+    if targeted(db):
+        if not suggestion(db, day):
+            return False
+    elif any(row["day"] == str(day) for row in history(db)):
         return False
     updated = db.execute("""UPDATE reminder SET sent=?, snooze=''
             WHERE id=1 AND enabled=1 AND at=? AND sent=? AND snooze=?""",
@@ -84,3 +87,28 @@ def alarm_calendar(db, at, now):
         "DESCRIPTION:KIT ｜ 今日の1問", "END:VALARM", "END:VEVENT", "END:VCALENDAR",
     ]
     return "\r\n".join(map(fold, lines)) + "\r\n"
+
+
+def targeted(db, enabled=None):
+    db.execute("CREATE TABLE IF NOT EXISTS targeted(id INTEGER PRIMARY KEY CHECK(id=1), active INTEGER)")
+    if enabled is not None:
+        db.execute("INSERT OR REPLACE INTO targeted VALUES(1, ?)", (bool(enabled),))
+    row = db.execute("SELECT active FROM targeted WHERE id=1").fetchone()
+    return bool(row and row[0])
+
+
+def suggestion(db, day):
+    """Skip completed subjects and prioritize a due problem in the remaining ones."""
+    from kit.history import history
+    from kit.training.preferences import settings
+    from kit.training.metrics import measured
+    from kit.training.select import daily
+    plan = settings(db)
+    done = {r["subject"] for r in history(db) if r["day"] == str(day) and measured(r)}
+    wanted = {key for key, weight in (("code", plan.percent), ("english", 100-plan.percent))
+              if weight and key not in done}
+    if not wanted:
+        return None
+    share = plan.percent/100 if len(wanted) == 2 else float("code" in wanted)
+    choices = daily(db, day, max(15, plan.minutes), coding_share=share)
+    return choices[0] if choices else None

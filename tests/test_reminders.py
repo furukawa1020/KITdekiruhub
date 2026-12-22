@@ -45,3 +45,23 @@ class Reminder(Case):
         self.assertIn("BYDAY=MO,TU,WE,TH,FR\r\n", data)
         self.assertIn("DTSTART:20300108T200000", data)
         self.assertIn("BEGIN:VALARM", data)
+
+    def test_targeted(self):
+        from kit.reminders import suggestion, targeted
+        from kit.training.preferences import Plan, save_plan
+        with connect() as db:
+            configure(db, True, "20:00")
+            self.assertFalse(targeted(db))
+            targeted(db, True)
+            day = self.now.date()
+            record(db, lookup("gram1"), False, day=day-timedelta(days=1))
+            self.assertEqual(suggestion(db, day)[0].id, "gram1")
+            record(db, lookup("code1"), False, day=day, mode="desktop/failed")
+            save_plan(db, Plan(15, 100))
+            self.assertFalse(claim(db, self.now))
+            save_plan(db, Plan(15, 60))
+            self.assertTrue(claim(db, self.now))
+            snooze(db, self.now)
+            record(db, lookup("gram1"), True, day=day)
+            self.assertIsNone(suggestion(db, day))
+            self.assertFalse(claim(db, self.now+timedelta(minutes=10)))
