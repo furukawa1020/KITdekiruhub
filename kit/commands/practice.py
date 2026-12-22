@@ -5,10 +5,13 @@ from kit.cli import command
 from kit.db import connect
 from kit.grading import correct
 from kit.history import record
+from kit.reflection import reflect
 
 
 def ask(db, q, mode="practice"):
     print(f"\n{q.id}  Lv{q.level}  目安{q.mins}分\n{q.prompt}")
+    if q.answers[0] == "@self":
+        return reflect(db, q, mode)
     start = monotonic()
     helped = False
     while True:

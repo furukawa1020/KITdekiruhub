@@ -1,0 +1,6 @@
+talk1|english|1|2|英語で30秒。研究の対象者と困りごとを1つずつ説明。|@self~Students often lose track of deadlines when several courses overlap.|My project helps ... who ...|誰が・どんな場面で・何に困るかを具体的に言えたか。
+talk2|english|2|3|英語で45秒。提案手法と既存手法の違いを説明。|@self~Both tools detect changes, but our tool lets the user decide what to share.|Both ... but ...|共通点・違い・その違いの価値を順に述べたか。
+talk3|english|2|3|英語で60秒。どの実験なら仮説を反証できるか話す。|@self~I would compare two interfaces. If their error rates were equal, my prediction would lose support.|I predict ... If ...|比較条件・観測指標・仮説を弱める結果を含めたか。
+talk4|english|2|4|英作文。面談を依頼する丁寧なメールを手元に3文で書く。|@self~I am applying to your program. Your study of human error interests me. Would you have time for a short meeting next week?|Would you be available ...?|自己紹介・具体的な関心・相手が回答できる依頼を含めたか。
+talk5|english|3|5|英作文。研究結果を2文で示し、限界を1文加える。|@self~The new layout reduced errors. Participants also finished sooner. However, we only tested it with experienced users.|However, our sample ...|観察結果と解釈を区別し、適用範囲を限定したか。
+talk6|english|3|4|英語で60秒。利便性とプライバシーの両立について意見と反論への応答を述べる。|@self~I favor optional sharing because needs vary. Defaults are convenient, but a single default can expose more than users expect.|I agree that ... However ...|結論・根拠・反対の見方への応答がそろったか。
