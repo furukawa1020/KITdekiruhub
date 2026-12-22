@@ -30,6 +30,9 @@ LABELS["binary"] = "二分探索"
 PREFIXES["stack"] = "stack"
 LABELS["stack"] = "スタック・キュー"
 
+PREFIXES["greedy"] = "greedy"
+LABELS["greedy"] = "貪欲法"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
