@@ -151,3 +151,16 @@ class DesktopTest(Case):
         self.assertIn("RuntimeError", self.app.editor.code.get("1.0", "end"))
         self.assertFalse(self.app.editor.running)
         self.assertTrue(self.app.session.helped)
+
+    def test_audio_page(self):
+        from kit.training import hub
+        self.app.nav["実装と英語"].invoke()
+        self.assertEqual(self.app.page, "実装と英語")
+        hub.start(self.app, "dict")
+        self.app.hint()
+        self.app.answer.insert(0, "please check email")
+        self.app.submit()
+        self.assertIn("抜けた語　your", self.app.dict_notes)
+        hub.show(self.app, "code")
+        hub.start(self.app, "debug")
+        self.assertEqual(self.app.session.current.subject, "trace")

@@ -13,7 +13,14 @@ def ask(db, q, mode="practice"):
     if q.answers[0] == "@self":
         return reflect(db, q, mode)
     start = monotonic()
+    from kit.training.listening import transcript
+    from kit.training.voice import speak
     helped = False
+    if transcript(q):
+        error = speak(transcript(q))
+        if error:
+            print(error, transcript(q))
+            helped = True
     while True:
         answer = input("解答（? ヒント / :s 保留 / :q 終了 / :a 答えを見る）> ").strip()
         if answer in (":q", ":s"):
