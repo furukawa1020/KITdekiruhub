@@ -126,3 +126,21 @@ class Training(Case):
             record(db, lookup("code1"), True, seconds=3, mode="judge")
             record(db, lookup("code1"), True, seconds=900, mode="exam/code")
             self.assertEqual(pace(history(db)), {"english": (20, 1, 3), "code": (900, 1, 1)})
+
+    def test_recap(self):
+        from datetime import timedelta
+        from kit.training.wrap import recap
+        from kit.db import connect
+        from kit.history import history, record
+        from kit.agent import Session, Request
+        with connect() as db:
+            s = Session(db, Request(focus="english", limit=10))
+            record(db, lookup("code2"), True, mode="desktop/judge")
+            q = s.advance(db)
+            s.helped = True
+            s.finish(db, q.answers[0])
+            other = s.advance(db)
+            s.finish(db, other.answers[0])
+            self.assertEqual(recap(s, history(db)),
+                             dict(unaided=1, assisted=1, missed=0, self_rated=0,
+                                  next_review=(q, s.day+timedelta(days=1))))

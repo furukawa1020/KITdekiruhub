@@ -179,6 +179,7 @@ class Editor:
                 s.elapsed = monotonic() - s.opened
                 s.current = None
                 s.attempt = self.failure_id
+                s.finished.add(s.attempt)
                 s.total += 1
                 s.estimated += self.q.mins
                 ok, when = False, schedule(history(db))[self.q.id]

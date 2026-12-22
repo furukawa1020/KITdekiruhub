@@ -85,6 +85,7 @@ class Session:
         self.limit = request.limit if request.limit is not None else max(15, left) if extra else left
         self.start = monotonic()
         self.tried = set()
+        self.finished = set()
         self.total = self.passed = self.estimated = 0
         self.current = None
 
@@ -152,6 +153,7 @@ class Session:
             db.execute("CREATE TABLE IF NOT EXISTS audio_plays(attempt INTEGER PRIMARY KEY, plays INTEGER)")
             db.execute("INSERT INTO audio_plays VALUES(?,?)", (self.attempt, self.replays))
         self.current = None
+        self.finished.add(self.attempt)
         self.total += 1
         self.estimated += q.mins
         self.passed += int(ok and not self.helped)
