@@ -27,6 +27,9 @@ LABELS["window"] = "窓とポインタ"
 PREFIXES["binary"] = "binary"
 LABELS["binary"] = "二分探索"
 
+PREFIXES["stack"] = "stack"
+LABELS["stack"] = "スタック・キュー"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
