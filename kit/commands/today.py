@@ -2,6 +2,7 @@ from collections import Counter
 from datetime import date
 
 from kit.bank import bank
+from kit.variations import add_seen
 from kit.cli import command
 from kit.db import connect
 from kit.history import history, independent
@@ -25,7 +26,7 @@ def plan(db, day, limit=None, exclude=(), focus=None, *, account=True):
                 used[r["subject"]] += max(1, (r["seconds"] + 59) // 60)
     left = minutes(db, day) - used.total() if limit is None else limit
     options = []
-    for q in bank().values():
+    for q in add_seen(bank(), rows).values():
         s = q.subject
         if s not in weights or q.id in exclude or dates.get(q.id, day) > day:
             continue

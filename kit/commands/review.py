@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from kit.bank import bank
+from kit.variations import add_seen
 from kit.cli import command
 from kit.db import connect
 from kit.history import history, independent
@@ -21,6 +22,7 @@ def run(args):
     questions = bank()
     with connect() as db:
         dates = schedule(history(db))
+        add_seen(questions, history(db))
         found = False
         for key, day in sorted(dates.items(), key=lambda item: item[1]):
             if day <= date.today() or args.all:
