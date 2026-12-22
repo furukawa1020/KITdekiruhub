@@ -12,3 +12,15 @@ class Audio(Case):
             self.assertIn(q.answers[0], ["A", "B", "C"])
             self.assertNotIn(transcript(q), q.prompt)
             self.assertGreater(len(transcript(q).split()), 7)
+
+    def test_speech_paths(self):
+        from unittest.mock import patch
+        from kit.training.voice import speak
+        with patch("kit.training.voice.backend", return_value=None):
+            self.assertIn("台本", speak("test"))
+        for backend in ("windows", "say", "espeak"):
+            with patch("kit.training.voice.backend", return_value=backend), \
+                    patch("kit.training.voice.run") as run:
+                self.assertFalse(speak("it's nine", slow=True))
+                self.assertEqual(run.call_args.args[1], "it's nine")
+                self.assertNotIn("it's nine", str(run.call_args.args[0]))
