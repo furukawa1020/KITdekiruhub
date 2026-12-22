@@ -2,12 +2,12 @@ from collections import Counter
 from datetime import date
 
 from kit.commands.subjects import SUBJECTS, weights
-from kit.commands.targets import targets
+from kit.commands.targets import active
 
 
 def priority(db, today):
     totals = Counter()
-    schools = targets(db)
+    schools = active(db)
     for name, exam in schools:
         left = (date.fromisoformat(exam) - today).days if exam else None
         if left is not None and left < 0:
