@@ -42,6 +42,9 @@ LABELS["dp"] = "動的計画法"
 PREFIXES["heap"] = "heap"
 LABELS["heap"] = "優先度付きキュー"
 
+PREFIXES["string"] = "scan"
+LABELS["scan"] = "基本走査"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
