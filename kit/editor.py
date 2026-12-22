@@ -9,6 +9,7 @@ from time import monotonic
 
 from kit.training.debug import advice
 from kit.history import record
+from kit.training import drafts
 
 from kit.commands.codebook import CASES
 from kit.commands.judge import check, execute
@@ -54,6 +55,8 @@ class Editor:
         self.code.insert("1.0", app.drafts.get(q.id, "# Python  /  Read stdin and print the answer\n"))
         self.code.bind("<<Modified>>", self.changed)
         self.code.edit_modified(False)
+        if drafts.read(q.id) is not None:
+            button(frame(box, pady=4), "前回の下書きを開く", self.restore)
         self.code.focus_set()
         row = frame(box, pady=10)
         self.run_button = button(row, "保存して採点", self.run, INK, GREEN)
@@ -84,10 +87,20 @@ class Editor:
             self.app.drafts[self.q.id] = self.code.get("1.0", "end-1c")
             self.code.edit_modified(False)
 
+    def restore(self):
+        source = drafts.read(self.q.id)
+        if source is not None and messagebox.askokcancel(
+                "下書き", "今の編集内容を保存済みの下書きで置き換えますか？", parent=self.app.root):
+            self.code.delete("1.0", "end")
+            self.code.insert("1.0", source)
+            self.session.helped = True
+            self.result.config(text="復元しました。自動実行はしません。")
+
     def save(self):
         source = self.code.get("1.0", "end-1c")
         if not source.strip():
             raise ValueError("解答を入力してください。")
+        drafts.write(self.q.id, source)
         folder = home() / "solutions"
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         path = folder / f"{self.q.id}-{uuid4().hex[:12]}.py"
