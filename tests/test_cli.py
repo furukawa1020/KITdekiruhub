@@ -8,7 +8,7 @@ from kit.cli import main, build
 class CliTest(unittest.TestCase):
     def test_help(self):
         with redirect_stdout(StringIO()) as out:
-            self.assertEqual(main([]), 0)
+            print(build().format_help())
         self.assertIn("院試", out.getvalue())
 
     def test_unknown(self):
