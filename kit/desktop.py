@@ -1,0 +1,340 @@
+"""Native KIT application. No terminal, accounts or network calls required."""
+from datetime import date
+import sqlite3
+import sys
+import tkinter as tk
+from tkinter import messagebox
+
+from kit.agent import Request, Session, interpret, overview
+from kit.commands.budget import minutes, set_time
+from kit.commands.mastery import stats
+from kit.commands.profiles import TRACKS, apply
+from kit.commands.subjects import SUBJECTS
+from kit.commands.targets import active, paused, targets, save
+from kit.db import connect
+from kit.history import history
+
+INK, SUB, PAPER = "#171722", "#636177", "#F8F8F4"
+GREEN, PURPLE, PALE = "#C1FA74", "#6845CF", "#E8E3F9"
+FONT = {"win32": "Yu Gothic UI", "darwin": "Hiragino Sans"}.get(sys.platform, "Noto Sans CJK JP")
+
+
+def face(size, bold=False):
+    return (FONT, -size, "bold" if bold else "normal")
+
+
+def frame(parent, **pack):
+    box = tk.Frame(parent, bg=parent["bg"])
+    box.pack(fill="x", **pack)
+    return box
+
+
+def label(parent, value, size=16, color=INK, bold=False, **pack):
+    widget = tk.Label(parent, text=value, anchor="w", justify="left", bg=parent["bg"],
+                      fg=color, font=face(size, bold), bd=0, padx=0, pady=0)
+    widget.pack(fill="x", **pack)
+    widget.bind("<Configure>", lambda e: widget.configure(wraplength=max(120, e.width-4))
+                if int(float(widget["wraplength"])) != max(120, e.width-4) else None)
+    return widget
+
+
+def button(box, value, action, bg=PALE, fg=INK, **pack):
+    btn = tk.Button(box, text=value, command=action, bg=bg, fg=fg, activebackground=GREEN,
+                    activeforeground=INK, relief="flat", bd=0, highlightthickness=0,
+                    padx=16, pady=10, font=face(15, True), cursor="hand2")
+    btn.pack(side="left", padx=(0, 9), **pack)
+    btn.bind("<Enter>", lambda e: btn.config(bg=PURPLE, fg="white"))
+    btn.bind("<Leave>", lambda e: btn.config(bg=bg, fg=fg))
+    return btn
+
+
+def entry(box, value="", width=18, **pack):
+    field = tk.Entry(box, font=face(17), bg="white", fg=INK, relief="flat", width=width,
+                     highlightthickness=1, highlightbackground="#C9C6D4", highlightcolor=PURPLE)
+    field.insert(0, value)
+    field.pack(side="left", ipady=8, **pack)
+    return field
+
+
+def rule(parent):
+    tk.Frame(parent, height=1, bg="#D9D8DF").pack(fill="x", pady=18)
+
+
+def mascot(parent):
+    c = tk.Canvas(parent, width=134, height=84, bg=INK, highlightthickness=0)
+    c.pack(pady=(33, 8))
+    for i, row in enumerate([
+        "      pp      ", "      pp      ", "   gggggggg   ", "  gggggggggg  ",
+        " gg  gg  gggg ", " gg  gg  gggg ", " gggggggggggg ", "   gg    gg   ",
+    ]):
+        for j, block in enumerate(row):
+            if block != " ":
+                c.create_rectangle(j*9, i*9, j*9+9, i*9+9, outline="",
+                                   fill=GREEN if block == "g" else "#AA8FFF")
+
+
+class Desktop:
+    def __init__(self, root):
+        self.root = root
+        root.title("KIT   /   院試コーチ")
+        root.configure(bg=PAPER)
+        root.geometry(f"{min(1060, root.winfo_screenwidth()-30)}x{min(760, root.winfo_screenheight()-85)}")
+        root.minsize(790, 550)
+        root.report_callback_exception = self.error
+        self.page = ""
+        self.session = None
+        self.nav = {}
+        rail = self.rail = tk.Frame(root, bg=INK, width=196)
+        rail.pack(side="left", fill="y")
+        rail.pack_propagate(False)
+        mascot(rail)
+        label(rail, "KIT", 35, "white", True, padx=33)
+        label(rail, "院試コーチ", 14, GREEN, True, padx=34, pady=(0, 32))
+        self.tab("今日の提案", self.home)
+        self.tab("科目を選ぶ", self.subjects)
+        self.tab("復習する", lambda: self.begin(Request(review=True)))
+        self.tab("学習記録", self.progress)
+        self.tab("志望先と時間", self.settings)
+        self.status = label(rail, "●  ローカル保存", 13, GREEN, padx=27, side="bottom", pady=25)
+        self.canvas = tk.Canvas(root, bg=PAPER, highlightthickness=0)
+        self.scroll = tk.Scrollbar(root, command=self.canvas.yview)
+        self.scroll.pack(side="right", fill="y")
+        self.canvas.pack(side="right", fill="both", expand=True)
+        self.canvas.configure(yscrollcommand=self.scroll.set)
+        self.wrap = tk.Frame(self.canvas, bg=PAPER)
+        self.window = self.canvas.create_window((0, 0), anchor="nw", window=self.wrap)
+        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self.window, width=e.width))
+        self.wrap.bind("<Configure>", lambda e: self.canvas.configure(
+            scrollregion=(0, 0, e.width, max(e.height, self.canvas.winfo_height()))))
+        root.bind("<MouseWheel>", lambda e: self.move(-1 if e.delta > 0 else 1))
+        root.bind("<Button-4>", lambda e: self.move(-1))
+        root.bind("<Button-5>", lambda e: self.move(1))
+        self.home()
+
+    def move(self, n):
+        if self.wrap.winfo_height() > self.canvas.winfo_height():
+            self.canvas.yview_scroll(n, "units")
+
+    def error(self, kind, exc, trace):
+        messagebox.showerror("KIT ｜ 操作を確認してください", str(exc), parent=self.root)
+
+    def tab(self, title, action):
+        btn = tk.Button(self.rail, text=title, font=face(16, True), relief="flat", anchor="w",
+                        padx=25, pady=11, bg=INK, fg="white", bd=0, highlightthickness=0,
+                        activebackground=GREEN, activeforeground=INK, cursor="hand2", command=action)
+        btn.pack(fill="x", padx=10, pady=2)
+        self.nav[title] = btn
+
+    def screen(self, page, title, kicker):
+        self.page = page
+        self.root.unbind("<Return>")
+        for w in self.wrap.winfo_children():
+            w.destroy()
+        for text, btn in self.nav.items():
+            btn.config(bg=GREEN if text == page else INK, fg=INK if text == page else "white")
+        self.canvas.yview_moveto(0)
+        self.body = box = frame(self.wrap, padx=38, pady=(30, 40))
+        label(box, kicker, 14, PURPLE, True)
+        label(box, title, 33, INK, True, pady=(6, 8))
+        return box
+
+    def home(self):
+        day = date.today()
+        with connect() as db:
+            info = overview(db, day)
+            schools = active(db)
+            suggestions = Session(db, Request()).choices(db)
+        title = "今日はここから。" if not info["count"] else f"今日は {info['count']} 問、取り組みました。"
+        box = self.screen("今日の提案", title, f"{day:%Y  /  %m  /  %d}     TODAY")
+        label(box, f"残りの目安 {info['left']} 分      復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
+              15, SUB)
+        rule(box)
+        if suggestions:
+            q, why = suggestions[0]
+            label(box, f"{SUBJECTS[q.subject]}   /   約 {q.mins} 分   /   {why}", 15, PURPLE, True)
+            label(box, q.prompt.splitlines()[0], 23, bold=True, pady=(10, 18))
+        else:
+            label(box, "今日の予定はここまで。追加で解くなら科目を選べます。", 17, pady=(0, 16))
+        row = frame(box)
+        if suggestions:
+            button(row, "ここから始める  →", lambda: self.begin(Request()), INK, GREEN)
+        button(row, "5分だけ", lambda: self.begin(Request(limit=5)))
+        button(row, "リスクの面接", lambda: self.begin(interpret("リスクの面接")))
+        rule(box)
+        label(box, "今の気分や、やりたいことは？", 18, bold=True)
+        label(box, "例　英語を10分　／　数学を1問　／　今日は疲れた", 14, SUB, pady=(4, 10))
+        row = frame(box)
+        self.message = entry(row, expand=True, fill="x", padx=(0, 8))
+        button(row, "これで始める", self.request, PURPLE, "white")
+        self.message.bind("<Return>", lambda e: self.request())
+        if not schools:
+            button(frame(box, pady=(20, 0)), "併願する大学を設定する", self.settings)
+        else:
+            label(box, "  ·  ".join(name for name, _ in schools), 14, SUB, pady=(18, 0))
+        for day, name in info["deadlines"][:3]:
+            label(box, f"{day}   {name}", 15, PURPLE, True, pady=3)
+
+    def request(self):
+        self.begin(interpret(self.message.get()))
+
+    def subjects(self):
+        box = self.screen("科目を選ぶ", "何から始める？", "PRACTICE")
+        label(box, "科目を選ぶと、その分野の次の問題から始まります。", 15, SUB)
+        for i, (key, name) in enumerate(SUBJECTS.items()):
+            if i % 2 == 0:
+                row = frame(box, pady=(15, 0))
+            btn = button(row, name, lambda s=key: self.begin(Request(focus=s)),
+                         INK if i % 2 == 0 else PALE, GREEN if i % 2 == 0 else INK,
+                         expand=True, fill="x")
+            btn.configure(width=16, pady=14)
+
+    def begin(self, req):
+        with connect() as db:
+            self.session = Session(db, req)
+        self.next_question()
+
+    def next_question(self):
+        s = self.session
+        with connect() as db:
+            q = s.advance(db)
+        if not q:
+            title = "ここまでの記録" if s.total else "今の条件で解ける問題はありません"
+            box = self.screen("", title, "SESSION")
+            if s.total:
+                label(box, f"{s.total} 問中 {s.passed} 問に自力で正解しました。", 20)
+            elif s.request.review:
+                label(box, "復習期日と時間枠を確認しました。次は別の科目も選べます。")
+            else:
+                label(box, "時間を長くするか、別の科目を選んでください。")
+            button(frame(box, pady=20), "今日の提案へ", self.home, INK, GREEN)
+            return
+        box = self.screen("復習する" if s.request.review else "", SUBJECTS[q.subject],
+                          f"{q.id.upper()}     /     約 {q.mins} 分     /     {s.reason}")
+        label(box, q.prompt, 22, bold=True, pady=(14, 18))
+        self.hint_area = frame(box)
+        self.actions = frame(box)
+        if q.answers[0] == "@self":
+            label(self.actions, "手元で書くか、声に出してから解答例を確認しましょう。", 15, SUB)
+            button(frame(self.actions, pady=12), "解答例と評価の観点", self.rubric, INK, GREEN)
+        else:
+            row = frame(self.actions, pady=(0, 12))
+            self.answer = entry(row, fill="x", expand=True, padx=(0, 8))
+            self.answer.focus_set()
+            button(row, "採点する", self.submit, INK, GREEN)
+            self.answer.bind("<Return>", lambda e: self.submit())
+        row = frame(box, pady=(8, 0))
+        button(row, "ヒント", self.hint)
+        button(row, "保留して次へ", self.next_question)
+        button(row, "終了", self.home)
+
+    def hint(self):
+        if not self.session.helped:
+            self.session.helped = True
+            label(self.hint_area, self.session.current.hint, 17, PURPLE, True, pady=12)
+
+    def rubric(self):
+        q = self.session.current
+        for w in self.actions.winfo_children():
+            w.destroy()
+        label(self.actions, q.answers[1], 17, PURPLE, True)
+        label(self.actions, q.why, 16, pady=10)
+        row = frame(self.actions)
+        button(row, "説明できた", lambda: self.submit(True), INK, GREEN)
+        button(row, "もう一度復習", lambda: self.submit(False))
+
+    def submit(self, rating=None):
+        s = self.session
+        q = s.current
+        mode = "desktop" if rating is None else "desktop/自己評価"
+        answer = self.answer.get() if rating is None else None
+        with connect() as db:
+            ok, when = s.finish(db, answer, rating=rating, mode=mode)
+        self.feedback(q, ok, when)
+
+    def feedback(self, q, ok, when):
+        s = self.session
+        title = ("ヒントを使って正解" if s.helped else "正解です。") if ok else "ここを押さえよう。"
+        box = self.screen("", title, f"{SUBJECTS[q.subject]}    /    {q.id.upper()}")
+        solution = q.answers[1] if q.answers[0] == "@self" else q.answers[0]
+        label(box, f"解答例　{solution}", 20, PURPLE, True, pady=10)
+        label(box, q.why, 18, pady=6)
+        rule(box)
+        label(box, f"次の復習は {when.month}月{when.day}日。今回の自力正解は {s.passed}/{s.total} 問です。")
+        row = frame(box, pady=20)
+        button(row, "次へ  →", self.next_question, INK, GREEN)
+        button(row, "今日はここまで", self.home)
+
+    def progress(self):
+        box = self.screen("学習記録", "どこまで解けた？", "PROGRESS")
+        with connect() as db:
+            rows = history(db)
+            info = overview(db, date.today())
+        tip = "まずは1問から。" if not rows else f"これまでの演習は {len(rows)} 回です。"
+        if info["weak"]:
+            tip += f" 直近7日の復習候補は{SUBJECTS[info['weak']]}です。"
+        label(box, tip, 16, SUB)
+        rule(box)
+        label(box, "各問題の直近の自力正解数  /  解いた問題数", 14, PURPLE, True)
+        for key, (wins, seen) in stats(rows).items():
+            row = frame(box, pady=5)
+            tk.Label(row, text=SUBJECTS[key], anchor="w", font=face(15), bg=PAPER,
+                     fg=INK, width=20).pack(side="left")
+            tk.Label(row, text=f"{wins} / {seen}" if seen else "未着手", font=face(14),
+                     bg=PAPER, fg=SUB, width=10).pack(side="right")
+            bar = tk.Frame(row, height=9, bg=PALE)
+            bar.pack(side="left", expand=True, fill="x")
+            if wins:
+                tk.Frame(bar, bg=PURPLE).place(relwidth=wins/seen, relheight=1)
+
+    def settings(self):
+        box = self.screen("志望先と時間", "併願と学習時間", "SETTINGS")
+        label(box, "チェックを外すと選題の対象から外れます。試験日未定なら空欄で登録できます。", 15, SUB)
+        with connect() as db:
+            saved = dict(targets(db))
+            inactive = paused(db)
+            minutes(db, date.today())
+            base = dict(db.execute("SELECT * FROM budget")).get("*", 30)
+        self.tracks = {}
+        for key, (name, info, _, _) in TRACKS.items():
+            row = frame(box, pady=(18, 0))
+            chosen = tk.BooleanVar(self.root, value=(not saved or name in saved) and name not in inactive)
+            tk.Checkbutton(row, text=name, variable=chosen, width=22, anchor="w", bg=PAPER, activebackground=PAPER,
+                           fg=INK, font=face(16, True)).pack(side="left")
+            date_field = entry(row, saved.get(name) or "", width=12)
+            self.tracks[key] = chosen, date_field
+            label(box, info, 14, SUB)
+        label(box, "2027年度の参考情報です。日付は YYYY-MM-DD 形式です。", 13, SUB, pady=12)
+        rule(box)
+        row = frame(box)
+        self.duration = entry(row, str(base), width=6)
+        label(row, "  分 / 日　曜日別の設定がある日はそちらを優先します。", 14, SUB, padx=6)
+        button(frame(box, pady=18), "保存して今日の提案へ", self.save_settings, INK, GREEN)
+
+    def save_settings(self):
+        values = [(k, date.fromisoformat(f.get().strip()).isoformat() if f.get().strip() else None)
+                  for k, (checked, f) in self.tracks.items() if checked.get()]
+        with connect() as db:
+            set_time(db, int(self.duration.get()))
+            paused(db)
+            for key, (checked, _) in self.tracks.items():
+                if not checked.get():
+                    db.execute("INSERT OR IGNORE INTO paused VALUES(?)", (TRACKS[key][0],))
+            for k, exam in values:
+                apply(db, k, exam)
+                save(db, TRACKS[k][0], exam)
+        self.home()
+
+
+def launch():
+    root = tk.Tk()
+    try:
+        Desktop(root)
+    except (ValueError, OSError, sqlite3.Error) as exc:
+        messagebox.showerror("KIT", str(exc), parent=root)
+        root.destroy()
+        return
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    launch()

@@ -1,7 +1,7 @@
 """Reference tracks, not admission predictions. Weights allocate practice, not points."""
 from kit.cli import command
 from kit.db import connect
-from .targets import save, targets
+from .targets import save, targets, paused
 from .subjects import replace, weights
 
 SIE = "https://www.ap-graduate.tsukuba.ac.jp/course/sie/first_all/"
@@ -20,6 +20,8 @@ TRACKS = {
 
 def apply(db, key, exam=None, reset=False):
     name, _, _, defaults = TRACKS[key]
+    if name in paused(db):
+        db.execute("DELETE FROM paused WHERE name=?", (name,))
     if not any(r["name"] == name for r in targets(db)) or exam:
         save(db, name, exam)
     if reset or not weights(db, name):

@@ -41,3 +41,13 @@ def register(group):
     p = command(group, "target", "志望先と試験日の一覧・登録（日付省略で未定）", run)
     p.add_argument("name", nargs="?")
     p.add_argument("exam", nargs="?", metavar="YYYY-MM-DD")
+
+
+def paused(db):
+    db.execute("CREATE TABLE IF NOT EXISTS paused(name TEXT PRIMARY KEY)")
+    return {row[0] for row in db.execute("SELECT name FROM paused")}
+
+
+def active(db):
+    inactive = paused(db)
+    return [row for row in targets(db) if row["name"] not in inactive]
