@@ -42,3 +42,23 @@ def breakdown(rows):
         else:
             score.repeats += 1
     return dict(result)
+
+
+def recovery(rows):
+    """Map unique items to (latest difficulty date, later unaided pass or None)."""
+    state = {}
+    for r in rows:
+        if not measured(r):
+            continue
+        key, day = r["qid"], r["day"]
+        if not independent(r):
+            state[key] = (day, None)
+        elif key in state:
+            missed, recovered = state[key]
+            if not recovered and day > missed:
+                state[key] = (missed, day)
+    return state
+
+
+def pending(rows, day):
+    return {k for k, (miss, passed) in recovery(rows).items() if not passed and miss < str(day)}

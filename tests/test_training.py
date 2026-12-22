@@ -24,3 +24,19 @@ class Training(Case):
         self.assertEqual(scores["grammar"].unaided, 0)
         self.assertEqual(scores["grammar"].repeats, 2)
         self.assertEqual(scores["talk"].self_rated, 1)
+
+    def test_delayed(self):
+        from datetime import date, timedelta
+        from kit.training.metrics import pending, recovery
+        from kit.db import connect
+        from kit.history import record, history
+        q = lookup("warm2")
+        now = date.today()
+        with connect() as db:
+            record(db, q, False, day=now-timedelta(days=1))
+            record(db, q, True, day=now-timedelta(days=1))
+            self.assertEqual(pending(history(db), now), {"warm2"})
+            record(db, q, True, day=now)
+            self.assertEqual(recovery(history(db))["warm2"][1], str(now))
+            record(db, q, False)
+            self.assertIsNone(recovery(history(db))["warm2"][1])
