@@ -9,11 +9,15 @@ from .practice import ask
 
 
 def schedule(rows):
-    streak, due = {}, {}
+    streak, due, last_day = {}, {}, {}
     intervals = (1, 2, 5, 10, 21, 42)
     for row in rows:
         key = row["qid"]
-        streak[key] = min(len(intervals)-1, streak.get(key, 0)+1) if independent(row) else 0
+        if not independent(row):
+            streak[key] = 0
+        elif last_day.get(key) != row["day"]:
+            streak[key] = min(len(intervals)-1, streak.get(key, 0)+1)
+        last_day[key] = row["day"]
         due[key] = date.fromisoformat(row["day"]) + timedelta(days=intervals[streak[key]])
     return due
 
