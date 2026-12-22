@@ -39,6 +39,9 @@ LABELS["paths"] = "グラフ探索"
 PREFIXES["dp"] = "dp"
 LABELS["dp"] = "動的計画法"
 
+PREFIXES["heap"] = "heap"
+LABELS["heap"] = "優先度付きキュー"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
