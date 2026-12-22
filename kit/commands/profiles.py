@@ -10,7 +10,7 @@ TRACKS = {
                 SIE + "\nhttps://www.cs.tsukuba.ac.jp/admission.html",
                 dict(english=20, linear=15, analysis=15, logic=15, trace=15, oral=20)),
     "risk": ("筑波・リスク・レジリエンス工学", "一般｜外部英語200・口述300。専門と志望を説明。",
-             SIE, dict(english=40, risk=20, oral=40)),
+             SIE + "\nhttps://www.risk.tsukuba.ac.jp/admission.html", dict(english=40, risk=20, oral=40)),
     "tokyo": ("東大・コンピュータ科学", "夏｜数学・TOEFL・専門筆記・口述。",
               "https://www.i.u-tokyo.ac.jp/edu/entra/2027_ag_m_j.pdf",
               dict(english=20, linear=12, analysis=12, prob=12, algo=14, systems=12,
