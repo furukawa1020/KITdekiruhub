@@ -171,6 +171,7 @@ class Editor:
                 from kit.commands.review import schedule
                 from kit.history import history
                 s = self.session
+                s.elapsed = monotonic() - s.opened
                 s.current = None
                 s.attempt = self.failure_id
                 s.total += 1

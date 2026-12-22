@@ -231,6 +231,9 @@ class Desktop:
         box = self.screen("復習する" if s.request.review else "", SUBJECTS[q.subject],
                           f"{q.id.upper()}     /     約 {q.mins} 分     /     {s.reason}")
         self.busy = True
+        if q.subject in ("code", "english"):
+            from kit.training.clock import track
+            track(label(box, "", 16, PURPLE, True), s.started, q.mins)
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
         if q.subject in ("code", "english"):
             confidence = frame(box, pady=(0, 9))
@@ -300,6 +303,10 @@ class Desktop:
         solution = q.answers[1] if q.answers[0] == "@self" else q.answers[0]
         label(box, f"解答例　{solution}", 20, PURPLE, True, pady=10)
         label(box, q.why, 18, pady=6)
+        if q.subject in ("code", "english"):
+            elapsed = s.elapsed
+            outcome = "目安以内" if elapsed <= q.mins * 60 else "目安を超過"
+            label(box, f"{elapsed:.0f}秒 / {q.mins}分　{outcome}", 15, SUB)
         from kit.training.confidence import advice
         tip = advice(s.confidence, ok)
         if tip:
