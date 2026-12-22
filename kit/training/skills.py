@@ -54,6 +54,9 @@ LABELS["words"] = "文脈語彙"
 PREFIXES["form"] = "form"
 LABELS["form"] = "品詞"
 
+PREFIXES["link"] = "link"
+LABELS["link"] = "前置詞と接続"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]

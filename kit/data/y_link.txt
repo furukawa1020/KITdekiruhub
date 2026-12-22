@@ -1,0 +1,10 @@
+link1|english|1|1|We stayed indoors ___ the heavy rain. (because / because of)|because of|後ろは名詞句。|because は節、because of は名詞句を導く。
+link2|english|1|1|___ the train was late, we arrived on time. (Although / Despite)|Although|the train was late は主語と動詞のある節。|節を導く although を選ぶ。despite を使うなら despite the delay。
+link3|english|1|1|The store is closed ___ Sundays. (on / at)|on|曜日に使う前置詞。|曜日には on。時刻なら at。
+link4|english|1|1|Finish the report ___ noon at the latest. (by / for)|by|期限を表す。|by noon は遅くとも正午までに完了すること。
+link5|english|2|1|The building will remain closed ___ Monday. (until / by)|until|閉まっている状態が続く。|継続の終点は until。Monday まで閉鎖が継続する。
+link6|english|2|1|___ the renovation, the library moved its desks upstairs. (During / While)|During|the renovation は名詞句。|during の後ろは期間・出来事の名詞。while the staff renovated なら節。
+link7|english|2|1|Read the instructions ___ you start. (before / during)|before|you start は節。|before はここでは接続詞として節を導く。
+link8|english|2|1|The package must be collected ___ three days of arrival. (within / between)|within|到着後の期限。|within は範囲内。between は通常2つの境界が必要。
+link9|english|2|1|Use the side entrance ___ the main door is locked. (if / despite)|if|ドアが施錠されている場合の指示。|条件を表す if の後ろには節が来る。
+link10|english|3|1|The deadline was extended ___ everyone could apply. (so that / due to)|so that|目的を表す節。|so that + 主語 + could は目的を述べる形。due to は名詞句を伴う。
