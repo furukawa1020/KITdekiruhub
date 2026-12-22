@@ -72,6 +72,9 @@ LABELS["pair"] = "複数文書の照合"
 PREFIXES["make"] = "make"
 LABELS["make"] = "英文の組み立て"
 
+PREFIXES["listen"] = "listen"
+LABELS["listen"] = "聞き取り"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]

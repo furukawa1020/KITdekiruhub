@@ -1,0 +1,10 @@
+listen1|english|1|2|音声を聞いて選択。Where should visitors wait? A At the gate / B In the lobby / C On the bus|B|The gate is crowded. Please wait for the tour guide in the lobby.|混雑しているのは門。待ち合わせの指示は in the lobby。
+listen2|english|1|2|音声を聞いて選択。When will the train leave? A 7:15 / B 7:30 / C 7:50|C|The seven fifteen train has been delayed. It will now depart at seven fifty.|最初は予定。now depart の後が変更後の時刻。fifteen と fifty の違いを聞き取る。
+listen3|english|1|2|音声を聞いて選択。What does the speaker want? A A receipt / B A discount / C A ticket|A|The price is fine. Could I get a receipt for my records, please?|price は前置き。Could I get の目的語は receipt。
+listen4|english|1|2|音声を聞いて選択。Which item is free? A Coffee / B Tea / C Cake|B|Tea is included in the ticket price. Coffee and cake are sold separately.|included は料金内。sold separately は別売り。
+listen5|english|2|2|音声を聞いて選択。What is the listener asked to do first? A Print a form / B Call the office / C Check an email|C|Before calling our office, check the confirmation email for your booking number.|before に続く動作より先に、確認メールを確認する。
+listen6|english|2|2|音声を聞いて選択。How many chairs are still needed? A Four / B Eight / C Twelve|A|We need twelve chairs for the meeting. There are already eight in the room.|必要数12から既にある8を引く。
+listen7|english|2|2|音声を聞いて選択。What was moved to Friday? A A concert / B An interview / C A workshop|C|The interview is still on Thursday. Only the workshop has been moved to Friday.|still は変更なし。only 以降が変更された催し。
+listen8|english|2|2|音声を聞いて選択。Who needs to attend? A All staff / B New employees / C Team leaders only|B|Team leaders may attend if they wish, but the session is required for new employees.|may と required の違い。必要なのは新入社員。
+listen9|english|3|3|音声を聞いて選択。Why does the speaker suggest another room? A Poor sound / B Lack of space / C A broken projector|A|The screen is large enough and there are plenty of seats. My concern is that people at the back cannot hear us.|スクリーンと座席は十分。cannot hear が問題。
+listen10|english|3|3|音声を聞いて選択。Where will the package be left? A At reception / B Outside / C With a neighbor|C|The front desk closes at five. Since the delivery is due at six, I have arranged for my neighbor to take it.|受付は配送前に閉まる。代わりに受け取るのは隣人。
