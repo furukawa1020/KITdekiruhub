@@ -24,3 +24,12 @@ class Audio(Case):
                 self.assertFalse(speak("it's nine", slow=True))
                 self.assertEqual(run.call_args.args[1], "it's nine")
                 self.assertNotIn("it's nine", str(run.call_args.args[0]))
+
+    def test_dictation(self):
+        from kit.grading import grade
+        from kit.training.listening import differences
+        self.assertTrue(grade(lookup("dict1"), "please check YOUR email"))
+        self.assertFalse(grade(lookup("dict1"), "Please check email."))
+        self.assertEqual(differences("go now", "go home now"), ["抜けた語　home"])
+        self.assertEqual(differences("a cat", "the cat"), ["聞き違い　a → the"])
+        self.assertEqual(differences("a blue cat", "a cat"), ["余分な語　blue"])

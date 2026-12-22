@@ -23,3 +23,11 @@ def correct(raw, answers):
     numeric = number(value)
     return any(value == normalize(a) or numeric is not None and numeric == number(normalize(a))
                for a in answers)
+
+
+def grade(q, answer):
+    from kit.training.skills import skill
+    if skill(q.id, q.subject) == "dict":
+        from kit.training.listening import words
+        return words(answer) == words(q.answers[0])
+    return correct(answer, q.answers)

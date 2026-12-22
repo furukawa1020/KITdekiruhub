@@ -11,7 +11,7 @@ from kit.commands.deadlines import due
 from kit.commands.review import schedule
 from kit.commands.subjects import SUBJECTS
 from kit.commands.today import plan
-from kit.grading import correct, normalize
+from kit.grading import grade, normalize
 from kit.history import history, independent, record
 from kit.variations import add_seen
 
@@ -137,7 +137,7 @@ class Session:
         if rating is None:
             if not answer or not answer.strip() or q.answers[0] == "@self":
                 raise ValueError("解答または自己評価を入力してください。")
-            ok = correct(answer, q.answers)
+            ok = grade(q, answer)
         else:
             ok = bool(rating)
         end = self.submitted if self.exam else monotonic()
