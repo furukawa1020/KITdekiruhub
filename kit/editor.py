@@ -15,11 +15,12 @@ from kit.commands.judge import check
 from kit.db import home, connect
 
 
-def evaluate(key, source):
+def evaluate(key, source, sample=False):
     with TemporaryDirectory() as folder:
         program = Path(folder) / "submission.py"
         program.write_text(source, encoding="utf-8")
-        for index, (stdin, expected) in enumerate(CASES[key], 1):
+        cases = CASES[key][:1] if sample else CASES[key]
+        for index, (stdin, expected) in enumerate(cases, 1):
             message = check(program, stdin, expected)
             if message:
                 return f"ケース {index}  {message}\n入力例\n{stdin}\n{advice(message)}"
@@ -48,6 +49,7 @@ class Editor:
         self.code.focus_set()
         row = frame(box, pady=10)
         self.run_button = button(row, "保存して採点", self.run, INK, GREEN)
+        button(row, "入力例で試す", lambda: self.run("sample"))
         button(row, "下書きを保存", self.save)
         self.result = label(box, "自分で書いたコードだけを実行してください。", 14, PURPLE)
 
@@ -72,20 +74,21 @@ class Editor:
         self.result.config(text=f"保存先　{path}")
         return source
 
-    def run(self):
+    def run(self, action="submit"):
         if self.running:
             return
         if not messagebox.askokcancel("KIT ｜ 自作コードを実行します",
                 "表示中のコードを端末の権限で実行します。隔離環境ではありません。\n"
                 "内容を確認した自分の解答ですか？", parent=self.app.root):
             return
-        source = self.save()
+        self.action = action
+        source = self.save() if action == "submit" else self.code.get("1.0", "end-1c")
         self.running = True
         self.code.configure(state="disabled")
         self.run_button.configure(state="disabled")
         self.result.config(text="採点中… この画面でお待ちください。")
         executor = ThreadPoolExecutor(max_workers=1)
-        self.future = executor.submit(evaluate, self.q.id, source)
+        self.future = executor.submit(evaluate, self.q.id, source, action == "sample")
         executor.shutdown(wait=False)
         self.app.root.after(80, self.done)
 
@@ -99,6 +102,9 @@ class Editor:
         self.code.configure(state="normal")
         self.run_button.configure(state="normal")
         error = self.future.result()
+        if self.action == "sample":
+            self.result.config(text=error or "入力例を通過しました。本提出はまだです。")
+            return
         if error:
             self.result.config(text=error + "\n修正して再提出するか、復習に回せます。")
             if self.failure_id is None:
