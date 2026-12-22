@@ -158,6 +158,7 @@ class Desktop:
         row = frame(box, pady=(18, 0))
         button(row, "実装と英語  15分", self.train, INK, GREEN)
         button(row, "初回チェック", lambda: self.train("diagnosis", 12))
+        button(row, "実装模試", self.code_exam)
         rule(box)
         if suggestions:
             q, why = suggestions[0]
@@ -203,6 +204,14 @@ class Desktop:
                          expand=True, fill="x")
             btn.configure(width=16, pady=14)
 
+    def code_exam(self):
+        from kit.training.codeexam import CodeExam
+        with connect() as db:
+            self.session = CodeExam(db)
+        for q in self.session.tasks:
+            self.drafts.pop(q.id, None)
+        self.next_question()
+
     def train(self, kind="daily", limit=15):
         with connect() as db:
             self.session = Guided(db, kind, limit)
@@ -231,9 +240,12 @@ class Desktop:
         box = self.screen("復習する" if s.request.review else "", SUBJECTS[q.subject],
                           f"{q.id.upper()}     /     約 {q.mins} 分     /     {s.reason}")
         self.busy = True
+        self.timebox = s.limit if s.exam else q.mins
+        if s.exam:
+            label(box, f"本提出は1回。制限 {s.limit} 分。入力例の実行は可能です。", 16, PURPLE, True)
         if q.subject in ("code", "english"):
             from kit.training.clock import track
-            track(label(box, "", 16, PURPLE, True), s.started, q.mins)
+            track(label(box, "", 16, PURPLE, True), s.started, self.timebox)
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
         if q.subject in ("code", "english"):
             confidence = frame(box, pady=(0, 9))
@@ -256,9 +268,10 @@ class Desktop:
             button(row, "採点する", self.submit, INK, GREEN)
             self.answer.bind("<Return>", lambda e: self.submit())
         row = frame(box, pady=(8, 0))
-        self.hint_button = button(row, "ヒント", self.hint)
-        self.stage = 0
-        button(row, "保留して次へ", self.next_question)
+        if not s.exam:
+            self.hint_button = button(row, "ヒント", self.hint)
+            self.stage = 0
+            button(row, "保留して次へ", self.next_question)
         button(row, "終了", self.home)
 
     def rate(self):
@@ -299,14 +312,18 @@ class Desktop:
     def feedback(self, q, ok, when):
         s = self.session
         title = ("ヒントを使って正解" if s.helped else "正解です。") if ok else "ここを押さえよう。"
+        if s.exam:
+            title = "時間内に全ケース通過" if ok else "時間切れ" if s.elapsed > 60*s.limit else "未通過"
         box = self.screen("", title, f"{SUBJECTS[q.subject]}    /    {q.id.upper()}")
+        if getattr(s, "exam_error", None):
+            label(box, s.exam_error, 15, SUB)
         solution = q.answers[1] if q.answers[0] == "@self" else q.answers[0]
         label(box, f"解答例　{solution}", 20, PURPLE, True, pady=10)
         label(box, q.why, 18, pady=6)
         if q.subject in ("code", "english"):
             elapsed = s.elapsed
-            outcome = "目安以内" if elapsed <= q.mins * 60 else "目安を超過"
-            label(box, f"{elapsed:.0f}秒 / {q.mins}分　{outcome}", 15, SUB)
+            outcome = "目安以内" if elapsed <= self.timebox * 60 else "目安を超過"
+            label(box, f"{elapsed:.0f}秒 / {self.timebox}分　{outcome}", 15, SUB)
         from kit.training.confidence import advice
         tip = advice(s.confidence, ok)
         if tip:

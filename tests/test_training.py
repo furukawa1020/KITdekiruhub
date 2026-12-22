@@ -90,3 +90,14 @@ class Training(Case):
         from kit.training.clock import display
         self.assertEqual(display(60.1), "残り 01:01")
         self.assertEqual(display(-3), "時間超過 +00:03")
+
+    def test_exam(self):
+        from kit.db import connect
+        from kit.training.codeexam import CodeExam
+        with connect() as db:
+            s = CodeExam(db)
+            q = s.advance(db)
+            s.submitted = s.opened + 901
+            self.assertFalse(s.finish(db, rating=True, mode="exam/code")[0])
+            self.assertIsNone(s.advance(db))
+            self.assertNotEqual(CodeExam(db).advance(db).id, q.id)
