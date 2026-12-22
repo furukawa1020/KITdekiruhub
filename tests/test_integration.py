@@ -4,7 +4,6 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
-from unittest import TestCase
 
 from kit.db import home
 from kit.bank import lookup
@@ -58,10 +57,28 @@ class EndToEnd(Case):
         self.assertIn("8回", self.kit("report"))
 
 
-class Repository(TestCase):
+class Repository(Case):
     def test_source_formats(self):
         forbidden = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".mts", ".cts",
                      ".tsx", ".html", ".htm", ".xhtml", ".css", ".scss", ".less"}
         for path in ROOT.rglob("*"):
             if not {".git", ".venv", "private"}.intersection(path.parts):
                 self.assertNotIn(path.suffix.lower(), forbidden, path)
+
+    def test_existing_history_and_restart(self):
+        from kit.training.session import Guided
+        from kit.training.preferences import settings, Plan
+        from kit.training.metrics import breakdown
+        with connect() as db:
+            db.execute("CREATE TABLE attempts(id INTEGER PRIMARY KEY, day TEXT, qid TEXT, "
+                       "subject TEXT, ok INTEGER, helped INTEGER, seconds INTEGER, mode TEXT)")
+            db.execute("INSERT INTO attempts VALUES(1,'2020-01-01','gram1','english',0,0,18,'practice')")
+        with connect() as db:
+            self.assertEqual(settings(db), Plan())
+            session = Guided(db)
+            q = session.advance(db)
+            self.assertEqual(q.id, "gram1")
+            session.finish(db, q.answers[0])
+        with connect() as db:
+            row = breakdown(history(db))["grammar"]
+            self.assertEqual((row.fresh, row.unaided, row.repeats), (1, 0, 1))

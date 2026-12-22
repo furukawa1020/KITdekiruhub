@@ -76,8 +76,14 @@ class Player:
         row = frame(box, pady=(0, 6))
         button(row, "再生", lambda: self.play(False), INK, GREEN)
         button(row, "ゆっくり", lambda: self.play(True))
-        button(row, "台本を表示", app.hint)
+        self.script_button = button(row, "台本を表示", app.hint)
         self.status = label(box, "台本を表示すると支援ありとして記録します。", 14, SUB, pady=(0, 8))
+
+        self.status.bind("<Destroy>", self.stop)
+
+    def stop(self, event):
+        if self.running:
+            self.status.after_cancel(self.timer)
 
     def play(self, slow):
         if self.running:
@@ -88,11 +94,11 @@ class Player:
         self.job = worker.submit(speak, self.text, slow)
         worker.shutdown(wait=False)
         self.slow = slow
-        self.status.after(100, self.poll)
+        self.timer = self.status.after(100, self.poll)
 
     def poll(self):
         if not self.job.done():
-            self.status.after(100, self.poll)
+            self.timer = self.status.after(100, self.poll)
             return
         self.running = False
         error = self.job.result()

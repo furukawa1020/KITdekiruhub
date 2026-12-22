@@ -81,6 +81,7 @@ class MiniExam:
         button(row, "次へ" if i < 7 else "採点する", self.submit, INK, GREEN)
         label(box, "空欄で次へ進むと誤答です。全問を終えるか時間切れになると解説が出ます。", 14, SUB, pady=14)
         button(frame(box), "ここで採点", self.finish)
+        self.timer.bind("<Destroy>", self.stop)
         self.tick()
 
     def tick(self):
@@ -92,10 +93,10 @@ class MiniExam:
         else:
             self.timer.config(text=display(left))
             self.timer.job = self.timer.after(300, self.tick)
-            self.timer.bind("<Destroy>", self.stop)
 
     def stop(self, event):
-        event.widget.after_cancel(event.widget.job)
+        if hasattr(event.widget, "job"):
+            event.widget.after_cancel(event.widget.job)
 
     def submit(self):
         self.paper.answer(self.field.get())

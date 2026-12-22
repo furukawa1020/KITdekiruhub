@@ -214,3 +214,65 @@ class DesktopTest(Case):
         self.root.update()
         lines = [x["text"] for x in self.app.body.winfo_children() if "text" in x.keys()]
         self.assertTrue(any("明日" in line and "WARM2" in line for line in lines))
+
+    def test_exam_preserves_unsaved_practice(self):
+        from kit.commands.codebook import CASES
+        from kit.training import drafts
+        app = self.app
+        saved = {k: "practice answer" for k in CASES}
+        app.drafts.update(saved)
+        app.code_exam()
+        key = app.session.current.id
+        drafts.write(key, "previous draft")
+        self.assertNotIn(saved[key], app.editor.code.get("1.0", "end"))
+        app.editor.code.insert("end", "print(1)")
+        self.root.update()
+        app.editor.save()
+        self.assertEqual(app.drafts, saved)
+        self.assertEqual(drafts.read(key), "previous draft")
+
+    def test_first_submission_to_next_day(self):
+        from datetime import date, datetime, timedelta
+        from time import monotonic, sleep
+        from unittest.mock import patch
+        from kit.reminders import configure, targeted, claim
+        from kit.training.metrics import recovery, breakdown
+        from kit.training.skills import skill
+        app = self.app
+        app.train("diagnosis", 12)
+        question = app.session.current
+        editor = app.editor
+        editor.code.insert("end", "print(0)")
+        with patch("kit.editor.messagebox.askokcancel", return_value=True):
+            editor.run()
+        stop = monotonic()+10
+        while editor.running and monotonic() < stop:
+            self.root.update()
+            sleep(.02)
+        self.assertIsNotNone(editor.failure_id)
+        editor.retry.invoke()
+        app.end_session()
+        yesterday = date.today() - timedelta(days=1)
+        with connect() as db:
+            self.assertEqual(len(history(db)), 1)
+            db.execute("UPDATE attempts SET day=?", (str(yesterday),))
+            configure(db, True, "20:00")
+            targeted(db, True)
+        with connect() as db:
+            self.assertTrue(claim(db, datetime.combine(date.today(), datetime.min.time()).replace(hour=20)))
+        app.alerts.show()
+        app.alerts.start()
+        self.assertEqual(app.session.current.id, question.id)
+        self.assertNotIn("print(0)", app.editor.code.get("1.0", "end"))
+        app.editor.code.insert("end", "print(sum(x for x in map(int, input().split()) if x%2==0))")
+        with patch("kit.editor.messagebox.askokcancel", return_value=True):
+            app.editor.run()
+        stop = monotonic()+10
+        while app.editor.running and monotonic() < stop:
+            self.root.update()
+            sleep(.02)
+        with connect() as db:
+            rows = history(db)
+            self.assertEqual(recovery(rows)[question.id], (str(yesterday), str(date.today())))
+            score = breakdown(rows)[skill(question.id, question.subject)]
+            self.assertEqual((score.fresh, score.unaided, score.repeats), (1, 0, 1))

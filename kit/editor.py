@@ -52,7 +52,8 @@ class Editor:
                             relief="flat", undo=True, padx=14, pady=12, wrap="none")
         self.code.pack(fill="x")
         self.code.bind("<Tab>", self.indent)
-        self.code.insert("1.0", app.drafts.get(q.id, "# Python  /  Read stdin and print the answer\n"))
+        blank = "# Python  /  Read stdin and print the answer\n"
+        self.code.insert("1.0", blank if self.session.exam else app.drafts.get(q.id, blank))
         self.code.bind("<<Modified>>", self.changed)
         self.code.edit_modified(False)
         if not self.session.exam and drafts.read(q.id) is not None:
@@ -61,7 +62,8 @@ class Editor:
         row = frame(box, pady=10)
         self.run_button = button(row, "保存して採点", self.run, INK, GREEN)
         button(row, "入力例で試す", lambda: self.run("sample"))
-        button(row, "下書きを保存", self.save)
+        if not self.session.exam:
+            button(row, "下書きを保存", self.save)
         button(row, "自分の入力", self.custom_input)
         self.result = label(box, "自分で書いたコードだけを実行してください。", 14, PURPLE)
 
@@ -84,7 +86,8 @@ class Editor:
 
     def changed(self, event):
         if self.code.edit_modified():
-            self.app.drafts[self.q.id] = self.code.get("1.0", "end-1c")
+            if not self.session.exam:
+                self.app.drafts[self.q.id] = self.code.get("1.0", "end-1c")
             self.code.edit_modified(False)
 
     def restore(self):
@@ -100,7 +103,8 @@ class Editor:
         source = self.code.get("1.0", "end-1c")
         if not source.strip():
             raise ValueError("解答を入力してください。")
-        drafts.write(self.q.id, source)
+        if not self.session.exam:
+            drafts.write(self.q.id, source)
         folder = home() / "solutions"
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         path = folder / f"{self.q.id}-{uuid4().hex[:12]}.py"
@@ -130,13 +134,18 @@ class Editor:
         else:
             self.future = executor.submit(evaluate, self.q.id, source, action == "sample")
         executor.shutdown(wait=False)
-        self.app.root.after(80, self.done)
+        self.box.bind("<Destroy>", self.stop_poll)
+        self.poll = self.app.root.after(80, self.done)
+
+    def stop_poll(self, event):
+        if self.running:
+            self.app.root.after_cancel(self.poll)
 
     def done(self):
         if not self.box.winfo_exists() or self.session.current is not self.q:
             return
         if not self.future.done():
-            self.app.root.after(80, self.done)
+            self.poll = self.app.root.after(80, self.done)
             return
         self.running = False
         self.code.configure(state="normal")
