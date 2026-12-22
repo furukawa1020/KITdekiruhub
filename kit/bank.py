@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from kit.commands.subjects import SUBJECTS
+from kit.db import home
 
 
 @dataclass(frozen=True)
@@ -27,7 +28,8 @@ def read(path):
                 x.strip().replace(r"\n", "\n") for x in line.split("|"))
             options = tuple(x.strip() for x in answers.split("~"))
             q = Question(key, subject, int(level), int(minutes), prompt, options, hint, why)
-            if (not re.fullmatch("[a-z][a-z0-9_-]{0,39}", key) or subject not in SUBJECTS
+            if (not re.fullmatch("[a-z][a-z0-9_-]{0,39}", key)
+                    or key.startswith("v-") or subject not in SUBJECTS
                     or not 1 <= q.level <= 3 or not 1 <= q.mins <= 120
                     or (options[0] == "@self" and len(options) < 2)
                     or not all([prompt, *options, hint, why])):
@@ -40,6 +42,9 @@ def read(path):
 def bank(paths=None):
     if paths is None:
         paths = sorted(Path(__file__).with_name("data").glob("*.txt"))
+        custom = home() / "questions.txt"
+        if custom.is_file():
+            paths.append(custom)
     result = {}
     for path in paths:
         for q in read(path):
