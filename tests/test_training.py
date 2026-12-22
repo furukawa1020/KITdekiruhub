@@ -40,3 +40,17 @@ class Training(Case):
             self.assertEqual(recovery(history(db))["warm2"][1], str(now))
             record(db, q, False)
             self.assertIsNone(recovery(history(db))["warm2"][1])
+
+    def test_transfer(self):
+        from kit.training.select import sibling, transfer_results
+        from kit.db import connect
+        from kit.history import history, record
+        with connect() as db:
+            q = lookup("warm2")
+            record(db, q, False)
+            new = sibling(q, history(db), 3)
+            self.assertNotEqual(q.id, new.id)
+            self.assertIsNone(sibling(q, history(db), 0))
+            record(db, q, True)
+            record(db, new, True)
+            self.assertEqual(transfer_results(history(db)), {new.id: True})
