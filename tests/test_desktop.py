@@ -118,3 +118,13 @@ class DesktopTest(Case):
         evidence(self.app, [])
         self.root.update()
         self.assertEqual(self.app.page, "学習記録")
+
+    def test_blank(self):
+        from kit.bank import lookup
+        self.app.drafts["code1"] = "old answer"
+        self.app.single(lookup("code1"))
+        self.assertNotIn("old answer", self.app.editor.code.get("1.0", "end"))
+        self.app.single(lookup("gram1"))
+        self.app.answer.insert(0, "have")
+        self.app.submit()
+        self.assertEqual(self.app.session.passed, 0)

@@ -301,6 +301,22 @@ class Desktop:
         button(row, "次へ  →", self.next_question, INK, GREEN)
         button(row, "今日はここまで", self.home)
 
+        if q.subject in ("code", "english") and (not ok or s.helped or s.confidence == "勘"):
+            from kit.training.select import sibling
+            with connect() as db:
+                other = sibling(q, history(db), 30, s.tried)
+            row = frame(box, pady=(10, 0))
+            button(row, "白紙で解き直す", lambda: self.single(q))
+            if other:
+                button(row, "同じ技能の初見問題", lambda: self.single(other), PURPLE, "white")
+
+    def single(self, q):
+        from kit.training.session import Single
+        with connect() as db:
+            self.session = Single(db, q)
+        self.drafts.pop(q.id, None)
+        self.next_question()
+
     def progress(self):
         box = self.screen("学習記録", "どこまで解けた？", "PROGRESS")
         with connect() as db:
