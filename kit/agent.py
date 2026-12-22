@@ -125,6 +125,7 @@ class Session:
             self.tried.add(self.current.id)
             self.started = monotonic()
             self.helped = False
+            self.confidence = ""
         return self.current
 
     def finish(self, db, answer=None, *, rating=None, mode="desktop"):
@@ -137,7 +138,9 @@ class Session:
             ok = correct(answer, q.answers)
         else:
             ok = bool(rating)
-        record(db, q, ok, self.helped, monotonic()-self.started, mode, self.day)
+        self.attempt = record(db, q, ok, self.helped, monotonic()-self.started, mode, self.day)
+        from kit.training.confidence import save
+        save(db, self.attempt, self.confidence)
         self.current = None
         self.total += 1
         self.estimated += q.mins
