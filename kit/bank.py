@@ -50,6 +50,9 @@ def bank(paths=None):
 
 
 def lookup(key):
+    if key.startswith("v-"):
+        from kit.variations import variant
+        return variant(key)
     q = bank().get(key)
     if q is None:
         raise ValueError("問題が見つかりません。list でIDを確認してください")
