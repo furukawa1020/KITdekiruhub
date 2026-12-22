@@ -69,6 +69,9 @@ LABELS["mail"] = "英文メール"
 PREFIXES["pair"] = "pair"
 LABELS["pair"] = "複数文書の照合"
 
+PREFIXES["make"] = "make"
+LABELS["make"] = "英文の組み立て"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
