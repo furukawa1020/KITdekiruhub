@@ -1,0 +1,44 @@
+"""Measure observed performance, keeping self-assessments separate."""
+from collections import defaultdict
+from dataclasses import dataclass
+
+from kit.history import independent
+from .skills import skill
+
+
+@dataclass
+class Score:
+    fresh: int = 0
+    unaided: int = 0
+    repeats: int = 0
+    self_rated: int = 0
+    assisted: int = 0
+
+
+def measured(row):
+    return "自己評価" not in row["mode"] and (
+        row["subject"] == "english" or
+        row["subject"] == "code" and row["mode"] in
+        {"judge", "challenge", "desktop/judge", "exam/code", "desktop/failed"}
+    )
+
+
+def breakdown(rows):
+    seen = set()
+    result = defaultdict(Score)
+    for r in rows:
+        if r["subject"] not in ("english", "code"):
+            continue
+        score = result[skill(r["qid"], r["subject"])]
+        first = r["qid"] not in seen
+        seen.add(r["qid"])
+        if not measured(r):
+            score.self_rated += 1
+            continue
+        score.assisted += bool(r["helped"])
+        if first:
+            score.fresh += 1
+            score.unaided += independent(r)
+        else:
+            score.repeats += 1
+    return dict(result)
