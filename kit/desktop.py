@@ -8,6 +8,8 @@ from tkinter import messagebox
 from kit.alerts import Alerts
 from kit.editor import Editor
 from kit.training.session import Guided
+from kit.training import hub
+from kit.training.listening import transcript, differences
 from kit.commands.codebook import CASES
 from kit.agent import Request, Session, interpret, overview
 from kit.commands.budget import minutes, set_time
@@ -66,7 +68,7 @@ def rule(parent):
 
 def mascot(parent):
     c = tk.Canvas(parent, width=134, height=84, bg=INK, highlightthickness=0)
-    c.pack(pady=(33, 8))
+    c.pack(pady=(18, 4))
     for i, row in enumerate([
         "      pp      ", "      pp      ", "   gggggggg   ", "  gggggggggg  ",
         " gg  gg  gggg ", " gg  gg  gggg ", " gggggggggggg ", "   gg    gg   ",
@@ -94,8 +96,9 @@ class Desktop:
         rail.pack_propagate(False)
         mascot(rail)
         label(rail, "KIT", 35, "white", True, padx=33)
-        label(rail, "院試コーチ", 14, GREEN, True, padx=34, pady=(0, 32))
+        label(rail, "院試コーチ", 14, GREEN, True, padx=34, pady=(0, 14))
         self.tab("今日の提案", self.home)
+        self.tab("実装と英語", lambda: hub.show(self))
         self.tab("科目を選ぶ", self.subjects)
         self.tab("復習する", lambda: self.begin(Request(review=True)))
         self.tab("学習記録", self.progress)
@@ -126,7 +129,7 @@ class Desktop:
 
     def tab(self, title, action):
         btn = tk.Button(self.rail, text=title, font=face(16, True), relief="flat", anchor="w",
-                        padx=25, pady=11, bg=INK, fg="white", bd=0, highlightthickness=0,
+                        padx=25, pady=8, bg=INK, fg="white", bd=0, highlightthickness=0,
                         activebackground=GREEN, activeforeground=INK, cursor="hand2", command=action)
         btn.pack(fill="x", padx=10, pady=2)
         self.nav[title] = btn
@@ -255,6 +258,8 @@ class Desktop:
                                command=self.rate, font=face(14), bg=PAPER, fg=SUB,
                                activebackground=PAPER).pack(side="left", padx=(0, 14))
         self.hint_area = frame(box)
+        if transcript(q):
+            self.player = hub.Player(self, q, box)
         self.actions = frame(box)
         if q.id in CASES:
             self.editor = Editor(self, q)
@@ -305,6 +310,14 @@ class Desktop:
         q = s.current
         mode = "desktop" if rating is None else "desktop/自己評価"
         answer = self.answer.get() if rating is None else None
+        self.dict_notes = []
+        if transcript(q):
+            if self.player.running:
+                raise ValueError("音声が終わってから採点してください。")
+            if not self.player.plays:
+                s.helped = True
+            if q.id.startswith("dict"):
+                self.dict_notes = differences(answer, q.answers[0])
         with connect() as db:
             ok, when = s.finish(db, answer, rating=rating, mode=mode)
         self.feedback(q, ok, when)
@@ -319,6 +332,12 @@ class Desktop:
             label(box, s.exam_error, 15, SUB)
         solution = q.answers[1] if q.answers[0] == "@self" else q.answers[0]
         label(box, f"解答例　{solution}", 20, PURPLE, True, pady=10)
+        if transcript(q):
+            if q.id.startswith("dict"):
+                for note in self.dict_notes:
+                    label(box, note, 17, PURPLE)
+            else:
+                label(box, transcript(q), 18)
         label(box, q.why, 18, pady=6)
         if q.subject in ("code", "english"):
             elapsed = s.elapsed

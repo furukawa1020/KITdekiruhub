@@ -128,6 +128,7 @@ class Session:
             self.opened = self.started
             self.helped = False
             self.confidence = ""
+            self.replays = 0
         return self.current
 
     def finish(self, db, answer=None, *, rating=None, mode="desktop"):
@@ -147,6 +148,9 @@ class Session:
         self.attempt = record(db, q, ok, self.helped, end-self.started, mode, self.day)
         from kit.training.confidence import save
         save(db, self.attempt, self.confidence)
+        if self.replays:
+            db.execute("CREATE TABLE IF NOT EXISTS audio_plays(attempt INTEGER PRIMARY KEY, plays INTEGER)")
+            db.execute("INSERT INTO audio_plays VALUES(?,?)", (self.attempt, self.replays))
         self.current = None
         self.total += 1
         self.estimated += q.mins
