@@ -128,3 +128,13 @@ class DesktopTest(Case):
         self.app.answer.insert(0, "have")
         self.app.submit()
         self.assertEqual(self.app.session.passed, 0)
+
+    def test_stepwise(self):
+        from kit.bank import lookup
+        self.app.single(lookup("hash1"))
+        for i in range(1, 4):
+            self.app.hint()
+            self.assertEqual(self.app.stage, i)
+            self.assertTrue(self.app.session.helped)
+        self.app.hint()
+        self.assertEqual(self.app.stage, 3)
