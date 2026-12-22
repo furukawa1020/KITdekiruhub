@@ -1,6 +1,6 @@
 from kit.bank import bank
 from .skills import by_skill, name
-from .metrics import breakdown, recovery, Score
+from .metrics import breakdown, recovery, Score, pace
 from .select import transfer_results
 
 
@@ -17,6 +17,16 @@ def evidence(app, rows):
     row = frame(box)
     button(row, "復習する", app.nav["復習する"].invoke, INK, GREEN)
     button(row, "全科目の記録", app.progress)
+    rule(box)
+    times = pace(rows)
+    for key, caption in (("code", "実装"), ("english", "英語")):
+        if key in times:
+            seconds, passed, total = times[key]
+            label(box, f"{caption}　中央値 {seconds:g} 秒　　時間内の自力正解 {passed} / {total} 回"
+                       f"（{passed/total:.0%}）", 16, bold=True)
+        else:
+            label(box, caption + "　所要時間は未測定", 16, SUB)
+    label(box, "各問の目安時間を使用。実装模試は15分。0秒・自己評価・実行時間のみの記録は除外。", 13, SUB, pady=6)
     rule(box)
     label(box, "技能　　　　　初見の自力正解 / 初見の解答　　再解答　　支援あり", 14, SUB, True)
     for group in by_skill(bank().values()):

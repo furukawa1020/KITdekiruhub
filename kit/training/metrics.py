@@ -62,3 +62,20 @@ def recovery(rows):
 
 def pending(rows, day):
     return {k for k, (miss, passed) in recovery(rows).items() if not passed and miss < str(day)}
+
+
+def pace(rows):
+    """Only include actual solving time. CLI judge times are process runtimes."""
+    from statistics import median
+    from kit.bank import bank
+    pool = bank()
+    timed = defaultdict(list)
+    for row in rows:
+        q = pool.get(row["qid"])
+        if (not q or not row["seconds"] or not measured(row)
+                or row["mode"] in ("judge", "challenge")):
+            continue
+        limit = 900 if row["mode"] == "exam/code" else q.mins*60
+        timed[q.subject].append((row["seconds"], independent(row) and row["seconds"] <= limit))
+    return {key: (median(s for s, _ in samples), sum(ok for _, ok in samples), len(samples))
+            for key, samples in timed.items()}

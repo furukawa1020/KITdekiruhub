@@ -110,3 +110,19 @@ class Training(Case):
             key = record(db, lookup("code1"), False)
             self.assertIn("重複", classify(db, key, "code", "境界"))
         self.assertIn("境界", self.cli("notes"))
+
+    def test_pace(self):
+        from kit.db import connect
+        from kit.history import history, record
+        from kit.training.metrics import pace
+        with connect() as db:
+            self.assertEqual(pace([]), {})
+            q = lookup("gram1")
+            record(db, q, True, seconds=0)
+            record(db, q, True, seconds=15, mode="desktop/自己評価")
+            record(db, q, True, seconds=20)
+            record(db, q, True, True, seconds=12)
+            record(db, q, True, seconds=q.mins*60+1)
+            record(db, lookup("code1"), True, seconds=3, mode="judge")
+            record(db, lookup("code1"), True, seconds=900, mode="exam/code")
+            self.assertEqual(pace(history(db)), {"english": (20, 1, 3), "code": (900, 1, 1)})
