@@ -112,3 +112,9 @@ class DesktopTest(Case):
         self.assertEqual(self.app.session.current.subject, "english")
         self.app.train()
         self.assertEqual(self.app.session.limit, 15)
+
+    def test_evidence(self):
+        from kit.training.panel import evidence
+        evidence(self.app, [])
+        self.root.update()
+        self.assertEqual(self.app.page, "学習記録")
