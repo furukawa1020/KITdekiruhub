@@ -48,6 +48,9 @@ LABELS["scan"] = "基本走査"
 PREFIXES["bug"] = "debug"
 LABELS["debug"] = "バグ発見"
 
+PREFIXES["work"] = "words"
+LABELS["words"] = "文脈語彙"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
