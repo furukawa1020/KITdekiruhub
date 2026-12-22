@@ -1,0 +1,34 @@
+"""Skill IDs are stable across UI revisions and do not require DB migrations."""
+import re
+
+from kit.commands.subjects import SUBJECTS
+
+
+LABELS = {
+    "scan": "基本走査", "hash": "ハッシュ表", "window": "窓とポインタ",
+    "stack": "スタック・キュー", "dp": "動的計画法", "paths": "グラフ探索",
+    "words": "文脈語彙", "grammar": "文法", "reading": "読解", "talk": "発話・作文",
+}
+ORIGINAL = dict(zip(("code1", "code2", "code3", "code4", "code5", "code6"),
+                    ("scan", "hash", "window", "stack", "dp", "paths")))
+ORIGINAL["warm2"] = "grammar"
+PREFIXES = {"vocab": "words", "gram": "grammar", "read": "reading", "talk": "talk"}
+
+
+def skill(key, subject):
+    if key in ORIGINAL:
+        return ORIGINAL[key]
+    prefix = re.sub(r"\d+$", "", key)
+    return PREFIXES.get(prefix, subject)
+
+
+def name(key):
+    return LABELS.get(key, SUBJECTS.get(key, key))
+
+
+def by_skill(items):
+    groups = {}
+    for q in items:
+        if q.subject in ("code", "english"):
+            groups.setdefault(skill(q.id, q.subject), []).append(q)
+    return groups
