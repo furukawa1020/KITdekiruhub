@@ -12,3 +12,8 @@ class Runner(unittest.TestCase):
     def test_sample_only(self):
         self.assertIsNone(evaluate("code1", "print(6)", True))
         self.assertIn("不一致", evaluate("code1", "print(6)"))
+
+    def test_own_case(self):
+        from kit.editor import experiment
+        self.assertIn("7", experiment("print(int(input())+int(input()))", "3\n4"))
+        self.assertIn("上限", experiment("print('x'*4097)", ""))
