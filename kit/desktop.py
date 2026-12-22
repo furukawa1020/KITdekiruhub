@@ -354,6 +354,8 @@ class Desktop:
         button(row, "今日はここまで", self.home)
 
         if q.subject in ("code", "english") and (not ok or s.helped or s.confidence == "勘"):
+            from kit.training.mistakes import controls
+            controls(box, s, q)
             from kit.training.select import sibling
             with connect() as db:
                 other = sibling(q, history(db), 30, s.tried)
