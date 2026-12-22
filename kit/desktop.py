@@ -424,7 +424,7 @@ class Desktop:
         for key, (name, info, _, _) in TRACKS.items():
             row = frame(box, pady=(18, 0))
             chosen = tk.BooleanVar(self.root, value=(not saved or name in saved) and name not in inactive)
-            tk.Checkbutton(row, text=name, variable=chosen, width=22, anchor="w", bg=PAPER, activebackground=PAPER,
+            tk.Checkbutton(row, text=name, variable=chosen, width=31, anchor="w", bg=PAPER, activebackground=PAPER,
                            fg=INK, font=face(16, True)).pack(side="left")
             date_field = entry(row, saved.get(name) or "", width=12)
             self.tracks[key] = chosen, date_field
@@ -439,9 +439,18 @@ class Desktop:
         self.drill_time = entry(row, str(drill.minutes), width=5)
         label(row, "分 / 回　　 実装", 15, padx=8, side="left")
         self.share = entry(row, str(drill.percent), width=5)
-        label(row, "％　残りを英語に配分", 15, padx=8, side="left")
+        label(row, "％　残りを英語に配分", 15, padx=8)
         label(box, "5〜90分。復習と残り時間を優先します。0％で英語のみ、100％で実装のみ。", 14, SUB, pady=6)
-        button(frame(box, pady=18), "保存して今日の提案へ", self.save_settings, INK, GREEN)
+        row = frame(box, pady=18)
+        button(row, "保存して今日の提案へ", self.save_settings, INK, GREEN)
+        button(row, "教材と環境を確認", self.inspect)
+
+    def inspect(self):
+        from kit.commands.doctor import checks
+        lines = checks()
+        messagebox.showinfo("KIT ｜ 教材と保存先", "\n".join(lines) +
+                            "\n\n音声の再生は「実装と英語」→「聞き取り」で試せます。",
+                            parent=self.root)
 
     def save_settings(self):
         values = [(k, date.fromisoformat(f.get().strip()).isoformat() if f.get().strip() else None)
