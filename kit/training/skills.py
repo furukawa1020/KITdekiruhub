@@ -24,6 +24,9 @@ LABELS["prefix"] = "累積和"
 PREFIXES["pointer"] = "window"
 LABELS["window"] = "窓とポインタ"
 
+PREFIXES["binary"] = "binary"
+LABELS["binary"] = "二分探索"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
