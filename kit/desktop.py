@@ -6,6 +6,8 @@ import tkinter as tk
 from tkinter import messagebox
 
 from kit.alerts import Alerts
+from kit.editor import Editor
+from kit.commands.codebook import CASES
 from kit.agent import Request, Session, interpret, overview
 from kit.commands.budget import minutes, set_time
 from kit.commands.mastery import stats
@@ -84,6 +86,7 @@ class Desktop:
         root.report_callback_exception = self.error
         self.page = ""
         self.session = None
+        self.drafts = {}
         self.nav = {}
         rail = self.rail = tk.Frame(root, bg=INK, width=196)
         rail.pack(side="left", fill="y")
@@ -171,11 +174,16 @@ class Desktop:
         button(row, "これで始める", self.request, PURPLE, "white")
         self.message.bind("<Return>", lambda e: self.request())
         if not schools:
-            button(frame(box, pady=(20, 0)), "併願する大学を設定する", self.settings)
+            row = frame(box, pady=(20, 0))
+            button(row, "志望先を設定", self.settings)
+            button(row, "通知を設定", lambda: self.alerts.settings())
         else:
             label(box, "  ·  ".join(name for name, _ in schools), 14, SUB, pady=(18, 0))
         for day, name in info["deadlines"][:3]:
             label(box, f"{day}   {name}", 15, PURPLE, True, pady=3)
+        if info["weak"]:
+            key = info["weak"]
+            label(box, f"直近の記録から、{SUBJECTS[key]}の解き直しがおすすめです。", 15, PURPLE, True, pady=8)
 
     def request(self):
         self.begin(interpret(self.message.get()))
@@ -217,7 +225,9 @@ class Desktop:
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
         self.hint_area = frame(box)
         self.actions = frame(box)
-        if q.answers[0] == "@self":
+        if q.id in CASES:
+            self.editor = Editor(self, q)
+        elif q.answers[0] == "@self":
             label(self.actions, "手元で書くか、声に出してから解答例を確認しましょう。", 15, SUB)
             button(frame(self.actions, pady=12), "解答例と評価の観点", self.rubric, INK, GREEN)
         else:

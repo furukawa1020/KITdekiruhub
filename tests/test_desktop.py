@@ -67,3 +67,40 @@ class DesktopTest(Case):
         alerts.settings()
         alerts.save(False)
         self.assertFalse(alerts.enabled)
+
+    def test_editor(self):
+        from unittest.mock import patch
+        from time import monotonic, sleep
+        from kit.agent import Request
+        from kit.db import home
+        self.app.begin(Request(focus="code"))
+        editor = self.app.editor
+        self.assertEqual(editor.q.id, "code1")
+        editor.code.insert("end", "print(sum(i for i in map(int,input().split()) if i%2==0))")
+        with patch("kit.editor.messagebox.askokcancel", return_value=False):
+            editor.run()
+        self.assertFalse(editor.running)
+        with patch("kit.editor.messagebox.askokcancel", return_value=True):
+            editor.run()
+        until = monotonic()+10
+        while editor.running and monotonic() < until:
+            self.root.update()
+            sleep(.02)
+        self.assertEqual(len(list((home() / "solutions").glob("code1-*.py"))), 1)
+        self.assertEqual(self.app.session.passed, 1)
+        self.assertIn("desktop/judge", self.cli("history"))
+
+    def test_daily_popup_and_snooze(self):
+        from datetime import datetime
+        from kit.reminders import preferences, configure
+        alerts = self.app.alerts
+        with connect() as db:
+            configure(db, True, datetime.now().strftime("%H:%M"))
+        self.root.after_cancel(alerts.timer)
+        alerts.tick()
+        self.root.update()
+        self.assertIsNotNone(alerts.popup)
+        alerts.later()
+        self.assertIsNone(alerts.popup)
+        with connect() as db:
+            self.assertTrue(preferences(db)["snooze"])
