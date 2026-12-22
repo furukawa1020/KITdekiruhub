@@ -33,6 +33,9 @@ LABELS["stack"] = "スタック・キュー"
 PREFIXES["greedy"] = "greedy"
 LABELS["greedy"] = "貪欲法"
 
+PREFIXES["paths"] = "paths"
+LABELS["paths"] = "グラフ探索"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
