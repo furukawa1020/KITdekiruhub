@@ -9,9 +9,10 @@ from .codebook import CASES
 from .subjects import SUBJECTS
 
 
-def run(args):
-    print("Python", sys.version.split()[0], "｜ SQLite", sqlite3.sqlite_version)
-    print("保存先", home().resolve())
+def checks():
+    from kit.training.mini import Paper
+    from kit.training.skills import by_skill
+    from kit.training.voice import backend
     if sys.version_info < (3, 11):
         raise ValueError("Python 3.11 以上を使用してください")
     with connect() as db:
@@ -26,9 +27,25 @@ def run(args):
     for key in CASES:
         if key not in items or items[key].subject != "code":
             raise ValueError(f"実装問題 {key} が見つかりません")
-    print(f"標準教材 {len(items)}問 ｜ 個人教材 {len(bank())-len(items)}問")
-    print(f"実装 {len(CASES)}課題 ｜ {sum(map(len, CASES.values()))}テストケース")
-    print("動作確認 OK ｜ python -m kit で開始")
+    skills = by_skill(items.values())
+    for group in Paper.groups:
+        if not any(q.answers[0] != "@self" for q in skills.get(group, ())):
+            raise ValueError("英語模試の教材に不足があります " + group)
+    english = sum(q.subject == "english" for q in items.values())
+    voice = backend() or "未検出。台本を使えます"
+    return [
+        f"Python {sys.version.split()[0]} ｜ SQLite {sqlite3.sqlite_version}",
+        f"標準教材 {len(items)}問 ｜ 個人教材 {len(bank())-len(items)}問",
+        f"実装 {len(CASES)}課題 ｜ {sum(map(len, CASES.values()))}テストケース",
+        f"英語 {english}問 ｜ 聞き取り {len(skills['listen'])}問 ｜ 書き取り {len(skills['dict'])}問",
+        f"音声エンジン候補　{voice}",
+        f"保存先　{home().resolve()}",
+    ]
+
+
+def run(args):
+    print(*checks(), sep="\n")
+    print("動作確認 OK ｜ KIT.pyw または python -m kit で開始")
 
 
 def register(group):

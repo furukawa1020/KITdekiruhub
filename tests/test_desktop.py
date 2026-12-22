@@ -276,3 +276,11 @@ class DesktopTest(Case):
             self.assertEqual(recovery(rows)[question.id], (str(yesterday), str(date.today())))
             score = breakdown(rows)[skill(question.id, question.subject)]
             self.assertEqual((score.fresh, score.unaided, score.repeats), (1, 0, 1))
+
+    def test_inspect(self):
+        from unittest.mock import patch
+        self.app.settings()
+        with patch("kit.desktop.messagebox.showinfo") as show:
+            self.app.inspect()
+        self.assertIn("テストケース", show.call_args.args[1])
+        self.assertIn("書き取り", show.call_args.args[1])
