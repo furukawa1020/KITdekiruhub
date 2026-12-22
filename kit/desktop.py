@@ -8,6 +8,7 @@ from tkinter import messagebox
 from kit.alerts import Alerts
 from kit.editor import Editor
 from kit.training.session import Guided
+from kit.training.preferences import Plan, settings, save_plan
 from kit.training import hub
 from kit.training.listening import transcript, differences
 from kit.commands.codebook import CASES
@@ -153,15 +154,18 @@ class Desktop:
         with connect() as db:
             info = overview(db, day)
             schools = active(db)
+            drill = settings(db)
             suggestions = Session(db, Request()).choices(db)
         title = "今日はここから。" if not info["count"] else f"今日は {info['count']} 問、取り組みました。"
         box = self.screen("今日の提案", title, f"{day:%Y  /  %m  /  %d}     TODAY")
         label(box, f"残りの目安 {info['left']} 分      復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
               15, SUB)
         row = frame(box, pady=(18, 0))
-        button(row, "実装と英語  15分", self.train, INK, GREEN)
+        button(row, f"実装と英語  {drill.minutes}分", self.train, INK, GREEN)
         button(row, "初回チェック", lambda: self.train("diagnosis", 12))
         button(row, "実装模試", self.code_exam)
+        from kit.training.mini import MiniExam
+        button(row, "英語模試", lambda: MiniExam(self))
         rule(box)
         if suggestions:
             q, why = suggestions[0]
@@ -215,7 +219,7 @@ class Desktop:
             self.drafts.pop(q.id, None)
         self.next_question()
 
-    def train(self, kind="daily", limit=15):
+    def train(self, kind="daily", limit=None):
         with connect() as db:
             self.session = Guided(db, kind, limit)
         self.next_question()
@@ -399,6 +403,7 @@ class Desktop:
         box = self.screen("志望先と時間", "併願と学習時間", "SETTINGS")
         label(box, "チェックを外すと選題の対象から外れます。試験日未定なら空欄で登録できます。", 15, SUB)
         with connect() as db:
+            drill = settings(db)
             saved = dict(targets(db))
             inactive = paused(db)
             minutes(db, date.today())
@@ -417,12 +422,20 @@ class Desktop:
         row = frame(box)
         self.duration = entry(row, str(base), width=6)
         label(row, "  分 / 日　曜日別の設定がある日はそちらを優先します。", 14, SUB, padx=6)
+        label(box, "実装と英語の集中練習", 17, bold=True, pady=(18, 5))
+        row = frame(box)
+        self.drill_time = entry(row, str(drill.minutes), width=5)
+        label(row, "分 / 回　　 実装", 15, padx=8, side="left")
+        self.share = entry(row, str(drill.percent), width=5)
+        label(row, "％　残りを英語に配分", 15, padx=8, side="left")
+        label(box, "5〜90分。復習と残り時間を優先します。0％で英語のみ、100％で実装のみ。", 14, SUB, pady=6)
         button(frame(box, pady=18), "保存して今日の提案へ", self.save_settings, INK, GREEN)
 
     def save_settings(self):
         values = [(k, date.fromisoformat(f.get().strip()).isoformat() if f.get().strip() else None)
                   for k, (checked, f) in self.tracks.items() if checked.get()]
         with connect() as db:
+            save_plan(db, Plan(int(self.drill_time.get()), int(self.share.get())))
             set_time(db, int(self.duration.get()))
             paused(db)
             for key, (checked, _) in self.tracks.items():
