@@ -1,0 +1,73 @@
+from collections import Counter
+from datetime import date
+
+from kit.bank import bank
+from kit.cli import command
+from kit.db import connect
+from kit.history import history, independent
+from kit.priority import priority
+from .budget import minutes
+from .mastery import stats
+from .review import schedule
+from .subjects import SUBJECTS
+
+
+def plan(db, day, limit=None, exclude=(), focus=None, *, account=True):
+    rows = [r for r in history(db) if r["day"] <= day.isoformat()]
+    dates = schedule(rows)
+    latest = {r["qid"]: r for r in rows}
+    weights = priority(db, day) if not focus else {focus: 1}
+    strengths = stats(rows)
+    used = Counter()
+    if account:
+        for r in rows:
+            if r["day"] == day.isoformat():
+                used[r["subject"]] += max(1, (r["seconds"] + 59) // 60)
+    left = minutes(db, day) - used.total() if limit is None else limit
+    options = []
+    for q in bank().values():
+        s = q.subject
+        if s not in weights or q.id in exclude or dates.get(q.id, day) > day:
+            continue
+        passed, seen = strengths[s]
+        level = 1 + int(passed >= 2) + int(passed >= 4 and passed / max(1, seen) >= .7)
+        score = weights[s] * (2 - (passed + 1) / (seen + 2))
+        reason = "未着手" if not seen else "新しい問題"
+        if q.id in dates:
+            late = (day - dates[q.id]).days
+            weak = not independent(latest[q.id])
+            score *= (5 if weak else 2) + min(7, late)
+            reason = "前回は要復習" if weak else "復習日"
+        else:
+            score /= 1 + abs(q.level - level)
+        options.append((q, score, f"{reason}・配分{weights[s]:.0%}"))
+    result = []
+    while left > 0:
+        fits = [item for item in options if item[0].mins <= left]
+        if not fits:
+            break
+        item = max(fits, key=lambda x: x[1] / (1 + used[x[0].subject] / 3))
+        options.remove(item)
+        q, _, reason = item
+        used[q.subject] += q.mins
+        left -= q.mins
+        result.append((q, reason))
+    return result
+
+
+def show(items):
+    if not items:
+        print("今の枠で新たに取り組む問題はありません。休憩するか、list から選べます。")
+        return
+    for q, reason in items:
+        print(f"{q.id:<12} {q.mins}分  {SUBJECTS[q.subject]}  {reason}")
+    print(f"計{sum(q.mins for q, _ in items)}分 ｜ coach で始める")
+
+
+def run(args):
+    with connect() as db:
+        show(plan(db, date.today(), args.minutes))
+
+
+def register(group):
+    command(group, "today", "今日の問題と選んだ理由", run).add_argument("--minutes", type=int)
