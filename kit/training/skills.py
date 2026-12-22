@@ -63,6 +63,9 @@ LABELS["verb"] = "主語と時制"
 PREFIXES["phrase"] = "phrase"
 LABELS["phrase"] = "連語"
 
+PREFIXES["mail"] = "mail"
+LABELS["mail"] = "英文メール"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
