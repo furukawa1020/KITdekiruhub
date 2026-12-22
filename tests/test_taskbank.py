@@ -25,3 +25,12 @@ class Coverage(unittest.TestCase):
             self.assertEqual(q.answers[0], "@self")
             self.assertTrue(q.answers[1])
             self.assertGreaterEqual(len(CASES[q.id]), 4)
+
+    def test_generated(self):
+        from kit.commands.codebook import EXAMPLES
+        from kit.training.oracle import expand
+        self.assertEqual(expand(EXAMPLES), CASES)
+        self.assertNotEqual(expand(EXAMPLES, seed=99), CASES)
+        for key, values in CASES.items():
+            self.assertEqual(len(values), len(EXAMPLES[key])+4)
+            self.assertEqual(values[0], EXAMPLES[key][0])
