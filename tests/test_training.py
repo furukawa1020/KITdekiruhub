@@ -101,3 +101,12 @@ class Training(Case):
             self.assertFalse(s.finish(db, rating=True, mode="exam/code")[0])
             self.assertIsNone(s.advance(db))
             self.assertNotEqual(CodeExam(db).advance(db).id, q.id)
+
+    def test_cause(self):
+        from kit.training.mistakes import classify
+        from kit.db import connect
+        from kit.history import record
+        with connect() as db:
+            key = record(db, lookup("code1"), False)
+            self.assertIn("重複", classify(db, key, "code", "境界"))
+        self.assertIn("境界", self.cli("notes"))
