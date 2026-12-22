@@ -1,0 +1,8 @@
+make1|english|1|2|「手伝ってくれてありがとう」を完成。Thank you ___ me.（2語、help を使う）|for helping|前置詞の後ろは動名詞。|Thank you for helping me. 行為に感謝するときは for + 動名詞。
+make2|english|1|2|「質問してもいいですか」。___ ask a question?（2語）|May I~Can I~Could I|許可を求める助動詞と主語。|May I は丁寧。Can I、Could I も場面に応じて自然。
+make3|english|1|2|「明日連絡します」。I will ___ tomorrow.（2語、contact を使う）|contact you|contact は直接目的語を取る。|I will contact you tomorrow. 「までに」を明示するなら tomorrow の前に by を入れる。
+make4|english|2|2|「もっと時間が必要です」。We ___ time.（2語、need を使う）|need more|比較級で追加の量を表す。|We need more time. time はここでは不可算。
+make5|english|2|2|「お会いできるのが楽しみです」。I look forward ___ you.（2語、meet を使う）|to meeting|to は前置詞。|I look forward to meeting you. 不定詞にしない。
+make6|english|2|2|「この結果は仮説と一致します」。This result ___ our hypothesis.（3語、consistent を使う）|is consistent with|単数の主語に合わせる。|This result is consistent with our hypothesis. 一致と証明は異なる。
+make7|english|2|3|「違いは見つかりませんでした」。We ___ difference.（2語、find の過去形から）|found no|否定を目的語側に置く。|We found no difference. この文だけでは同等性の証明にはならない。
+make8|english|3|3|「サンプルが小さかったため」。___ the small sample, the estimate was unstable.（2語、理由を示す）|Because of~Due to~Owing to|後ろには名詞句が来る。|Because of the small sample, the estimate was unstable. 理由を示す句を文頭に置く。
