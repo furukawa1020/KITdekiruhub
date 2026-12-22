@@ -18,6 +18,9 @@ PREFIXES = {"vocab": "words", "gram": "grammar", "read": "reading", "talk": "tal
 PREFIXES["hash"] = "hash"
 LABELS["hash"] = "ハッシュ表"
 
+PREFIXES["prefix"] = "prefix"
+LABELS["prefix"] = "累積和"
+
 def skill(key, subject):
     if key in ORIGINAL:
         return ORIGINAL[key]
