@@ -229,16 +229,22 @@ class Desktop:
             self.session = Session(db, req)
         self.next_question()
 
+    def end_session(self):
+        from kit.training.wrap import show
+        if self.session.total:
+            show(self)
+        else:
+            self.home()
+
     def next_question(self):
         s = self.session
         with connect() as db:
             q = s.advance(db)
         if not q:
-            title = "ここまでの記録" if s.total else "今の条件で解ける問題はありません"
-            box = self.screen("", title, "SESSION")
             if s.total:
-                label(box, f"{s.total} 問中 {s.passed} 問に自力で正解しました。", 20)
-            elif s.request.review:
+                return self.end_session()
+            box = self.screen("", "今の条件で解ける問題はありません", "SESSION")
+            if s.request.review:
                 label(box, "復習期日と時間枠を確認しました。次は別の科目も選べます。")
             else:
                 label(box, "時間を長くするか、別の科目を選んでください。")
@@ -281,7 +287,7 @@ class Desktop:
             self.hint_button = button(row, "ヒント", self.hint)
             self.stage = 0
             button(row, "保留して次へ", self.next_question)
-        button(row, "終了", self.home)
+        button(row, "終了", self.end_session)
 
     def rate(self):
         self.session.confidence = self.certainty.get()
@@ -355,7 +361,7 @@ class Desktop:
         label(box, f"次の復習は {when.month}月{when.day}日。今回の自力正解は {s.passed}/{s.total} 問です。")
         row = frame(box, pady=20)
         button(row, "次へ  →", self.next_question, INK, GREEN)
-        button(row, "今日はここまで", self.home)
+        button(row, "今日はここまで", self.end_session)
 
         if q.subject in ("code", "english") and (not ok or s.helped or s.confidence == "勘"):
             from kit.training.mistakes import controls

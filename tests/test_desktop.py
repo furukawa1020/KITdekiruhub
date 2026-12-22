@@ -204,3 +204,13 @@ class DesktopTest(Case):
         self.assertEqual(alerts.pick[0].subject, "english")
         alerts.start()
         self.assertEqual(self.app.session.current, alerts.pick[0])
+
+    def test_session_end(self):
+        from kit.bank import lookup
+        self.app.single(lookup("warm2"))
+        self.app.answer.insert(0, "wrong")
+        self.app.submit()
+        self.app.next_question()
+        self.root.update()
+        lines = [x["text"] for x in self.app.body.winfo_children() if "text" in x.keys()]
+        self.assertTrue(any("明日" in line and "WARM2" in line for line in lines))
