@@ -1,0 +1,86 @@
+"""Daily local reminders and portable calendar alarms."""
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+
+from kit.commands.budget import minutes
+from kit.commands.calendar import fold
+
+
+def preferences(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS reminder(
+        id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER, at TEXT,
+        sent TEXT DEFAULT '', snooze TEXT DEFAULT '')""")
+    row = db.execute("SELECT * FROM reminder WHERE id=1").fetchone()
+    if row is None:
+        return {"enabled": 0, "at": "20:00", "sent": "", "snooze": ""}
+    return dict(row)
+
+
+def parse_time(value):
+    try:
+        return datetime.strptime(value.strip(), "%H:%M").time()
+    except ValueError:
+        raise ValueError("時刻は 20:00 のように入力してください。") from None
+
+
+def configure(db, enabled, value):
+    stamp = parse_time(value).strftime("%H:%M")
+    preferences(db)
+    db.execute("""INSERT INTO reminder(id, enabled, at) VALUES(1,?,?)
+        ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled, at=excluded.at, snooze=''""",
+               (bool(enabled), stamp))
+
+
+def snooze(db, now):
+    later = now + timedelta(minutes=10)
+    db.execute("UPDATE reminder SET snooze=? WHERE id=1 AND enabled=1", (later.isoformat(),))
+
+
+def claim(db, now):
+    """Reserve just one reminder across open windows; ignore old missed slots."""
+    pref = preferences(db)
+    day = now.date()
+    if not pref["enabled"]:
+        return False
+    due = datetime.combine(day, parse_time(pref["at"]))
+    if pref["snooze"]:
+        later = datetime.fromisoformat(pref["snooze"])
+        if later > due or later > now or now - later < timedelta(hours=1):
+            due = later
+    if not due <= now < due + timedelta(hours=1):
+        return False
+    if pref["sent"] == str(day) and not pref["snooze"]:
+        return False
+    if not minutes(db, day):
+        return False
+    from kit.history import history
+    if any(row["day"] == str(day) for row in history(db)):
+        return False
+    updated = db.execute("""UPDATE reminder SET sent=?, snooze=''
+            WHERE id=1 AND enabled=1 AND at=? AND sent=? AND snooze=?""",
+                         (str(day), pref["at"], pref["sent"], pref["snooze"]))
+    return updated.rowcount == 1
+
+
+def alarm_calendar(db, at, now):
+    """A static calendar cannot read later progress or snoozes."""
+    days = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+    start = datetime.combine(now.date(), parse_time(at))
+    if start <= now:
+        start += timedelta(days=1)
+    selected = [days[i] for i in range(7) if minutes(db, now.date() + timedelta(days=i-now.weekday()))]
+    if not selected:
+        raise ValueError("全曜日が休養日です。学習時間を設定してください。")
+    while days[start.weekday()] not in selected:
+        start += timedelta(days=1)
+    lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KIT//Daily Study//JA",
+        "BEGIN:VEVENT", f"UID:{uuid4()}@kit.local",
+        f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}",
+        f"DTSTART:{start:%Y%m%dT%H%M%S}", "DURATION:PT5M",
+        "RRULE:FREQ=WEEKLY;BYDAY=" + ",".join(selected), "SUMMARY:KIT ｜ 今日の1問",
+        "DESCRIPTION:5分だけ練習する。英語でも数学でも1問から。",
+        "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S",
+        "DESCRIPTION:KIT ｜ 今日の1問", "END:VALARM", "END:VEVENT", "END:VCALENDAR",
+    ]
+    return "\r\n".join(map(fold, lines)) + "\r\n"

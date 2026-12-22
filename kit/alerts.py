@@ -1,0 +1,124 @@
+from datetime import datetime
+from pathlib import Path
+import sqlite3
+import tkinter as tk
+from tkinter import filedialog, messagebox
+
+from kit.agent import Request, overview
+from kit.db import connect
+from kit.reminders import alarm_calendar, claim, configure, preferences, snooze
+
+
+class Alerts:
+    def __init__(self, app):
+        self.app = app
+        self.root = app.root
+        self.popup = None
+        self.app.tab("通知", self.settings)
+        self.refresh()
+        self.timer = self.root.after(1500, self.tick)
+
+    def refresh(self):
+        with connect() as db:
+            pref = preferences(db)
+        state = f"通知  {pref['at']}" if pref["enabled"] else "通知オフ"
+        self.app.status.config(text=f"●  {state}\nローカル保存")
+        self.enabled = pref["enabled"]
+
+    def tick(self):
+        try:
+            if self.popup is None and not self.app.busy:
+                with connect() as db:
+                    notify = claim(db, datetime.now())
+                if notify:
+                    self.show()
+        except (sqlite3.Error, OSError, ValueError):
+            self.app.status.config(text="通知設定を確認")
+        finally:
+            self.timer = self.root.after(30000, self.tick)
+
+    def settings(self):
+        from kit.desktop import label, frame, entry, button, rule, INK, SUB, GREEN
+        box = self.app.screen("通知", "学習の通知を設定する", "REMINDER")
+        with connect() as db:
+            pref = preferences(db)
+        state = "オン" if pref["enabled"] else "オフ"
+        label(box, f"アプリの通知は現在 {state} です。時刻は端末の現地時間です。", 16, SUB)
+        row = frame(box, pady=18)
+        self.clock = entry(row, pref["at"], width=7, padx=(0, 10))
+        button(row, "この時刻に通知", lambda: self.save(True), INK, GREEN)
+        button(row, "オフにする", lambda: self.save(False))
+        label(box, "アプリの起動中に、学習のある日のみ1回お知らせします。"
+              "最小化していても届きます。終了中、休養日、すでに解いた日には通知しません。", 16)
+        button(frame(box, pady=16), "テスト通知を表示", lambda: self.show(test=True))
+        rule(box)
+        label(box, "アプリを閉じている時間にも知らせる", 19, bold=True)
+        label(box, "下のボタンで予定ファイルを保存し、PCやスマホのカレンダーに読み込んでください。"
+              "端末の予定通知を許可する必要があります。学習済みの日も届き、アプリ内の通知とは別に管理されます。",
+              15, SUB, pady=10)
+        button(frame(box), "繰り返し予定を保存", self.export)
+
+    def save(self, enabled):
+        with connect() as db:
+            value = self.clock.get() if enabled else preferences(db)["at"]
+            configure(db, enabled, value)
+        if not enabled:
+            self.close_popup()
+        self.refresh()
+        self.settings()
+
+    def export(self):
+        with connect() as db:
+            content = alarm_calendar(db, self.clock.get(), datetime.now())
+        path = filedialog.asksaveasfilename(parent=self.root, defaultextension=".ics",
+                                            initialfile="KIT-study.ics",
+                                            filetypes=[("iCalendar", "*.ics")])
+        if path:
+            with Path(path).open("xb") as f:
+                f.write(content.encode("utf-8"))
+            messagebox.showinfo("KIT", "保存しました。カレンダーに読み込んでください。", parent=self.root)
+
+    def close_popup(self):
+        if self.popup is not None:
+            self.popup.destroy()
+            self.popup = None
+
+    def show(self, test=False):
+        from kit.desktop import label, frame, button, GREEN, INK, PAPER, PURPLE
+        if self.popup is not None:
+            self.popup.lift()
+            return
+        with connect() as db:
+            info = overview(db, datetime.now().date())
+        window = self.popup = tk.Toplevel(self.root, bg=PAPER, highlightbackground=PURPLE, highlightthickness=2)
+        window.title("KIT ｜ 今日の1問")
+        window.attributes("-topmost", True)
+        window.protocol("WM_DELETE_WINDOW", self.close_popup)
+        body = frame(window, padx=22, pady=18)
+        label(body, "KIT    /    テスト通知" if test else "KIT    /    今日の1問", 14, PURPLE, True)
+        label(body, "5分だけ、一緒に解こう。", 24, bold=True, pady=(6, 8))
+        line = f"復習の候補が {info['reviews']} 問あります。" if info["reviews"] else "今の配分から次の1問を選びます。"
+        if info["deadlines"]:
+            line += "  近い締切もあります。"
+        label(body, line, 15)
+        row = frame(body, pady=(17, 0))
+        button(row, "始める", self.start, INK, GREEN)
+        button(row, "10分後", lambda: self.later(test))
+        button(row, "今日は休む", self.close_popup)
+        window.update_idletasks()
+        w, h = max(470, window.winfo_reqwidth()), window.winfo_reqheight()
+        window.geometry(f"{w}x{h}+{max(0, window.winfo_screenwidth()-w-32)}+"
+                        f"{max(0, window.winfo_screenheight()-h-100)}")
+        window.bell()
+
+    def later(self, test=False):
+        if not test:
+            with connect() as db:
+                snooze(db, datetime.now())
+        self.close_popup()
+
+    def start(self):
+        self.close_popup()
+        self.root.deiconify()
+        self.root.lift()
+        self.app.begin(Request(limit=5))

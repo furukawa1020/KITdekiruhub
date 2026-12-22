@@ -52,3 +52,18 @@ class DesktopTest(Case):
             self.assertNotIn(TRACKS["risk"][0], dict(active(db)))
         app.settings()
         self.assertFalse(app.tracks["risk"][0].get())
+
+    def test_notification(self):
+        alerts = self.app.alerts
+        alerts.settings()
+        alerts.save(True)
+        self.assertTrue(alerts.enabled)
+        alerts.show(test=True)
+        self.root.update()
+        self.assertIsNotNone(alerts.popup)
+        alerts.start()
+        self.assertIsNone(alerts.popup)
+        self.assertTrue(self.app.busy)
+        alerts.settings()
+        alerts.save(False)
+        self.assertFalse(alerts.enabled)
