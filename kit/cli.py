@@ -26,10 +26,10 @@ def build():
 def main(argv=None):
     parser = build()
     args = parser.parse_args(argv)
-    if not hasattr(args, "run"):
-        parser.print_help()
-        return 0
     try:
+        if not hasattr(args, "run"):
+            from .home import landing
+            return landing()
         return args.run(args) or 0
     except (EOFError, KeyboardInterrupt):
         print("\nここで休憩します。")
