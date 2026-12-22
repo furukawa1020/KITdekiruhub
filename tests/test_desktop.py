@@ -164,3 +164,12 @@ class DesktopTest(Case):
         hub.show(self.app, "code")
         hub.start(self.app, "debug")
         self.assertEqual(self.app.session.current.subject, "trace")
+
+    def test_mini_window(self):
+        from kit.training.mini import MiniExam
+        exam = MiniExam(self.app)
+        for q in exam.paper.items:
+            exam.field.insert(0, q.answers[0])
+            exam.submit()
+        self.root.update()
+        self.assertTrue(exam.paper.saved)

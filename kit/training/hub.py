@@ -48,6 +48,8 @@ def show(app, group="english"):
         button(row, title, lambda k=key: show(app, k), INK if group == key else PALE,
                GREEN if group == key else INK)
     if english:
+        from .mini import MiniExam
+        button(row, "8分の英語模試", lambda: MiniExam(app), PURPLE, "white")
         label(box, "弱点をひとつ選んで始めよう。音声は通常とゆっくりの2段階。", 15, SUB)
     else:
         button(row, "15分の実装模試", app.code_exam, PURPLE, "white")
