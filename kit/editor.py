@@ -5,6 +5,10 @@ from tempfile import TemporaryDirectory
 import tkinter as tk
 from tkinter import messagebox
 from uuid import uuid4
+from time import monotonic
+
+from kit.training.debug import advice
+from kit.history import record
 
 from kit.commands.codebook import CASES
 from kit.commands.judge import check
@@ -18,7 +22,7 @@ def evaluate(key, source):
         for index, (stdin, expected) in enumerate(CASES[key], 1):
             message = check(program, stdin, expected)
             if message:
-                return f"ケース {index}  {message}\n入力例\n{stdin}"
+                return f"ケース {index}  {message}\n入力例\n{stdin}\n{advice(message)}"
     return None
 
 
@@ -30,6 +34,7 @@ class Editor:
         self.q = q
         self.box = box = frame(app.actions)
         self.running = False
+        self.failure_id = None
         stdin, output = CASES[q.id][0]
         label(box, f"入力例　{stdin}　　　出力例　{output}", 15, SUB, pady=(0, 6))
         self.code = tk.Text(box, height=9, width=30, font=("Consolas", -16),
@@ -96,6 +101,14 @@ class Editor:
         error = self.future.result()
         if error:
             self.result.config(text=error + "\n修正して再提出するか、復習に回せます。")
+            if self.failure_id is None:
+                with connect() as db:
+                    s = self.session
+                    self.failure_id = record(db, self.q, False, s.helped, monotonic()-s.started,
+                                             "desktop/failed", s.day)
+                    from kit.training.confidence import save
+                    save(db, self.failure_id, s.confidence)
+                    s.started = monotonic()
             self.session.helped = True
             if not hasattr(self, "retry"):
                 from kit.desktop import button, frame
@@ -107,5 +120,15 @@ class Editor:
         if self.running:
             return
         with connect() as db:
-            ok, when = self.session.finish(db, rating=passed, mode="desktop/judge")
+            if not passed and self.failure_id:
+                from kit.commands.review import schedule
+                from kit.history import history
+                s = self.session
+                s.current = None
+                s.attempt = self.failure_id
+                s.total += 1
+                s.estimated += self.q.mins
+                ok, when = False, schedule(history(db))[self.q.id]
+            else:
+                ok, when = self.session.finish(db, rating=passed, mode="desktop/judge")
         self.app.feedback(self.q, ok, when)
