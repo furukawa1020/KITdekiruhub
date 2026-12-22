@@ -138,3 +138,16 @@ class DesktopTest(Case):
             self.assertTrue(self.app.session.helped)
         self.app.hint()
         self.assertEqual(self.app.stage, 3)
+
+    def test_restore_without_run(self):
+        from kit.bank import lookup
+        from unittest.mock import patch
+        self.app.single(lookup("code2"))
+        self.app.editor.code.insert("end", "raise RuntimeError()")
+        self.app.editor.save()
+        self.app.single(lookup("code2"))
+        with patch("kit.editor.messagebox.askokcancel", return_value=True):
+            self.app.editor.restore()
+        self.assertIn("RuntimeError", self.app.editor.code.get("1.0", "end"))
+        self.assertFalse(self.app.editor.running)
+        self.assertTrue(self.app.session.helped)
