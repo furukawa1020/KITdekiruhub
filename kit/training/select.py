@@ -48,3 +48,41 @@ def diagnosis(rows, limit, exclude=()):
             limit -= q.mins
             picked.append(q)
     return picked
+
+
+def daily(db, day, limit, exclude=(), coding_share=.6):
+    from collections import Counter
+    from kit.commands.review import schedule
+    from .metrics import pending
+    from .skills import name
+    rows = [r for r in history(db) if r["day"] <= str(day)]
+    missed = pending(rows, day)
+    dates = schedule(rows)
+    used = Counter()
+    counts = Counter()
+    for r in rows:
+        counts[skill(r["qid"], r["subject"])] += 1
+        if r["day"] == str(day):
+            used[r["subject"]] += max(1, (r["seconds"] + 59)//60)
+    candidates = [q for q in bank().values() if objective(q) and q.id not in exclude
+                  and (q.id in missed or dates.get(q.id, day) <= day)]
+    shares = {"code": coding_share, "english": 1-coding_share}
+    result = []
+    while limit > 0:
+        fits = [q for q in candidates if q.mins <= limit and shares[q.subject] > 0]
+        if not fits:
+            break
+
+        def rank(q):
+            group = skill(q.id, q.subject)
+            return (q.id not in missed, (used[q.subject]+1)/shares[q.subject],
+                    q.id not in dates, counts[group], q.level, q.mins)
+
+        q = min(fits, key=rank)
+        reason = "翌日以降の再確認" if q.id in missed else "復習" if q.id in dates else "初見"
+        result.append((q, f"{name(skill(q.id, q.subject))}・{reason}"))
+        candidates.remove(q)
+        limit -= q.mins
+        used[q.subject] += q.mins
+        counts[skill(q.id, q.subject)] += 1
+    return result

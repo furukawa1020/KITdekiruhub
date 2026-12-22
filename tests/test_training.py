@@ -62,3 +62,14 @@ class Training(Case):
         self.assertLessEqual(sum(q.mins for q in picked), 12)
         self.assertEqual(len(set(skill(q.id, q.subject) for q in picked)), len(picked))
         self.assertNotIn(picked[0], diagnosis([], 12, [picked[0].id]))
+
+    def test_balanced(self):
+        from datetime import date
+        from kit.db import connect
+        from kit.training.select import daily
+        self.cli("profile", "risk")
+        with connect() as db:
+            items = [q for q, reason in daily(db, date.today(), 15)]
+            self.assertEqual({q.subject for q in items}, {"code", "english"})
+            self.assertLessEqual(sum(q.mins for q in items), 15)
+            self.assertEqual([], daily(db, date.today(), 0))
