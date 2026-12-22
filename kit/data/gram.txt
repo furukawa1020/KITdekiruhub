@@ -1,0 +1,12 @@
+gram1|english|1|1|Each of the sensors ___ a battery. (has / have)|has|動詞の主語は each。|each は単数扱い。of の後の複数形に引かれない。
+gram2|english|1|1|She has worked here ___ 2022. (since / for)|since|時点と期間のどちらか。|起点には since、期間には for を使う。
+gram3|english|1|1|Please reply ___ Friday at the latest. (by / until)|by|返信が完了する期限。|by は期限、until は継続の終点を示す。
+gram4|english|1|1|The equipment ___ expensive. (is / are)|is|equipment は不可算。|機器を複数数えるなら pieces of equipment。
+gram5|english|1|1|We look forward to ___ you. (meet / meeting)|meeting|この to は前置詞。|前置詞の後ろには名詞か動名詞が続く。
+gram6|english|2|2|The report, ___ was updated yesterday, is online. (which / what)|which|先行詞が既にある。|非制限用法の which は補足情報を加える。what は先行詞を含む。
+gram7|english|2|2|___ the delay, we finished on time. (Despite / Although)|Despite|後ろにあるのは名詞句。|despite は前置詞、although は接続詞なので通常は節が続く。
+gram8|english|2|2|The samples were ___ at room temperature. (store / stored)|stored|検体は保管される側。|受動態は be 動詞と過去分詞の組合せ。
+gram9|english|2|2|We tested whether the two groups differed ___. (significant / significantly)|significantly|differed を修飾。|動詞を修飾するのは副詞。形容詞なら a significant difference。
+gram10|english|2|2|Neither the students nor the instructor ___ available. (was / were)|was|動詞の近くにある主語を確認。|この形では直前の単数名詞 instructor に合わせるのが標準的。
+gram11|english|3|2|Had we collected more data, we ___ have detected the change. (might / will)|might|If we had collected の倒置。|過去の反事実を表す帰結は might have + 過去分詞。
+gram12|english|3|2|Not only ___ the team reduce cost, but it also saved time. (did / was)|did|否定的な句が前に来ると倒置が起こる。|一般動詞 reduce の前に主語がある。過去形の助動詞 did を先に置く。
