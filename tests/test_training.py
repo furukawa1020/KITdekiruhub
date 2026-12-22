@@ -85,3 +85,8 @@ class Training(Case):
             s.finish(db, "???")
             self.assertEqual(ratings(db)[s.attempt], "自信あり")
             self.assertIn("予想", advice(s.confidence, False))
+
+    def test_clock(self):
+        from kit.training.clock import display
+        self.assertEqual(display(60.1), "残り 01:01")
+        self.assertEqual(display(-3), "時間超過 +00:03")

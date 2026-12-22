@@ -124,6 +124,7 @@ class Session:
             self.current, self.reason = choices[0]
             self.tried.add(self.current.id)
             self.started = monotonic()
+            self.opened = self.started
             self.helped = False
             self.confidence = ""
         return self.current
@@ -138,6 +139,7 @@ class Session:
             ok = correct(answer, q.answers)
         else:
             ok = bool(rating)
+        self.elapsed = monotonic() - self.opened
         self.attempt = record(db, q, ok, self.helped, monotonic()-self.started, mode, self.day)
         from kit.training.confidence import save
         save(db, self.attempt, self.confidence)
