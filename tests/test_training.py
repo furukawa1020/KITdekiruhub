@@ -9,3 +9,18 @@ class Training(Case):
         self.assertIn(lookup("code2"), groups["hash"])
         self.assertIn(lookup("warm2"), groups["grammar"])
         self.assertEqual(name(skill("own", "english")), "英語")
+
+    def test_first_answer(self):
+        from kit.training.metrics import breakdown
+        from kit.db import connect
+        from kit.history import record, history
+        with connect() as db:
+            for value in [False, True, True]:
+                record(db, lookup("warm2"), value)
+            record(db, lookup("gram1"), True, True)
+            record(db, lookup("talk1"), True, mode="practice/自己評価")
+            scores = breakdown(history(db))
+        self.assertEqual(scores["grammar"].fresh, 2)
+        self.assertEqual(scores["grammar"].unaided, 0)
+        self.assertEqual(scores["grammar"].repeats, 2)
+        self.assertEqual(scores["talk"].self_rated, 1)
