@@ -1,5 +1,5 @@
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 
 from kit.bank import bank
 from kit.variations import add_seen
@@ -25,6 +25,13 @@ def plan(db, day, limit=None, exclude=(), focus=None, *, account=True):
             if r["day"] == day.isoformat():
                 used[r["subject"]] += max(1, (r["seconds"] + 59) // 60)
     left = minutes(db, day) - used.total() if limit is None else limit
+    # Keep high-weight subjects from filling every short session.
+    # Recent minutes have a smaller influence than today's work.
+    recent = Counter()
+    cutoff = (day - timedelta(days=6)).isoformat()
+    for r in rows:
+        if cutoff <= r["day"] < day.isoformat():
+            recent[r["subject"]] += max(1, (r["seconds"] + 59) // 60)
     options = []
     for q in add_seen(bank(), rows).values():
         s = q.subject
@@ -47,7 +54,12 @@ def plan(db, day, limit=None, exclude=(), focus=None, *, account=True):
         fits = [item for item in options if item[0].mins <= left]
         if not fits:
             break
-        item = max(fits, key=lambda x: x[1] / (1 + used[x[0].subject] / 3))
+        def rank(option):
+            q, score, _ = option
+            load = used[q.subject] + .25 * recent[q.subject]
+            return score / (1 + load)
+
+        item = max(fits, key=rank)
         options.remove(item)
         q, _, reason = item
         used[q.subject] += q.mins
