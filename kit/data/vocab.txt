@@ -1,0 +1,18 @@
+vocab1|english|1|1|We need to ___ the two groups. 比較する（c で始める）|compare|compare A with B の動詞。|compare は共通点や相違点を調べる。to の後は原形。
+vocab2|english|1|1|We ___ data from volunteers. 収集する（現在形、c で始める）|collect|collection の動詞。|collect data でデータを集める。
+vocab3|english|1|1|The results ___ that noise matters. 示唆する（s で始める）|suggest|suggestion の動詞。|suggest that は断定せずに結果の解釈を述べる。
+vocab4|english|1|1|Please ___ your application by Friday. 提出する（s で始める）|submit|submission の動詞。|submit an application で申請書を提出する。by は期限。
+vocab5|english|1|1|Is the room ___ tomorrow? 利用可能な（a で始める）|available|availability の形容詞。|available は場所にも人にも使える。人なら都合がつくという意味になる。
+vocab6|english|1|1|This course is ___ for all students. 必修の（r で始める）|required|require の過去分詞。|required は必須、optional は任意。
+vocab7|english|1|1|The lab will ___ a new study. 実施する（c で始める）|conduct|研究や調査を行う動詞。|conduct a study は研究を実施するという表現。
+vocab8|english|1|1|The team aims to ___ costs. 減らす（r で始める）|reduce|reduction の動詞。|reduce A by 10% は10%減らす。to 10% は10%まで減らす。
+vocab9|english|2|1|We must ___ the impact of missing data. 評価する（a で始める）|assess|assessment の動詞。|assess the impact は影響を評価する。
+vocab10|english|2|1|We used a simple model as a ___. 比較の基準（b で始める）|baseline|base と line の複合語。|baseline は比較対象。提案手法の改善幅を示す基準になる。
+vocab11|english|2|1|The new method is ___ with our earlier findings. 整合する（c で始める）|consistent|consistency の形容詞。|consistent with で矛盾しない。因果の証明までは含まない。
+vocab12|english|2|1|The sample may reflect selection ___. 偏り（b で始める）|bias|4文字。|selection bias は対象の選び方がもたらす系統的な偏り。
+vocab13|english|2|1|Please ___ the main argument in two sentences. 要約する（s で始める）|summarize~summarise|summary を動詞に。|summarize は要点を短くまとめる。英式の綴りも可。
+vocab14|english|2|1|The device can ___ changes in pressure. 検出する（d で始める）|detect|detection の動詞。|detect changes in X はXの変化を捉える。
+vocab15|english|2|1|The study has one major ___. 限界（l で始める）|limitation|limit の名詞形で10文字。|limitation は研究上の制約。結果の適用範囲を述べる際に使う。
+vocab16|english|3|2|The findings may not ___ to other populations. 一般化できる（g で始める）|generalize~generalise|general の動詞形。|generalize to は別の集団にも当てはまること。
+vocab17|english|3|2|We cannot ___ causation from this association alone. 推論する（i で始める）|infer|inference の動詞。|infer A from B はBからAを推論する。関連だけで因果は決められない。
+vocab18|english|3|2|A larger trial is needed to ___ the claim. 裏付ける（s で始める12文字）|substantiate|substance と同じ語幹。|substantiate a claim は証拠により主張を裏付ける。
