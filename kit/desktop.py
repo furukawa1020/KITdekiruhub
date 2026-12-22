@@ -5,6 +5,7 @@ import sys
 import tkinter as tk
 from tkinter import messagebox
 
+from kit.alerts import Alerts
 from kit.agent import Request, Session, interpret, overview
 from kit.commands.budget import minutes, set_time
 from kit.commands.mastery import stats
@@ -79,7 +80,7 @@ class Desktop:
         root.title("KIT   /   院試コーチ")
         root.configure(bg=PAPER)
         root.geometry(f"{min(1060, root.winfo_screenwidth()-30)}x{min(760, root.winfo_screenheight()-85)}")
-        root.minsize(790, 550)
+        root.minsize(790, 590)
         root.report_callback_exception = self.error
         self.page = ""
         self.session = None
@@ -110,6 +111,7 @@ class Desktop:
         root.bind("<Button-4>", lambda e: self.move(-1))
         root.bind("<Button-5>", lambda e: self.move(1))
         self.home()
+        self.alerts = Alerts(self)
 
     def move(self, n):
         if self.wrap.winfo_height() > self.canvas.winfo_height():
@@ -126,6 +128,7 @@ class Desktop:
         self.nav[title] = btn
 
     def screen(self, page, title, kicker):
+        self.busy = False
         self.page = page
         self.root.unbind("<Return>")
         for w in self.wrap.winfo_children():
@@ -210,6 +213,7 @@ class Desktop:
             return
         box = self.screen("復習する" if s.request.review else "", SUBJECTS[q.subject],
                           f"{q.id.upper()}     /     約 {q.mins} 分     /     {s.reason}")
+        self.busy = True
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
         self.hint_area = frame(box)
         self.actions = frame(box)
