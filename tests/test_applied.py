@@ -10,3 +10,13 @@ class Applied(TestCase):
 c = Counter(map(int, input().split()))
 best = max(c.values())
 print(min(x for x in c if c[x] == best))""")
+
+    def test_prefix3(self):
+        check_reference(self, "prefix3", """from itertools import accumulate
+n,m = map(int,input().split())
+d = [0]*(n+1)
+for _ in range(m):
+    l,r,v = map(int,input().split())
+    d[l-1] += v
+    d[r] -= v
+print(*accumulate(d[:-1]))""")

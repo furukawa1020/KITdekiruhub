@@ -119,6 +119,10 @@ def sample(key, r):
         return f"{text}\n{target}", "YES" if tuple(target) in subsets(text) else "NO"
     if key == "hash3":
         return line(a), min(a, key=lambda x: (-a.count(x), x))
+    if key == "prefix3":
+        ops = [(1, k, t), (k, n, a[0]), (n, n, a[-1])]
+        data = "\n".join([f"{n} 3"]+[line(op) for op in ops])
+        return data, line(sum(x for l, h, x in ops if l <= i <= h) for i in range(1, n+1))
     raise KeyError(key)
 
 
