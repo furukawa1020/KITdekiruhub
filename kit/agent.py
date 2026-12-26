@@ -143,10 +143,14 @@ class Session:
         else:
             ok = bool(rating)
         end = self.submitted if self.exam else monotonic()
-        self.elapsed = end - self.opened
+        self.elapsed = round(end - self.opened, 6)
         if self.exam:
             ok = ok and self.elapsed <= self.limit*60
-        self.attempt = record(db, q, ok, self.helped, end-self.started, mode, self.day)
+        elapsed = end-self.started
+        if self.exam:
+            from math import ceil
+            elapsed = ceil(round(elapsed, 6))
+        self.attempt = record(db, q, ok, self.helped, elapsed, mode, self.day)
         from kit.training.confidence import save
         save(db, self.attempt, self.confidence)
         if self.replays:
