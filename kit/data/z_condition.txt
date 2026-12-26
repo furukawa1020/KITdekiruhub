@@ -1,0 +1,8 @@
+condition1|english|2|2|Unless it rains, the demo will take place outside. 晴天時の会場は？ A Outside / B The lobby / C Online|A|unless は if not。|雨が降らなければ屋外で行う。
+condition2|english|2|2|You may enter only if you show your badge. 必要な行動は？ A Email the staff / B Show your badge / C Bring a guest|B|only if の後は必要条件。|入るにはバッジを提示する必要がある。
+condition3|english|2|2|All rooms are open except Room 4. 閉まっているのは何号室？ 数字で答える。|4|except は除外。|4号室を除く全室が開いている。
+condition4|english|2|2|We will ship today provided that payment arrives by noon. 午前11時に入金した場合の発送日は？ A Tomorrow / B Next week / C Today|C|provided that は条件を示す。|正午までの入金で当日発送という条件を満たす。
+condition5|english|3|2|Even if the speaker is late, the workshop will start at nine. 講師が遅れたら？ A Start at nine / B Cancel / C Wait for the speaker|A|even if は仮にそうでも。|開始時刻は講師の遅刻には左右されない。
+condition6|english|3|2|No refund will be issued unless the ticket is returned. 切符を返却すれば必ず返金されると言える？ A Yes / B Not guaranteed|B|返却しない場合の扱いに限定して読む。|返却は必要条件。ほかにも条件があるかもしれない。
+condition7|english|3|2|If a form is incomplete, it is returned. Lee's form was returned. 不備が原因だと断定できる？ A Yes / B No|B|返却理由が一つとは書かれていない。|不備なら返却される。返却された事実だけから不備があったとは言えない。
+condition8|english|3|2|Guests may attend either session, but not both. 参加できる最多の回数を数字で答える。|1|but not both は両方を除外。|いずれか一方に参加できるため最大1回。

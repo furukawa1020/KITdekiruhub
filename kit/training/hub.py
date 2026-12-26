@@ -13,7 +13,8 @@ ENGLISH = ["words", "grammar", "verb", "form", "link", "phrase",
            "mail", "pair", "reading", "make", "listen", "dict",
            "abstract",
            "scope",
-           "compare", "talk"]
+           "compare",
+           "condition", "talk"]
 CODE = ["scan", "hash", "prefix", "window", "binary", "stack",
         "greedy", "paths", "dp", "heap", "debug"]
 

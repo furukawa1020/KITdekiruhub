@@ -30,3 +30,6 @@ class Advanced(TestCase):
 
     def test_compare(self):
         self.check_group("compare", "compare", ['75', '8', '90', '60', '15', '100', '120', '100'])
+
+    def test_condition(self):
+        self.check_group("condition", "condition", ['A', 'B', '4', 'C', 'A', 'B', 'B', '1'])
