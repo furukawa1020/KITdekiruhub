@@ -1,0 +1,26 @@
+from unittest import TestCase
+
+from kit.bank import bank
+from kit.grading import grade
+from kit.training.skills import skill
+from kit.training.hub import ENGLISH
+
+
+class Advanced(TestCase):
+    def check_group(self, prefix, group, answers):
+        items = bank()
+        self.assertIn(group, ENGLISH)
+        for n, answer in enumerate(answers, 1):
+            q = items[prefix + str(n)]
+            self.assertEqual(skill(q.id, q.subject), group)
+            if answer == "@self":
+                self.assertEqual(q.answers[0], answer)
+                self.assertTrue(q.answers[1])
+            else:
+                self.assertTrue(grade(q, answer))
+                self.assertFalse(grade(q, "???"))
+                if answer in ("A", "B", "C"):
+                    self.assertIn(answer+" ", q.prompt)
+
+    def test_abstract(self):
+        self.check_group("abstract", "abstract", ['B', 'A', 'C', 'B', 'A', 'C', 'A', 'B'])
