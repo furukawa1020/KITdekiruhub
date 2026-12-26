@@ -39,3 +39,40 @@ def controls(box, session, q):
 
     for cause in GUIDE[q.subject]:
         button(row, cause, lambda c=cause: choose(c))
+
+
+def notebook(db):
+    from kit.history import history
+    history(db)
+    db.execute("""CREATE TABLE IF NOT EXISTS notes(
+        attempt INTEGER PRIMARY KEY, cause TEXT, note TEXT)""")
+    return db.execute("""SELECT a.day,a.qid,n.cause,n.note FROM notes n
+                         JOIN attempts a ON a.id=n.attempt
+                         ORDER BY a.day DESC,a.id DESC""").fetchall()
+
+
+def show(app, offset=0):
+    from kit.bank import bank
+    from kit.desktop import frame, label, button, rule, PURPLE, SUB
+    from kit.history import history
+    from kit.variations import add_seen
+    box = app.screen("学習記録", "誤答ノート", "NOTES")
+    with connect() as db:
+        notes = notebook(db)
+        items = add_seen(bank(), history(db))
+    if not notes:
+        label(box, "解説画面で原因を選ぶと、次に試すことがここに残ります。", 16, SUB)
+    row = frame(box, pady=10)
+    button(row, "学習記録へ", app.progress)
+    if offset:
+        button(row, "新しい10件", lambda: show(app, offset-10))
+    if len(notes) > offset+10:
+        button(row, "前の10件", lambda: show(app, offset+10))
+    for stamp, key, cause, note in notes[offset:offset+10]:
+        rule(box)
+        label(box, f"{stamp}　{key.upper()}　／　{cause}", 16, PURPLE, True)
+        label(box, note or "メモなし", 16, pady=6)
+        if key in items:
+            q = items[key]
+            label(box, q.prompt.splitlines()[0], 15, SUB)
+            button(frame(box, pady=8), "もう一度解く", lambda q=q: app.single(q, "誤答ノート"))
