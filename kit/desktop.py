@@ -412,6 +412,8 @@ class Desktop:
         row = frame(box, pady=(12, 0))
         button(row, "初見と解き直しを見る", lambda: evidence(self, rows), INK, GREEN)
         button(row, "模試の記録", lambda: results.show(self))
+        from kit.training.external import Results
+        button(row, "英語試験の実測値", lambda: Results(self))
         rule(box)
         label(box, "各問題の直近の自力正解数  /  解いた問題数", 14, PURPLE, True)
         for key, (wins, seen) in stats(rows).items():
