@@ -150,6 +150,9 @@ def sample(key, r):
     if key == "pointer3":
         return text, max(j-i for i, j in combinations(range(n+1), 2)
                          if len(set(text[i:j])) == j-i)
+    if key == "string3":
+        from itertools import groupby
+        return text, "".join(c+str(len(list(run))) for c, run in groupby(text))
     raise KeyError(key)
 
 
