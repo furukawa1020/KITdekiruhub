@@ -382,3 +382,18 @@ class DesktopTest(Case):
         self.assertEqual((app.session.limit, app.session.total), (remaining, 1))
         with connect() as db:
             self.assertIsNone(pause.checkpoint(db, date.today()))
+
+    def test_export_records(self):
+        from unittest.mock import patch
+        from kit.db import home
+        from kit.commands.backup import export
+        path = home() / "copy.sqlite3"
+        with patch("tkinter.filedialog.asksaveasfilename", return_value=str(path)), \
+                patch("tkinter.messagebox.showinfo") as saved, patch("tkinter.messagebox.showwarning") as warning:
+            export(self.app)
+            content = path.read_bytes()
+            export(self.app)
+            self.assertEqual(content, path.read_bytes())
+            self.assertTrue(content.startswith(b"SQLite format"))
+            saved.assert_called_once()
+            warning.assert_called_once()

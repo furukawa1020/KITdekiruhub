@@ -44,3 +44,23 @@ def register(group):
     p = command(group, "backup", "学習DBを新規保存、または自分のバックアップから復元", run)
     p.add_argument("file")
     p.add_argument("--restore-to", metavar="新規フォルダ")
+
+
+def export(app):
+    from datetime import date
+    from tkinter import filedialog, messagebox
+    target = filedialog.asksaveasfilename(
+        parent=app.root, title="学習記録の新規バックアップ",
+        initialfile=f"KIT-{date.today()}.sqlite3", defaultextension=".sqlite3",
+        filetypes=[("SQLite", "*.sqlite3")])
+    if not target:
+        return
+    try:
+        with connect() as db:
+            copy(db, Path(target))
+    except FileExistsError:
+        messagebox.showwarning("KIT", "同名のファイルがあるため保存しませんでした。別の名前を選んでください。",
+                               parent=app.root)
+        return
+    messagebox.showinfo("KIT", "学習DBを保存しました。個人記録を含むので公開しないでください。"
+                        "下書き・提出コード・個人教材は別途保管してください。", parent=app.root)
