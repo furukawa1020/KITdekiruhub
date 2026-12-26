@@ -143,6 +143,10 @@ def sample(key, r):
         slots = [(x, x+r.randint(1, 5)) for x in a]
         return "\n".join([str(n)]+[line(p) for p in slots]), max(
             sum(u <= x < v for u, v in slots) for x in a)
+    if key == "greedy3":
+        slots = [(x, x+r.randint(1, 5)) for x in a]
+        data = "\n".join([str(n)]+[line(p) for p in slots])
+        return data, len({y for x, end in slots for y in range(x, end)})
     raise KeyError(key)
 
 
