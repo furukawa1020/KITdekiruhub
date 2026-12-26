@@ -109,8 +109,14 @@ class MiniExam:
         box = self.app.screen("実装と英語", f"英語ミニ模試　{score} / 8", "RESULT")
         label(box, f"提出 {len(self.paper.responses)}問。未提出は模試のみ0点、学習履歴の初見判定は保留。", 15, SUB)
         button(frame(box, pady=12), "学習記録を見る", self.app.progress)
-        for q, raw, ok in self.paper.results:
+        for i, (q, raw, ok) in enumerate(self.paper.results):
             rule(box)
+            if i >= len(self.paper.responses):
+                label(box, "未提出　" + name(skill(q.id, q.subject)), 15, SUB, True)
+                label(box, "次の練習まで正答を伏せておきます。", 15, SUB, pady=5)
+                button(frame(box), "この問題を練習する",
+                       lambda item=q: self.app.single(item, "英語模試の未提出問題"))
+                continue
             label(box, ("正解" if ok else "復習") + "　" + name(skill(q.id, q.subject)), 15, PURPLE, True)
             label(box, q.prompt, 16, bold=True, pady=5)
             label(box, f"回答　{raw or '未回答'}　　　正答　{q.answers[0]}")

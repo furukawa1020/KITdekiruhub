@@ -150,16 +150,19 @@ class Desktop:
         return box
 
     def home(self):
+        from kit.bank import bank
+        from kit.training.priority import review_queue
         day = date.today()
         with connect() as db:
             info = overview(db, day)
+            count = len(review_queue(db, history(db), day, bank()))
             schools = active(db)
             saved = pause.checkpoint(db, day)
             drill = settings(db)
             suggestions = Session(db, Request()).choices(db)
         title = "今日はここから。" if not info["count"] else f"今日は {info['count']} 問、取り組みました。"
         box = self.screen("今日の提案", title, f"{day:%Y  /  %m  /  %d}     TODAY")
-        label(box, f"残りの目安 {info['left']} 分      復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
+        label(box, f"残りの目安 {info['left']} 分      定期復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
               15, SUB)
         row = frame(box, pady=(18, 0))
         button(row, f"実装と英語  {drill.minutes}分", self.train, INK, GREEN)
@@ -168,7 +171,8 @@ class Desktop:
         from kit.training.mini import MiniExam
         button(row, "英語模試", lambda: MiniExam(self))
         row = frame(box, pady=(8, 0))
-        button(row, "今日の重点復習", lambda: focus.show(self))
+        button(row, f"今日の重点復習　{count}問", lambda: focus.show(self),
+               PURPLE if count else PALE, "white" if count else INK)
         if saved:
             button(row, f"続きから　残り{saved['minutes']}分", lambda: pause.continue_drill(self), PURPLE, "white")
         rule(box)
@@ -259,20 +263,20 @@ class Desktop:
         self.timebox = s.limit if s.exam else q.mins
         if s.exam:
             label(box, f"本提出は1回。制限 {s.limit} 分。入力例の実行は可能です。", 16, PURPLE, True)
-        if q.subject in ("code", "english"):
-            from kit.training.clock import track
-            track(label(box, "", 16, PURPLE, True), s.started, self.timebox)
-        if q.subject == "oral":
+        if q.subject == "oral" or (q.subject == "english" and q.answers[0] == "@self"):
             from kit.training.clock import track
             self.speech_clock = label(box, "", 16, PURPLE, True)
             track(self.speech_clock, s.started, q.mins)
+        elif q.subject in ("code", "english"):
+            from kit.training.clock import track
+            track(label(box, "", 16, PURPLE, True), s.started, self.timebox)
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
-        if q.subject in ("code", "english"):
+        if q.id in CASES or (q.subject == "english" and q.answers[0] != "@self"):
             confidence = frame(box, pady=(0, 9))
             self.certainty = tk.StringVar(self.root)
             for value in ("自信あり", "迷った", "勘"):
                 tk.Radiobutton(confidence, text=value, value=value, variable=self.certainty,
-                               command=self.rate, font=face(14), bg=PAPER, fg=SUB,
+                               command=self.rate, tristatevalue="未選択", font=face(14), bg=PAPER, fg=SUB,
                                activebackground=PAPER).pack(side="left", padx=(0, 14))
         self.hint_area = frame(box)
         if transcript(q):
@@ -317,7 +321,7 @@ class Desktop:
 
     def rubric(self):
         q = self.session.current
-        if q.subject == "oral":
+        if q.subject in ("oral", "english"):
             from time import monotonic
             self.session.spoken = monotonic()
             self.speech_clock.destroy()
@@ -350,9 +354,13 @@ class Desktop:
 
     def feedback(self, q, ok, when):
         s = self.session
-        title = ("ヒントを使って正解" if s.helped else "正解です。") if ok else "ここを押さえよう。"
+        title = ("支援ありで正解" if s.helped else "正解です。") if ok else "ここを押さえよう。"
+        if ok and s.confidence == "勘" and not s.helped:
+            title = "正解です。根拠も確かめよう。"
         if s.exam:
             title = "時間内に全ケース通過" if ok else "時間切れ" if s.elapsed > 60*s.limit else "未通過"
+        if q.answers[0] == "@self" and q.id not in CASES:
+            title = "自己評価　説明できた" if ok else "自己評価　もう一度復習"
         box = self.screen("", title, f"{SUBJECTS[q.subject]}    /    {q.id.upper()}")
         if q.subject == "code" and not s.exam:
             self.drafts.pop(q.id, None)
@@ -386,7 +394,8 @@ class Desktop:
         else:
             button(row, "今回のまとめへ", self.end_session, INK, GREEN)
 
-        if q.subject in ("code", "english") and (not ok or s.helped or s.confidence == "勘"):
+        from kit.training.select import objective
+        if objective(q) and (not ok or s.helped or s.confidence == "勘"):
             from kit.training.mistakes import controls
             controls(box, s, q)
             from kit.training.select import sibling
@@ -396,6 +405,20 @@ class Desktop:
             button(row, "白紙で解き直す", lambda: self.single(q))
             if other:
                 button(row, "同じ技能の初見問題", lambda: self.single(other), PURPLE, "white")
+        elif objective(q) and s.request.one and not s.exam:
+            from kit.bank import bank
+            from kit.training.priority import transfers
+            from kit.training.skills import skill
+            items = bank()
+            with connect() as db:
+                candidates = transfers(history(db), s.day, items)
+            for key, why in candidates.items():
+                other = items[key]
+                if other.subject == q.subject and skill(key, other.subject) == skill(q.id, q.subject):
+                    label(box, "日をあけて自力で正解。別の問題でも試してみよう。", 16, PURPLE)
+                    button(frame(box, pady=8), f"初見類題へ　約{other.mins}分",
+                           lambda item=other, reason=why: self.single(item, reason), INK, GREEN)
+                    break
 
     def single(self, q, reason=None):
         from kit.training.session import Single

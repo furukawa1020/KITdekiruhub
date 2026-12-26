@@ -397,3 +397,123 @@ class DesktopTest(Case):
             self.assertTrue(content.startswith(b"SQLite format"))
             saved.assert_called_once()
             warning.assert_called_once()
+
+    def test_confident_miss_to_new_question(self):
+        from datetime import date, timedelta
+        from kit.bank import bank, lookup
+        from kit.training.priority import review_queue
+        from kit.training.select import transfer_results
+        from kit.training.skills import skill
+        app = self.app
+        q = lookup("gram1")
+        app.single(q)
+        app.certainty.set("自信あり")
+        app.rate()
+        app.answer.insert(0, "incorrect")
+        app.submit()
+        with connect() as db:
+            db.execute("UPDATE attempts SET day=?", (str(date.today()-timedelta(days=1)),))
+        app.home()
+
+        def find(prefix):
+            return next(w for row in app.body.winfo_children() for w in row.winfo_children()
+                        if "text" in w.keys() and w["text"].startswith(prefix))
+
+        self.assertIn("1問", find("今日の重点復習")["text"])
+        alerts = app.alerts
+        alerts.settings()
+        alerts.focused.set(True)
+        alerts.save(True)
+        alerts.show(test=True)
+        self.assertIn("自信のあった誤答", alerts.pick[1])
+        alerts.start()
+        self.assertEqual(app.session.current, q)
+        app.answer.insert(0, q.answers[0])
+        app.submit()
+        with connect() as db:
+            self.assertEqual(review_queue(db, history(db), date.today(), bank()), {})
+        find("初見類題へ").invoke()
+        other = app.session.current
+        self.assertNotEqual(other.id, q.id)
+        self.assertEqual(skill(q.id, q.subject), skill(other.id, other.subject))
+        self.assertIn("初見類題", app.session.reason)
+        app.answer.insert(0, other.answers[0])
+        app.submit()
+        with connect() as db:
+            self.assertEqual(transfer_results(history(db)), {other.id: True})
+        app.home()
+        self.assertIn("0問", find("今日の重点復習")["text"])
+
+    def test_reopen_examples_and_run(self):
+        from time import monotonic, sleep
+        from unittest.mock import patch
+        from kit.bank import lookup
+        from kit.training import examples
+        app = self.app
+        app.single(lookup("code1"))
+        e = app.editor
+        e.custom_input()
+        for data, expected in [("2 3 4", "6"), ("-8 1", "-8")]:
+            e.stdin.delete("1.0", "end")
+            e.stdin.insert("1.0", data)
+            e.expected.delete("1.0", "end")
+            e.expected.insert("1.0", expected)
+            examples.remember(e)
+        app.home()
+        app.single(lookup("code1"))
+        e = app.editor
+        e.custom_input()
+        first, second = e.casebox.winfo_children()
+        second.winfo_children()[0].invoke()
+        self.assertEqual(e.stdin.get("1.0", "end-1c"), "-8 1")
+        self.assertEqual(e.expected.get("1.0", "end-1c"), "-8")
+        self.assertFalse(e.running)
+        e.code.insert("end", "print(sum(x for x in map(int,input().split()) if x%2 == 0))")
+        with patch("kit.editor.messagebox.askokcancel", return_value=True):
+            e.run("batch")
+        stop = monotonic()+10
+        while e.running and monotonic() < stop:
+            self.root.update()
+            sleep(.02)
+        self.assertIn("2 / 2", e.result["text"])
+        examples.forget(e)
+        self.assertEqual(len(e.casebox.winfo_children()), 1)
+        with connect() as db:
+            self.assertEqual(examples.cases(db, "code1"), [("2 3 4", "6")])
+            self.assertEqual(history(db), [])
+        app.code_exam()
+        app.editor.custom_input()
+        self.assertFalse(hasattr(app.editor, "casebox"))
+
+    def test_exam_unseen_answers_hidden(self):
+        from kit.training.mini import MiniExam
+        from kit.training.results import english_history
+        exam = MiniExam(self.app)
+        exam.field.insert(0, "wrong")
+        exam.submit()
+        exam.finish()
+        lines = [w["text"] for w in self.app.body.winfo_children() if "text" in w.keys()]
+        self.assertEqual(sum("正答　" in x for x in lines), 1)
+        self.assertEqual(sum(x.startswith("未提出　") for x in lines), 7)
+        with connect() as db:
+            self.assertEqual(len(history(db)), 1)
+            self.assertEqual(english_history(db)[0]["submitted"], 1)
+
+    def test_research_speaking_shortcut(self):
+        from kit.training import hub
+        self.root.geometry("790x590")
+        hub.show(self.app)
+        self.root.update()
+        shortcut = next(w for row in self.app.body.winfo_children() for w in row.winfo_children()
+                        if "text" in w.keys() and w["text"] == "研究の口述")
+        self.assertTrue(shortcut.winfo_ismapped())
+        self.assertGreaterEqual(shortcut.winfo_width(), 74)
+        shortcut.invoke()
+        self.assertTrue(self.app.session.current.id.startswith("researchtalk"))
+        self.app.rubric()
+        self.assertFalse(self.app.speech_clock.winfo_exists())
+        self.app.session.spoken = self.app.session.started + 65
+        self.app.submit(True)
+        with connect() as db:
+            self.assertEqual(history(db)[0]["seconds"], 65)
+        self.assertIn("自己評価", self.cli("history"))

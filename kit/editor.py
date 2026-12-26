@@ -89,10 +89,12 @@ class Editor:
         actions = frame(panel, pady=6)
         button(actions, "入力を試す", lambda: self.run("custom"))
         if not self.session.exam:
-            from kit.training.examples import remember, forget
+            from kit.training.examples import remember, forget, list_saved
             button(actions, "反例を保存", lambda: remember(self))
             button(actions, "一括テスト", lambda: self.run("batch"))
             button(actions, "この入力を削除", lambda: forget(self))
+            self.casebox = frame(panel)
+            list_saved(self)
         self.stdin.focus_set()
 
     def indent(self, event):
