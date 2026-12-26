@@ -10,7 +10,7 @@ def transcript(q):
 
 def words(raw):
     from kit.grading import normalize
-    return normalize(raw).rstrip(".!?。！？").split()
+    return normalize(raw).replace("’", "'").replace("‘", "'").rstrip(".!?。！？").split()
 
 
 def differences(answer, solution):

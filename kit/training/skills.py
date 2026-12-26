@@ -50,6 +50,7 @@ PREFIXES = {
     "refer": "refer",
     "action": "action",
     "changed": "listen",
+    "dictneg": "dict",
     "talk": "talk",
     "hash": "hash",
     "prefix": "prefix",

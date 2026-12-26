@@ -42,3 +42,6 @@ class Advanced(TestCase):
 
     def test_changed(self):
         self.check_group("changed", "listen", ['B', 'A', 'C', 'B', 'A', 'C', 'B', 'C'])
+
+    def test_dictneg(self):
+        self.check_group("dictneg", "dict", ["I don't need a receipt.", "She can't attend the meeting.", "We haven't received your payment yet.", "The door isn't locked.", "They didn't mention the delay.", "The results weren't available yesterday.", "It won't take more than an hour.", "You shouldn't share the raw data."])

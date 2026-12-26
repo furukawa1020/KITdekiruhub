@@ -1,0 +1,8 @@
+dictneg1|english|2|2|書き取り。否定の短縮形を使って入力。|I don't need a receipt.|I don't need a receipt.|don't の否定を落とすと意味が逆になる。
+dictneg2|english|2|2|書き取り。否定の短縮形を使って入力。|She can't attend the meeting.|She can't attend the meeting.|can't の後は動詞の原形 attend。
+dictneg3|english|2|2|書き取り。否定の短縮形を使って入力。|We haven't received your payment yet.|We haven't received your payment yet.|haven't と文末の yet で未受領を表す。
+dictneg4|english|2|2|書き取り。否定の短縮形を使って入力。|The door isn't locked.|The door isn't locked.|isn't は is not の短縮形。locked の語尾にも注意。
+dictneg5|english|3|2|書き取り。否定の短縮形を使って入力。|They didn't mention the delay.|They didn't mention the delay.|過去を表すのは didn't。mention は原形。
+dictneg6|english|3|2|書き取り。否定の短縮形を使って入力。|The results weren't available yesterday.|The results weren't available yesterday.|results は複数。weren't に続く available に注意。
+dictneg7|english|3|2|書き取り。否定の短縮形を使って入力。|It won't take more than an hour.|It won't take more than an hour.|won't は will not。hour は母音で始まる発音なので an。
+dictneg8|english|3|2|書き取り。否定の短縮形を使って入力。|You shouldn't share the raw data.|You shouldn't share the raw data.|shouldn't は助言の否定。raw data は加工前のデータ。
