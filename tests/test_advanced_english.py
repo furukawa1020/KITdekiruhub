@@ -48,3 +48,6 @@ class Advanced(TestCase):
 
     def test_prepverb(self):
         self.check_group("prepverb", "prepverb", ['on', 'to', 'from', 'of', 'from', 'to', 'for', 'on'])
+
+    def test_researchtalk(self):
+        self.check_group("researchtalk", "talk", ['@self', '@self', '@self', '@self', '@self', '@self', '@self', '@self'])
