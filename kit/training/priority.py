@@ -40,3 +40,31 @@ def over_time(rows, items):
         if independent(r) and r["seconds"] > limit:
             slow.add(key)
     return slow
+
+
+def review_queue(db, rows, day, items):
+    from .metrics import pending
+    from .confidence import ratings
+    from .select import objective
+    prior = [r for r in rows if r["day"] < str(day) and measured(r)]
+    done = {r["qid"] for r in rows if r["day"] == str(day) and measured(r)}
+    flags = confidence_flags(prior, ratings(db))
+    failed = pending(prior, day)
+    slow = over_time(prior, items)
+    latest = {r["qid"]: r for r in prior}
+    selected = {}
+    for key, r in latest.items():
+        if key in done or key not in items or not objective(items[key]):
+            continue
+        if not r["ok"] and key in flags:
+            rank, reason = 0, flags[key]
+        elif key in failed:
+            rank, reason = 1, "翌日以降の再確認"
+        elif key in flags:
+            rank, reason = 2, flags[key]
+        elif key in slow:
+            rank, reason = 3, "目安時間を超えて正解"
+        else:
+            continue
+        selected[key] = (rank, r["day"], r["id"], reason)
+    return {k: v[-1] for k, v in sorted(selected.items(), key=lambda pair: pair[1])}
