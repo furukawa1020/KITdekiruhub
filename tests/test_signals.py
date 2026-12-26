@@ -53,3 +53,11 @@ class Signals(Case):
             self.assertEqual(list(queue()), ["gram4", "gram3", "gram2", "gram1"])
             self.put(db, True, "gram4", days=0)
             self.assertNotIn("gram4", queue())
+
+    def test_priority(self):
+        from kit.training.select import daily
+        with connect() as db:
+            self.put(db, True, "gram2", "勘")
+            self.assertIn("勘", daily(db, self.day, 10)[0][1])
+            self.assertTrue(all(q.subject == "code" for q, _ in daily(db, self.day, 10, coding_share=1)))
+            self.assertEqual(daily(db, self.day, 0), [])
