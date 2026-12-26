@@ -21,3 +21,13 @@ class Signals(Case):
                 self.put(db, ok)
             self.put(db, True, mode="desktop/自己評価")
             self.assertEqual(priority.recent(history(db)), {"grammar": (4, 5)})
+
+    def test_flags(self):
+        from kit.training.confidence import ratings
+        with connect() as db:
+            self.put(db, False, rating="自信あり")
+            self.put(db, True, "gram2", "勘")
+            self.assertEqual(priority.confidence_flags(history(db), ratings(db)),
+                             {"gram1": "自信のあった誤答", "gram2": "勘で正解"})
+            self.put(db, True, days=0)
+            self.assertNotIn("gram1", priority.confidence_flags(history(db), ratings(db)))
