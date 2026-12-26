@@ -49,6 +49,7 @@ PREFIXES = {
     "condition": "condition",
     "refer": "refer",
     "action": "action",
+    "changed": "listen",
     "talk": "talk",
     "hash": "hash",
     "prefix": "prefix",

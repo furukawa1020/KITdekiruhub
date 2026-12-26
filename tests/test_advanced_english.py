@@ -39,3 +39,6 @@ class Advanced(TestCase):
 
     def test_action(self):
         self.check_group("action", "action", ['B', 'A', 'C', 'A', 'B', 'C', '10:15', 'B'])
+
+    def test_changed(self):
+        self.check_group("changed", "listen", ['B', 'A', 'C', 'B', 'A', 'C', 'B', 'C'])
