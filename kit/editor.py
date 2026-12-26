@@ -12,7 +12,7 @@ from kit.history import record
 from kit.training import drafts
 
 from kit.commands.codebook import CASES
-from kit.commands.judge import check, execute
+from kit.commands.judge import check, execute, mismatch
 from kit.db import home, connect
 
 
@@ -38,7 +38,7 @@ def experiment(source, data, expected=None):
         if expected is not None and expected.strip():
             if result == expected.strip():
                 return "予想と一致　" + result
-            return f"予想と不一致　期待 {expected.strip()!r} / 実際 {result!r}"
+            return f"予想と不一致　{mismatch(expected.strip(), result)}　期待 {expected.strip()!r} / 実際 {result!r}"
         return "出力　" + (result or "（空）")
 
 
