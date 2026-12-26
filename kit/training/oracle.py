@@ -117,6 +117,8 @@ def sample(key, r):
     if key == "string2":
         target = "".join(r.choices(text, k=k))
         return f"{text}\n{target}", "YES" if tuple(target) in subsets(text) else "NO"
+    if key == "hash3":
+        return line(a), min(a, key=lambda x: (-a.count(x), x))
     raise KeyError(key)
 
 
