@@ -18,6 +18,14 @@ def evidence(app, rows):
     button(row, "復習する", app.nav["復習する"].invoke, INK, GREEN)
     button(row, "全科目の記録", app.progress)
     rule(box)
+    from kit.db import connect
+    from .confidence import calibration
+    with connect() as db:
+        values = calibration(db, rows)
+    if values:
+        label(box, "解答前の自信と自力正解", 16, bold=True)
+        label(box, "　　".join(f"{key} {ok}/{n} 回" for key, (ok, n) in values.items()), 15, SUB, pady=6)
+        rule(box)
     times = pace(rows)
     for key, caption in (("code", "実装"), ("english", "英語")):
         if key in times:
