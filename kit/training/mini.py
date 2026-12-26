@@ -115,3 +115,6 @@ class MiniExam:
             label(box, q.prompt, 16, bold=True, pady=5)
             label(box, f"回答　{raw or '未回答'}　　　正答　{q.answers[0]}")
             label(box, q.why, 15, SUB, pady=5)
+            if not ok:
+                caption = "この問題を解き直す" if raw else "この問題を練習する"
+                button(frame(box), caption, lambda item=q: self.app.single(item, "英語模試の復習"))

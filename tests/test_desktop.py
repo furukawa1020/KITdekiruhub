@@ -299,3 +299,20 @@ class DesktopTest(Case):
                       if "text" in w.keys() and "GRAM1" in w["text"])
         button.invoke()
         self.assertEqual(self.app.session.current.id, "gram1")
+
+    def test_retry_from_exam(self):
+        from kit.training.mini import MiniExam
+        from kit.training.results import english_history
+        exam = MiniExam(self.app)
+        exam.field.insert(0, "wrong")
+        exam.submit()
+        exam.finish()
+        retry = next(w for row in self.app.body.winfo_children() for w in row.winfo_children()
+                     if "text" in w.keys() and "この問題を解き直す" in w["text"])
+        retry.invoke()
+        self.assertEqual(self.app.session.current, exam.paper.items[0])
+        self.app.answer.insert(0, exam.paper.items[0].answers[0])
+        self.app.submit()
+        with connect() as db:
+            self.assertEqual(english_history(db)[0]["score"], 0)
+            self.assertEqual(len(history(db)), 2)
