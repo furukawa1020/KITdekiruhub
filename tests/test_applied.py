@@ -20,3 +20,15 @@ for _ in range(m):
     d[l-1] += v
     d[r] -= v
 print(*accumulate(d[:-1]))""")
+
+    def test_binary3(self):
+        check_reference(self, "binary3", """k=int(input())
+a=list(map(int,input().split()))
+lo,hi=0,min(a)*k
+while hi-lo>1:
+    mid=(lo+hi)//2
+    if sum(mid//x for x in a)>=k:
+        hi=mid
+    else:
+        lo=mid
+print(hi)""")
