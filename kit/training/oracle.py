@@ -123,6 +123,10 @@ def sample(key, r):
         ops = [(1, k, t), (k, n, a[0]), (n, n, a[-1])]
         data = "\n".join([f"{n} 3"]+[line(op) for op in ops])
         return data, line(sum(x for l, h, x in ops if l <= i <= h) for i in range(1, n+1))
+    if key == "binary3":
+        goal = n+k
+        answer = next(x for x in range(1, goal*min(b)+1) if sum(x//d for d in b) >= goal)
+        return f"{goal}\n{line(b)}", answer
     raise KeyError(key)
 
 
