@@ -1,0 +1,8 @@
+action1|english|2|2|Your parcel is ready. Bring a photo ID to the front desk to collect it. 次の行動は？ A Pay online / B Visit the front desk with ID / C Print a label|B|collect の条件を確認。|写真付きの身分証を受付に持参する。
+action2|english|2|2|The hall is being painted. Today's rehearsal will be in Studio 3 instead. どこへ行く？ A Studio 3 / B The hall / C The entrance|A|instead の直前。|普段のホールから第3スタジオに変更になった。
+action3|english|2|2|Mina, please send Tom the revised chart. I will update the report once he approves it. Who must approve the chart? A Mina / B The writer / C Tom|C|he の指示対象。|ミナが送付し、トムが承認した後に筆者が報告書を更新する。
+action4|english|2|2|The lift is out of order. For step-free access, use the east entrance. 階段を使わない経路は？ A East entrance / B Main stairs / C Lift|A|step-free は段差なし。|エレベーターは故障中。東口が案内されている。
+action5|english|3|2|You have been placed on the waiting list. We will contact you if a seat becomes available. 現在の状況は？ A Confirmed / B Waiting for a vacancy / C Event canceled|B|if a seat becomes available に注目。|空席が出たときに連絡を受ける段階で、参加は未確定。
+action6|english|3|2|Please disregard yesterday's invoice. A corrected copy will arrive tomorrow. Which document should be used for payment? A Yesterday's invoice / B Both copies / C Tomorrow's copy|C|disregard は無視する。|昨日の請求書は使わず、明日の訂正版を使う。
+action7|english|3|2|Your interview begins at 10:30. Allow 15 minutes for check-in immediately beforehand. 受付開始時刻を HH:MM で。|10:15|開始の15分前。|面接開始時刻から受付にかかる15分を引く。
+action8|english|3|2|The venue provides a laptop but no adapters. Presenters using their own devices should bring one. 自分の機器で発表するとき持参する物は？ A A projector / B An adapter / C A venue laptop|B|one の指す不足物を確認。|会場は変換アダプターを提供しないため持参する。

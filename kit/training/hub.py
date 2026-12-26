@@ -15,7 +15,8 @@ ENGLISH = ["words", "grammar", "verb", "form", "link", "phrase",
            "scope",
            "compare",
            "condition",
-           "refer", "talk"]
+           "refer",
+           "action", "talk"]
 CODE = ["scan", "hash", "prefix", "window", "binary", "stack",
         "greedy", "paths", "dp", "heap", "debug"]
 
