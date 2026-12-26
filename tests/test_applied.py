@@ -88,3 +88,12 @@ for s,e in sorted(slots):
     heappush(end,e)
     best=max(best,len(end))
 print(best)""")
+
+    def test_greedy3(self):
+        check_reference(self, "greedy3", """slots=sorted(tuple(map(int,input().split())) for _ in range(int(input())))
+ans=0
+last=slots[0][0]
+for x,y in slots:
+    ans+=max(0,y-max(x,last))
+    last=max(last,y)
+print(ans)""")
