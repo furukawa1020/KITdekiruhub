@@ -26,6 +26,15 @@ def evidence(app, rows):
         label(box, "解答前の自信と自力正解", 16, bold=True)
         label(box, "　　".join(f"{key} {ok}/{n} 回" for key, (ok, n) in values.items()), 15, SUB, pady=6)
         rule(box)
+    from .priority import weak_groups
+    from .hub import start
+    weak = weak_groups(rows)
+    if weak:
+        label(box, "重点技能　直近最大5回の自力正解", 16, bold=True)
+        for key, wins, total in weak:
+            button(frame(box, pady=4), f"{name(key)}　{wins}/{total} 回　練習する",
+                   lambda k=key: start(app, k))
+        rule(box)
     times = pace(rows)
     for key, caption in (("code", "実装"), ("english", "英語")):
         if key in times:
