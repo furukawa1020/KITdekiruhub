@@ -28,12 +28,18 @@ def evaluate(key, source, sample=False):
     return None
 
 
-def experiment(source, data):
+def experiment(source, data, expected=None):
     with TemporaryDirectory() as folder:
         program = Path(folder) / "scratch.py"
         program.write_text(source, encoding="utf-8")
         ok, result = execute(program, data)
-        return "出力　" + (result or "（空）") if ok else result
+        if not ok:
+            return result
+        if expected is not None and expected.strip():
+            if result == expected.strip():
+                return "予想と一致　" + result
+            return f"予想と不一致　期待 {expected.strip()!r} / 実際 {result!r}"
+        return "出力　" + (result or "（空）")
 
 
 class Editor:
@@ -77,7 +83,11 @@ class Editor:
         self.stdin = tk.Text(panel, height=3, width=36, font=("Consolas", -15))
         self.stdin.pack(fill="x")
         self.stdin.insert("1.0", CASES[self.q.id][0][0])
-        button(frame(panel), "入力を試す", lambda: self.run("custom"))
+        label(panel, "期待する出力（空欄なら実行のみ）", 14)
+        self.expected = tk.Text(panel, height=2, width=36, font=("Consolas", -15))
+        self.expected.pack(fill="x")
+        actions = frame(panel, pady=6)
+        button(actions, "入力を試す", lambda: self.run("custom"))
         self.stdin.focus_set()
 
     def indent(self, event):
@@ -130,7 +140,8 @@ class Editor:
         self.result.config(text="採点中… この画面でお待ちください。")
         executor = ThreadPoolExecutor(max_workers=1)
         if action == "custom":
-            self.future = executor.submit(experiment, source, self.stdin.get("1.0", "end-1c"))
+            self.future = executor.submit(experiment, source, self.stdin.get("1.0", "end-1c"),
+                                          self.expected.get("1.0", "end-1c"))
         else:
             self.future = executor.submit(evaluate, self.q.id, source, action == "sample")
         executor.shutdown(wait=False)
