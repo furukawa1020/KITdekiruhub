@@ -88,6 +88,9 @@ class Editor:
         self.expected.pack(fill="x")
         actions = frame(panel, pady=6)
         button(actions, "入力を試す", lambda: self.run("custom"))
+        if not self.session.exam:
+            from kit.training.examples import remember
+            button(actions, "反例を保存", lambda: remember(self))
         self.stdin.focus_set()
 
     def indent(self, event):
