@@ -337,3 +337,9 @@ class DesktopTest(Case):
         panel.save()
         self.assertIn("目標まで 1.5", self.cli("scores", "TOEFL-6"))
         self.assertNotIn("目標まで", self.cli("scores", "TOEFL-120"))
+
+    def test_empty_week(self):
+        from kit.training import week
+        week.show(self.app)
+        lines = [w["text"] for w in self.app.body.winfo_children() if "text" in w.keys()]
+        self.assertEqual(sum("未測定" in line for line in lines), 4)
