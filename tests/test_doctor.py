@@ -26,5 +26,19 @@ class Doctor(Case):
                       f"{len(CASES)}課題、合計{sum(map(len, CASES.values()))}ケース"]:
             self.assertIn(token, guide)
         for path in ("desktop.png", "editor.png", "english.png"):
+            self.assertIn(f"(docs/{path})", guide)
             self.assertTrue((root / "docs" / path).read_bytes().startswith(b"\x89PNG"))
         self.assertIn(f"英語 {english}問", " ".join(checks()))
+
+    def test_guide_examples(self):
+        from kit.bank import bank
+        from kit.training.skills import name, skill
+        items = bank()
+        guide = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+        for key in ("hash3", "abstract2", "compare3"):
+            q = items[key]
+            pattern = f"\\| {key.upper()}　{name(skill(key, q.subject))} .* {q.mins}分 "
+            self.assertRegex(guide, pattern)
+        for action in ("今日の重点復習", "初見類題へ", "誤答ノート", "模試の記録", "一括テスト",
+                       "中断して保存", "研究の口述", "記録のバックアップ"):
+            self.assertIn(action, guide)
