@@ -130,6 +130,11 @@ def sample(key, r):
     if key == "stack3":
         return line(a), line(next((j-i for j in range(i+1, n) if a[j] > x), 0)
                              for i, x in enumerate(a))
+    if key == "paths3":
+        edges = [(x, y) for x, y in combinations(range(n), 2) if r.random() < .56]
+        data = "\n".join([f"{n} {len(edges)}"]+[f"{x+1} {y+1}" for x, y in edges])
+        possible = any(all((x in s) != (y in s) for x, y in edges) for s in subsets(range(n)))
+        return data, "YES" if possible else "NO"
     raise KeyError(key)
 
 

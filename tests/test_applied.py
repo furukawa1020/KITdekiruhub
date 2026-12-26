@@ -43,3 +43,27 @@ for i,x in enumerate(a):
         ans[j]=i-j
     s.append(i)
 print(*ans)""")
+
+    def test_paths3(self):
+        check_reference(self, "paths3", """n,m=map(int,input().split())
+g=[[] for _ in range(n+1)]
+for _ in range(m):
+    u,v=map(int,input().split())
+    g[u].append(v)
+    g[v].append(u)
+color={}
+for u in range(1,n+1):
+    if u in color:
+        continue
+    color[u]=0
+    todo=[u]
+    while todo:
+        x=todo.pop()
+        for y in g[x]:
+            if y not in color:
+                color[y]=1-color[x]
+                todo.append(y)
+            elif color[y]==color[x]:
+                print("NO")
+                quit()
+print("YES")""")
