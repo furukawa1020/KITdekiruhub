@@ -258,6 +258,10 @@ class Desktop:
         if q.subject in ("code", "english"):
             from kit.training.clock import track
             track(label(box, "", 16, PURPLE, True), s.started, self.timebox)
+        if q.subject == "oral":
+            from kit.training.clock import track
+            self.speech_clock = label(box, "", 16, PURPLE, True)
+            track(self.speech_clock, s.started, q.mins)
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
         if q.subject in ("code", "english"):
             confidence = frame(box, pady=(0, 9))
@@ -309,6 +313,12 @@ class Desktop:
 
     def rubric(self):
         q = self.session.current
+        if q.subject == "oral":
+            from time import monotonic
+            self.session.spoken = monotonic()
+            self.speech_clock.destroy()
+            seconds = self.session.spoken - self.session.started
+            label(self.hint_area, f"解答例を開くまで {seconds:.0f}秒　目安 {q.mins}分", 15, PURPLE)
         for w in self.actions.winfo_children():
             w.destroy()
         label(self.actions, q.answers[1], 17, PURPLE, True)
