@@ -68,3 +68,26 @@ def review_queue(db, rows, day, items):
             continue
         selected[key] = (rank, r["day"], r["id"], reason)
     return {k: v[-1] for k, v in sorted(selected.items(), key=lambda pair: pair[1])}
+
+
+def transfers(rows, day, items):
+    """One new application per skill, after a delayed recovery."""
+    from .metrics import recovery
+    from .select import objective
+    regained = recovery(rows)
+    used = {r["qid"] for r in rows}
+    latest = {}
+    for r in rows:
+        if measured(r):
+            latest[skill(r["qid"], r["subject"])] = r
+    result = {}
+    for group, r in latest.items():
+        key = r["qid"]
+        if key not in items or regained.get(key, (None, None))[1] != str(day):
+            continue
+        candidates = (q for q in items.values() if q.id not in used and objective(q)
+                      and q.subject == r["subject"] and skill(q.id, q.subject) == group)
+        q = min(candidates, default=None, key=lambda q: (abs(q.level-items[key].level), q.mins))
+        if q:
+            result[q.id] = "解き直し後の初見類題"
+    return result

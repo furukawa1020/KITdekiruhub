@@ -53,11 +53,12 @@ def diagnosis(rows, limit, exclude=()):
 def daily(db, day, limit, exclude=(), coding_share=.6):
     from collections import Counter
     from kit.commands.review import schedule
-    from .priority import review_queue
+    from .priority import review_queue, transfers
     from .skills import name
     rows = [r for r in history(db) if r["day"] <= str(day)]
     items = bank()
     missed = review_queue(db, rows, day, items)
+    missed.update(transfers(rows, day, items))
     order = {k: i for i, k in enumerate(missed)}
     dates = schedule(rows)
     used = Counter()

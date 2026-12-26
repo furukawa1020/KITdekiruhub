@@ -61,3 +61,14 @@ class Signals(Case):
             self.assertIn("勘", daily(db, self.day, 10)[0][1])
             self.assertTrue(all(q.subject == "code" for q, _ in daily(db, self.day, 10, coding_share=1)))
             self.assertEqual(daily(db, self.day, 0), [])
+
+    def test_transfer_after_recovery(self):
+        from kit.training.select import daily
+        with connect() as db:
+            self.put(db, False)
+            self.put(db, True, days=0)
+            q, reason = daily(db, self.day, 15)[0]
+            self.assertIn("初見類題", reason)
+            self.assertNotEqual(q.id, "gram1")
+            self.put(db, True, q.id, days=0)
+            self.assertNotIn("初見類題", daily(db, self.day, 15)[0][1])
