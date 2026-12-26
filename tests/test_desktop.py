@@ -204,6 +204,7 @@ class DesktopTest(Case):
         self.assertEqual(alerts.pick[0].subject, "english")
         alerts.start()
         self.assertEqual(self.app.session.current, alerts.pick[0])
+        self.assertEqual(self.app.session.reason, alerts.pick[1])
 
     def test_session_end(self):
         from kit.bank import lookup

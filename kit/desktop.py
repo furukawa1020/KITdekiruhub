@@ -381,10 +381,10 @@ class Desktop:
             if other:
                 button(row, "同じ技能の初見問題", lambda: self.single(other), PURPLE, "white")
 
-    def single(self, q):
+    def single(self, q, reason=None):
         from kit.training.session import Single
         with connect() as db:
-            self.session = Single(db, q)
+            self.session = Single(db, q, reason)
         self.drafts.pop(q.id, None)
         self.next_question()
 

@@ -23,11 +23,12 @@ class Guided(Session):
 
 class Single(Session):
     """A separate attempt never replaces the original result."""
-    def __init__(self, db, q):
+    def __init__(self, db, q, why=None):
         super().__init__(db, Request(limit=q.mins, one=True))
         self.problem = q
+        self.why = why or "1問集中"
 
     def choices(self, db):
         if self.tried:
             return []
-        return [(self.problem, "1問集中")]
+        return [(self.problem, self.why)]
