@@ -4,11 +4,12 @@ from kit.db import connect
 from .practice import ask
 from .research import draft
 
-FIELDS = ("fit", "why", "gap", "question", "metric", "method", "ethics", "timeline")
+FIELDS = ("fit", "why", "gap", "question", "metric", "method", "ethics", "timeline",
+          "method", "ethics", "metric", "method", "metric", "gap")
 
 
 def run(args):
-    order = [5, 6, 1, 4, 7, 2, 3, 8] if args.risk else [2, 1, 3, 4, 8, 7, 5, 6]
+    order = [5, 6, 9, 10, 11, 12, 13, 14] if args.risk else [2, 1, 3, 4, 8, 7, 5, 6]
     with connect() as db:
         notes = draft(db, args.name)
         for index in order[:args.count]:

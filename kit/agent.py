@@ -114,7 +114,16 @@ class Session:
         else:
             options = plan(db, self.day, self.remaining, self.tried, req.focus)
         if req.risk_interview:
-            options.sort(key=lambda pair: pair[0].id not in ("oral5", "oral6"))
+            risk = {"oral5", "oral6", "oral9", "oral10", "oral11", "oral12", "oral13", "oral14"}
+            if not req.review:
+                dates = schedule(history(db))
+                items = bank()
+                options = [(items[key], "リスクの面接") for key in sorted(risk, key=lambda k: int(k[4:]))
+                           if key not in self.tried and items[key].mins <= self.remaining
+                           and dates.get(key, self.day) <= self.day]
+                options.sort(key=lambda pair: dates.get(pair[0].id, date.max))
+            else:
+                options = [pair for pair in options if pair[0].id in risk]
         if req.math:
             options = [pair for pair in options if pair[0].subject in ("linear", "analysis", "prob")]
         return options
