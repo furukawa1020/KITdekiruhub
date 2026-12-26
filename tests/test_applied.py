@@ -76,3 +76,15 @@ for _ in range(n):
     for j in range(w,a-1,-1):
         d[j]=max(d[j],d[j-a]+b)
 print(d[w])""")
+
+    def test_heap3(self):
+        check_reference(self, "heap3", """from heapq import heappush,heappop
+end=[]
+best=0
+slots=[tuple(map(int,input().split())) for _ in range(int(input()))]
+for s,e in sorted(slots):
+    while end and end[0]<=s:
+        heappop(end)
+    heappush(end,e)
+    best=max(best,len(end))
+print(best)""")
