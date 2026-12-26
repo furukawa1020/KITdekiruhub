@@ -31,3 +31,10 @@ class Examples(Case):
         self.assertEqual(mismatch("a\nbb", "a\nbc"), "2行目 2文字目")
         self.assertIn("不足", mismatch("1\n2", "1"))
         self.assertIn("余分", mismatch("a", "a\nb"))
+
+    def test_drafts(self):
+        from kit.training import drafts
+        self.assertEqual(drafts.available(), [])
+        drafts.write("code1", "print('hi')")
+        drafts.write("private", "other notes")
+        self.assertEqual([q.id for q in drafts.available()], ["code1"])
