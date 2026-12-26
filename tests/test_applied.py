@@ -106,3 +106,15 @@ for i,c in enumerate(input()):
     last[c]=i
     best=max(best,i-left+1)
 print(best)""")
+
+    def test_string3(self):
+        check_reference(self, "string3", """s=input()
+i=0
+ans=[]
+while i<len(s):
+    j=i+1
+    while j<len(s) and s[j]==s[i]:
+        j+=1
+    ans.append(s[i]+str(j-i))
+    i=j
+print("".join(ans))""")

@@ -46,3 +46,9 @@ CASES["greedy3"] = [('3\n1 4\n2 6\n8 10', '7'),
  ('2\n4 7\n-5 -2', '6')]
 
 CASES["pointer3"] = [('abcabcbb', '3'), ('abba', '2'), ('bbbbb', '1'), ('a', '1'), ('dvdf', '3')]
+
+CASES["string3"] = [('aaabbc', 'a3b2c1'),
+ ('a', 'a1'),
+ ('abaa', 'a1b1a2'),
+ ('aaaaaaaaaaaa', 'a12'),
+ ('aaabaaa', 'a3b1a3')]
