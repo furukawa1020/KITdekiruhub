@@ -12,3 +12,18 @@ def recent(rows):
         if measured(r):
             groups[skill(r["qid"], r["subject"])].append(independent(r))
     return {key: (sum(values), len(values)) for key, values in groups.items()}
+
+
+def confidence_flags(rows, ratings):
+    flags = {}
+    for r in rows:
+        if not measured(r):
+            continue
+        key = r["qid"]
+        value = ratings.get(r["id"])
+        flags.pop(key, None)
+        if value == "自信あり" and not r["ok"]:
+            flags[key] = "自信のあった誤答"
+        elif value == "勘" and independent(r):
+            flags[key] = "勘で正解"
+    return flags
