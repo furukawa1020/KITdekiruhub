@@ -284,3 +284,17 @@ class DesktopTest(Case):
             self.app.inspect()
         self.assertIn("テストケース", show.call_args.args[1])
         self.assertIn("書き取り", show.call_args.args[1])
+
+    def test_focus_page(self):
+        from kit.training import focus
+        from kit.bank import lookup
+        from kit.history import record
+        from datetime import date, timedelta
+        focus.show(self.app)
+        with connect() as db:
+            record(db, lookup("gram1"), False, day=date.today()-timedelta(days=1))
+        focus.show(self.app)
+        button = next(w for row in self.app.body.winfo_children() for w in row.winfo_children()
+                      if "text" in w.keys() and "GRAM1" in w["text"])
+        button.invoke()
+        self.assertEqual(self.app.session.current.id, "gram1")

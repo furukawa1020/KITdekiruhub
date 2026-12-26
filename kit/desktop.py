@@ -9,7 +9,7 @@ from kit.alerts import Alerts
 from kit.editor import Editor
 from kit.training.session import Guided
 from kit.training.preferences import Plan, settings, save_plan
-from kit.training import hub
+from kit.training import hub, focus
 from kit.training.listening import transcript, differences
 from kit.commands.codebook import CASES
 from kit.agent import Request, Session, interpret, overview
@@ -166,6 +166,7 @@ class Desktop:
         button(row, "実装模試", self.code_exam)
         from kit.training.mini import MiniExam
         button(row, "英語模試", lambda: MiniExam(self))
+        button(frame(box, pady=(8, 0)), "今日の重点復習", lambda: focus.show(self))
         rule(box)
         if suggestions:
             q, why = suggestions[0]
