@@ -398,7 +398,10 @@ class Desktop:
             tip += f" 直近7日の復習候補は{SUBJECTS[info['weak']]}です。"
         label(box, tip, 16, SUB)
         from kit.training.panel import evidence
-        button(frame(box, pady=(12, 0)), "初見と解き直しを見る", lambda: evidence(self, rows), INK, GREEN)
+        from kit.training import results
+        row = frame(box, pady=(12, 0))
+        button(row, "初見と解き直しを見る", lambda: evidence(self, rows), INK, GREEN)
+        button(row, "模試の記録", lambda: results.show(self))
         rule(box)
         label(box, "各問題の直近の自力正解数  /  解いた問題数", 14, PURPLE, True)
         for key, (wins, seen) in stats(rows).items():

@@ -26,3 +26,16 @@ class MiniTests(Case):
             self.assertFalse(paper.answer("late"))
             self.assertEqual(paper.finish(db), 0)
             self.assertEqual(len(history(db)), 1)
+
+    def test_english_history(self):
+        from kit.training.results import english_history
+        with connect() as db:
+            self.assertFalse(english_history(db))
+            for n in [2, 3]:
+                paper = Paper(db)
+                for q in paper.items[:n]:
+                    paper.answer(q.answers[0])
+                paper.finish(db)
+        with connect() as db:
+            self.assertEqual([(r["score"], r["submitted"]) for r in english_history(db)],
+                             [(3, 3), (2, 2)])
