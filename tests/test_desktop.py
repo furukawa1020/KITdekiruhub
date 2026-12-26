@@ -316,3 +316,15 @@ class DesktopTest(Case):
         with connect() as db:
             self.assertEqual(english_history(db)[0]["score"], 0)
             self.assertEqual(len(history(db)), 2)
+
+    def test_oral_time(self):
+        from kit.agent import interpret
+        self.app.begin(interpret("リスクの面接"))
+        self.assertTrue(self.app.speech_clock.winfo_exists())
+        self.app.rubric()
+        self.assertFalse(self.app.speech_clock.winfo_exists())
+        s = self.app.session
+        s.spoken = s.started + 30
+        self.app.submit(True)
+        with connect() as db:
+            self.assertEqual(history(db)[0]["seconds"], 30)

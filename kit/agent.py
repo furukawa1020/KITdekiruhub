@@ -136,6 +136,7 @@ class Session:
             self.tried.add(self.current.id)
             self.started = monotonic()
             self.opened = self.started
+            self.spoken = None
             self.helped = False
             self.confidence = ""
             self.replays = 0
@@ -151,7 +152,7 @@ class Session:
             ok = grade(q, answer)
         else:
             ok = bool(rating)
-        end = self.submitted if self.exam else monotonic()
+        end = self.submitted if self.exam else self.spoken if self.spoken is not None else monotonic()
         self.elapsed = round(end - self.opened, 6)
         if self.exam:
             ok = ok and self.elapsed <= self.limit*60
