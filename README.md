@@ -145,7 +145,7 @@ python3 -m kit oral --risk --count 2
 | 前週との比較 | `python3 -m kit report` |
 | 自作問題のサンプルを作成・検査 | `python3 -m kit custom --init`、編集後に `python3 -m kit custom` |
 
-標準教材は337問。英語219問（聞き取り18問、書き取り18問を含む）、数学25問、離散・プログラミング基礎・アルゴリズム・計算機41問、リスク評価8問、研究・口述8問、実装36問です。科目の指定名は `linear analysis prob logic trace algo systems risk english oral code` です。
+標準教材は343問。英語219問（聞き取り18問、書き取り18問を含む）、数学25問、離散・プログラミング基礎・アルゴリズム・計算機41問、リスク評価8問、研究・口述14問、実装36問です。科目の指定名は `linear analysis prob logic trace algo systems risk english oral code` です。
 
 ## 保存と検証
 
