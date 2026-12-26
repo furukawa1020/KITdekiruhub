@@ -40,3 +40,16 @@ class Signals(Case):
             self.assertEqual(priority.over_time(history(db), bank()), {"gram1"})
             self.put(db, True, seconds=60)
             self.assertFalse(priority.over_time(history(db), bank()))
+
+    def test_queue(self):
+        from kit.bank import bank
+        with connect() as db:
+            self.put(db, True, "gram1", seconds=101)
+            self.put(db, True, "gram2", "勘")
+            self.put(db, False, "gram3")
+            self.put(db, True, "gram3")
+            self.put(db, False, "gram4", "自信あり")
+            queue = lambda: priority.review_queue(db, history(db), self.day, bank())
+            self.assertEqual(list(queue()), ["gram4", "gram3", "gram2", "gram1"])
+            self.put(db, True, "gram4", days=0)
+            self.assertNotIn("gram4", queue())
