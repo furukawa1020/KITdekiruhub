@@ -358,3 +358,27 @@ class DesktopTest(Case):
                      if "text" in w.keys() and w["text"] == "もう一度解く")
         retry.invoke()
         self.assertEqual(self.app.session.current.id, "gram1")
+
+    def test_pause_and_reopen(self):
+        from datetime import date, timedelta
+        from kit.training import pause
+        from kit.training.preferences import save_plan, Plan
+        with connect() as db:
+            save_plan(db, Plan(15, 0))
+        app = self.app
+        app.train()
+        first = app.session.current
+        app.answer.insert(0, first.answers[0])
+        app.submit()
+        remaining = app.session.remaining
+        pause.save_and_leave(app)
+        with connect() as db:
+            self.assertIsNone(pause.checkpoint(db, date.today()+timedelta(days=1)))
+            save_plan(db, Plan(5, 100))
+        app.session = None
+        pause.continue_drill(app)
+        self.assertNotEqual(app.session.current.id, first.id)
+        self.assertEqual(app.session.current.subject, "english")
+        self.assertEqual((app.session.limit, app.session.total), (remaining, 1))
+        with connect() as db:
+            self.assertIsNone(pause.checkpoint(db, date.today()))
