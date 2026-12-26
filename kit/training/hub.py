@@ -57,6 +57,7 @@ def show(app, group="english"):
     if english:
         from .mini import MiniExam
         button(row, "8分の英語模試", lambda: MiniExam(app), PURPLE, "white")
+        button(row, "音声4問", lambda: audio(app))
         label(box, "弱点をひとつ選んで始めよう。音声は通常とゆっくりの2段階。", 15, SUB)
     else:
         button(row, "15分の実装模試", app.code_exam, PURPLE, "white")
@@ -120,3 +121,33 @@ class Player:
             self.session.helped = True
         self.status.config(text=f"再生 {self.plays} 回　" +
                            ("支援あり" if self.session.helped else "通常速度・初回"))
+
+
+class AudioSet(Session):
+    def __init__(self, db):
+        super().__init__(db, Request(limit=12, focus="english"))
+        rows = history(db)
+        due = schedule(rows)
+        items = bank().values()
+        self.order = []
+
+        def rank(q):
+            return (0 if due.get(q.id, self.day) < self.day or due.get(q.id) == self.day
+                    else 1 if q.id not in due else 2, due.get(q.id, self.day), q.level)
+
+        for _ in range(2):
+            for group in ("listen", "dict"):
+                choices = [q for q in items if skill(q.id, q.subject) == group
+                           and q.subject == "english" and q not in self.order]
+                if choices:
+                    self.order.append(min(choices, key=rank))
+
+    def choices(self, db):
+        return [(q, f"音声練習 {i+1}/{len(self.order)}") for i, q in enumerate(self.order)
+                if q.id not in self.tried and q.mins <= self.remaining]
+
+
+def audio(app):
+    with connect() as db:
+        app.session = AudioSet(db)
+    app.next_question()

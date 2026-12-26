@@ -53,3 +53,15 @@ class MiniTests(Case):
                 s.submitted = s.started + elapsed
                 s.finish(db, rating=passed, mode="exam/code")
             self.assertEqual([r[-1] for r in code_history(db)], ["通過", "未通過", "時間超過"])
+
+    def test_audio_rotation(self):
+        from kit.training.hub import AudioSet
+        from kit.training.skills import skill
+        with connect() as db:
+            s = AudioSet(db)
+            order = []
+            while q := s.advance(db):
+                order.append(skill(q.id, q.subject))
+                s.finish(db, q.answers[0])
+            self.assertEqual(order, ["listen", "dict"]*2)
+            self.assertTrue(set(AudioSet(db).order).isdisjoint(s.order))
