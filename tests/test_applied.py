@@ -97,3 +97,12 @@ for x,y in slots:
     ans+=max(0,y-max(x,last))
     last=max(last,y)
 print(ans)""")
+
+    def test_pointer3(self):
+        check_reference(self, "pointer3", """last={}
+left=best=0
+for i,c in enumerate(input()):
+    left=max(left,last.get(c,-1)+1)
+    last[c]=i
+    best=max(best,i-left+1)
+print(best)""")
