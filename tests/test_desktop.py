@@ -343,3 +343,18 @@ class DesktopTest(Case):
         week.show(self.app)
         lines = [w["text"] for w in self.app.body.winfo_children() if "text" in w.keys()]
         self.assertEqual(sum("未測定" in line for line in lines), 4)
+
+    def test_notebook(self):
+        from kit.training import mistakes
+        from kit.bank import lookup
+        self.app.single(lookup("gram1"))
+        self.app.answer.insert(0, "wrong")
+        self.app.submit()
+        with connect() as db:
+            mistakes.classify(db, self.app.session.attempt, "english", "文法")
+            self.assertEqual(mistakes.notebook(db)[0]["cause"], "文法")
+        mistakes.show(self.app)
+        retry = next(w for row in self.app.body.winfo_children() for w in row.winfo_children()
+                     if "text" in w.keys() and w["text"] == "もう一度解く")
+        retry.invoke()
+        self.assertEqual(self.app.session.current.id, "gram1")

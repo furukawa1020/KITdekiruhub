@@ -417,6 +417,8 @@ class Desktop:
         from kit.training import week
         row = frame(box, pady=(8, 0))
         button(row, "この7日間", lambda: week.show(self))
+        from kit.training import mistakes
+        button(row, "誤答ノート", lambda: mistakes.show(self))
         rule(box)
         label(box, "各問題の直近の自力正解数  /  解いた問題数", 14, PURPLE, True)
         for key, (wins, seen) in stats(rows).items():
