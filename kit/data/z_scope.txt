@@ -1,0 +1,8 @@
+scope1|english|2|2|Longer breaks were associated with fewer errors in this survey. 支持される主張は？ A Breaks caused the reduction / B A relationship was observed / C No pattern was found|B|associated with の強さ。|関連は観測された。因果関係の証明には追加の根拠が必要。
+scope2|english|2|2|This method may reduce delays. 確実性を保った言い換えは？ A It might help / B It always works / C It never helps|A|may は可能性。|might は同じく可能性を残す。always は言いすぎ。
+scope3|english|2|2|Only participants who owned a tablet were included. この標本に含まれないのは？ A Students / B Adults / C People without tablets|C|only が限定している条件を読む。|所有者だけが含まれるため、非所有者への一般化には注意。
+scope4|english|2|2|Most users found the labels clear. 与えられた情報だけから言えるのは？ A All agreed / B More than half agreed / C Exactly half agreed|B|most と all の違い。|most は過半数を表し、全員かどうかまでは分からない。
+scope5|english|3|2|No clear difference was detected in this small sample. 最も慎重な解釈は？ A The study was inconclusive about a difference / B The methods are identical / C The new method failed|A|検出できたかと存在するかは別。|小標本で差が検出されなかったことだけでは同等性は示せない。
+scope6|english|3|2|The gain was observed only when the screen was dim. 結果の条件は？ A All brightness levels / B A bright screen / C A dim screen|C|only when で条件が続く。|明るさを落とした場合に限って改善が観察された。
+scope7|english|3|2|The results are consistent with fatigue, although boredom could also explain them. 支持されるのは？ A Only fatigue is possible / B Several explanations remain possible / C Boredom was ruled out|B|consistent with は唯一の説明を意味しない。|疲労と整合するが、退屈でも説明できると書かれている。
+scope8|english|3|2|At least 18 of the 30 interviews mentioned cost. 最少で何件？ 数字で答える。|18|at least は下限。|費用に触れたのは18件以上。18件ちょうどとは確定しない。

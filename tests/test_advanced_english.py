@@ -24,3 +24,6 @@ class Advanced(TestCase):
 
     def test_abstract(self):
         self.check_group("abstract", "abstract", ['B', 'A', 'C', 'B', 'A', 'C', 'A', 'B'])
+
+    def test_scope(self):
+        self.check_group("scope", "scope", ['B', 'A', 'C', 'B', 'A', 'C', 'B', '18'])
