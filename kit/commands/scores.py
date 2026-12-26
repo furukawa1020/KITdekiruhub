@@ -5,21 +5,32 @@ from kit.cli import command
 from kit.db import connect
 
 
+def load(db, scale):
+    db.execute("CREATE TABLE IF NOT EXISTS scores(scale TEXT, day TEXT, value REAL)")
+    db.execute("CREATE TABLE IF NOT EXISTS goals(scale TEXT PRIMARY KEY, value REAL)")
+    rows = db.execute("SELECT day,value FROM scores WHERE scale=? ORDER BY day,rowid",
+                      (scale,)).fetchall()
+    return rows, dict(db.execute("SELECT * FROM goals")).get(scale)
+
+
+def update(db, scale, score=None, goal=None, day=None):
+    if not scale.strip():
+        raise ValueError("試験名と尺度を入力してください。")
+    for x in (goal, score):
+        if x is not None and (not isfinite(x) or x < 0):
+            raise ValueError("点数は0以上の数値で入力してください")
+    stamp = date.fromisoformat(day) if day else date.today()
+    load(db, scale)
+    if goal is not None:
+        db.execute("INSERT OR REPLACE INTO goals VALUES(?,?)", (scale, goal))
+    if score is not None:
+        db.execute("INSERT INTO scores VALUES(?,?,?)", (scale, str(stamp), score))
+    return load(db, scale)
+
+
 def run(args):
     with connect() as db:
-        db.execute("CREATE TABLE IF NOT EXISTS scores(scale TEXT, day TEXT, value REAL)")
-        db.execute("CREATE TABLE IF NOT EXISTS goals(scale TEXT PRIMARY KEY, value REAL)")
-        for x in (args.goal, args.score):
-            if x is not None and (not isfinite(x) or x < 0):
-                raise ValueError("点数は0以上の数値で入力してください")
-        if args.goal is not None:
-            db.execute("INSERT OR REPLACE INTO goals VALUES(?,?)", (args.scale, args.goal))
-        if args.score is not None:
-            day = date.fromisoformat(args.date) if args.date else date.today()
-            db.execute("INSERT INTO scores VALUES(?,?,?)", (args.scale, str(day), args.score))
-        rows = db.execute("SELECT day,value FROM scores WHERE scale=? ORDER BY day,rowid",
-                          (args.scale,)).fetchall()
-        goal = dict(db.execute("SELECT * FROM goals")).get(args.scale)
+        rows, goal = update(db, args.scale, args.score, args.goal, args.date)
         print(args.scale, "目標", goal if goal is not None else "未設定")
         for day, score in rows:
             print(day, f"{score:g}")
