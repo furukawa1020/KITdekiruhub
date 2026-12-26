@@ -1,0 +1,8 @@
+compare1|english|2|2|The fee rose by 15 dollars from 60 dollars. 新しい料金をドル単位の数字で答える。|75|by は変化量。|60+15=75。
+compare2|english|2|2|The average delay fell to 12 seconds from 20 seconds. 短縮された秒数は？|8|to が変化後の値。|20秒から12秒なので8秒の短縮。
+compare3|english|2|2|Orders doubled from 45 last month. 注文は何件になった？|90|double は2倍。|45×2=90件。
+compare4|english|2|2|Attendance fell by 25 percent from 80. 新しい参加者数は？|60|元の75％が残る。|80×0.75=60。
+compare5|english|3|2|The success rate rose from 40% to 55%. 上昇は何パーセントポイント？ 数字で答える。|15|割合の差をとる。|55−40=15ポイント。元の40に対する相対増加率とは異なる。
+compare6|english|3|2|Group A processed 120 files, 20% more than group B. Bが処理したファイル数は？|100|基準は group B。|Bの1.2倍が120なので、120÷1.2=100。
+compare7|english|3|2|A reduction of one third brought the cost down to 80 dollars. 元の費用は何ドル？|120|80ドルは元の3分の2。|80×3÷2=120ドル。
+compare8|english|3|2|Response time decreased by 20%, then increased by 25% from the new value. 初期値が100ミリ秒のときの最終値は？|100|2回目の基準は変化後の値。|100×0.8×1.25=100ミリ秒。

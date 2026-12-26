@@ -12,7 +12,8 @@ from .voice import speak
 ENGLISH = ["words", "grammar", "verb", "form", "link", "phrase",
            "mail", "pair", "reading", "make", "listen", "dict",
            "abstract",
-           "scope", "talk"]
+           "scope",
+           "compare", "talk"]
 CODE = ["scan", "hash", "prefix", "window", "binary", "stack",
         "greedy", "paths", "dp", "heap", "debug"]
 

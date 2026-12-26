@@ -27,3 +27,6 @@ class Advanced(TestCase):
 
     def test_scope(self):
         self.check_group("scope", "scope", ['B', 'A', 'C', 'B', 'A', 'C', 'B', '18'])
+
+    def test_compare(self):
+        self.check_group("compare", "compare", ['75', '8', '90', '60', '15', '100', '120', '100'])
