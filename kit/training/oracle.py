@@ -135,6 +135,10 @@ def sample(key, r):
         data = "\n".join([f"{n} {len(edges)}"]+[f"{x+1} {y+1}" for x, y in edges])
         possible = any(all((x in s) != (y in s) for x, y in edges) for s in subsets(range(n)))
         return data, "YES" if possible else "NO"
+    if key == "dp3":
+        goods = list(zip(b, reversed(b)))
+        data = "\n".join([f"{n} {2*k}"]+[line(g) for g in goods])
+        return data, max(sum(v for _, v in s) for s in subsets(goods) if sum(w for w, _ in s) <= 2*k)
     raise KeyError(key)
 
 

@@ -67,3 +67,12 @@ for u in range(1,n+1):
                 print("NO")
                 quit()
 print("YES")""")
+
+    def test_dp3(self):
+        check_reference(self, "dp3", """n,w=map(int,input().split())
+d=[0]*(w+1)
+for _ in range(n):
+    a,b=map(int,input().split())
+    for j in range(w,a-1,-1):
+        d[j]=max(d[j],d[j-a]+b)
+print(d[w])""")
