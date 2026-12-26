@@ -139,6 +139,10 @@ def sample(key, r):
         goods = list(zip(b, reversed(b)))
         data = "\n".join([f"{n} {2*k}"]+[line(g) for g in goods])
         return data, max(sum(v for _, v in s) for s in subsets(goods) if sum(w for w, _ in s) <= 2*k)
+    if key == "heap3":
+        slots = [(x, x+r.randint(1, 5)) for x in a]
+        return "\n".join([str(n)]+[line(p) for p in slots]), max(
+            sum(u <= x < v for u, v in slots) for x in a)
     raise KeyError(key)
 
 
