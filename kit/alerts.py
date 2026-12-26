@@ -144,6 +144,6 @@ class Alerts:
         if self.app.busy:
             return
         if self.pick:
-            self.app.single(self.pick[0])
+            self.app.single(*self.pick)
         else:
             self.app.begin(Request(limit=5))

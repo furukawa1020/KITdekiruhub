@@ -23,4 +23,4 @@ def show(app):
         rule(box)
         label(box, f"{name(skill(key, q.subject))}　／　{reason}　／　約{q.mins}分", 17, bold=True)
         label(box, q.prompt.splitlines()[0], 15, SUB, pady=8)
-        button(frame(box), f"{key.upper()} を解く", lambda item=q: app.single(item), INK, GREEN)
+        button(frame(box), f"{key.upper()} を解く", lambda item=q, why=reason: app.single(item, why), INK, GREEN)
