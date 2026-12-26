@@ -328,3 +328,12 @@ class DesktopTest(Case):
         self.app.submit(True)
         with connect() as db:
             self.assertEqual(history(db)[0]["seconds"], 30)
+
+    def test_external_result(self):
+        from kit.training.external import Results
+        panel = Results(self.app, "TOEFL-6")
+        panel.score.insert(0, "3.5")
+        panel.goal.insert(0, "5")
+        panel.save()
+        self.assertIn("目標まで 1.5", self.cli("scores", "TOEFL-6"))
+        self.assertNotIn("目標まで", self.cli("scores", "TOEFL-120"))
