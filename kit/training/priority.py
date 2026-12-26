@@ -91,3 +91,10 @@ def transfers(rows, day, items):
         if q:
             result[q.id] = "解き直し後の初見類題"
     return result
+
+
+def weak_groups(rows):
+    from .hub import ENGLISH, CODE
+    groups = [(k, win, n) for k, (win, n) in recent(rows).items()
+              if k in ENGLISH + CODE and win < n]
+    return sorted(groups, key=lambda x: (x[1]/x[2], -x[2], x[0]))[:3]

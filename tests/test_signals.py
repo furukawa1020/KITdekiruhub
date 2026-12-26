@@ -80,3 +80,11 @@ class Signals(Case):
             self.put(db, True, rating="勘")
             self.put(db, True)
             self.assertEqual(calibration(db, history(db)), {"自信あり": (0, 1), "勘": (1, 1)})
+
+    def test_skill_priority(self):
+        from kit.training.priority import weak_groups
+        with connect() as db:
+            self.put(db, False, "gram1")
+            self.put(db, True, "gram2")
+            self.put(db, False, "vocab1")
+            self.assertEqual(weak_groups(history(db)), [("words", 0, 1), ("grammar", 1, 2)])
