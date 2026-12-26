@@ -23,14 +23,16 @@ CODE = ["scan", "hash", "prefix", "window", "binary", "stack",
 
 
 class TopicSession(Session):
-    def __init__(self, db, group):
+    def __init__(self, db, group, prefix=""):
         super().__init__(db, Request(limit=20))
         self.group = group
+        self.prefix = prefix
 
     def choices(self, db):
         rows = history(db)
         dates = schedule(rows)
         pool = [q for q in bank().values() if skill(q.id, q.subject) == self.group
+                and q.id.startswith(self.prefix)
                 and q.mins <= self.remaining and q.id not in self.tried]
 
         def order(q):
@@ -40,9 +42,9 @@ class TopicSession(Session):
         return [(q, name(self.group)) for q in sorted(pool, key=order)]
 
 
-def start(app, key):
+def start(app, key, prefix=""):
     with connect() as db:
-        app.session = TopicSession(db, key)
+        app.session = TopicSession(db, key, prefix)
     app.next_question()
 
 
@@ -58,6 +60,7 @@ def show(app, group="english"):
         from .mini import MiniExam
         button(row, "8分の英語模試", lambda: MiniExam(app), PURPLE, "white")
         button(row, "音声4問", lambda: audio(app))
+        button(row, "研究の口述", lambda: start(app, "talk", "researchtalk"))
         label(box, "弱点をひとつ選んで始めよう。音声は通常とゆっくりの2段階。", 15, SUB)
     else:
         button(row, "15分の実装模試", app.code_exam, PURPLE, "white")

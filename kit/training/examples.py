@@ -26,6 +26,7 @@ def remember(editor):
     with connect() as db:
         store(db, editor.q.id, editor.stdin.get("1.0", "end-1c"), editor.expected.get("1.0", "end-1c"))
         count = len(cases(db, editor.q.id))
+    list_saved(editor)
     editor.result.config(text=f"反例を保存しました。現在 {count} 件。")
 
 
@@ -50,4 +51,27 @@ def forget(editor):
         db.execute("DELETE FROM my_cases WHERE qid=? AND stdin=?",
                    (editor.q.id, editor.stdin.get("1.0", "end-1c")))
         removed = len(saved) - len(cases(db, editor.q.id))
+    list_saved(editor)
     editor.result.config(text="この入力の反例を削除しました。" if removed else "この入力は未登録です。")
+
+
+def list_saved(editor):
+    """Reload a saved pair into the two fields without executing any code."""
+    from kit.desktop import frame, button, label, SUB
+    for child in editor.casebox.winfo_children():
+        child.destroy()
+    with connect() as db:
+        saved = cases(db, editor.q.id)
+
+    def load(data, expected):
+        for field, value in ((editor.stdin, data), (editor.expected, expected)):
+            field.delete("1.0", "end")
+            field.insert("1.0", value)
+        editor.stdin.focus_set()
+        editor.result.config(text="入力と期待出力を読み込みました。")
+
+    for i, (data, expected) in enumerate(saved, 1):
+        row = frame(editor.casebox, pady=3)
+        button(row, f"反例 {i} を開く", lambda x=data, y=expected: load(x, y))
+        preview = repr(data[:48]) + ("…" if len(data) > 48 else "")
+        label(row, preview, 14, SUB)

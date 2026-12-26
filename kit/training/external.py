@@ -39,12 +39,19 @@ class Results:
             label(box, f"直近 {last:g} 点{delta}{diff}", 17, bold=True)
         else:
             label(box, "この尺度の得点は未登録です。", 15, SUB)
-        label(box, "受験日（年-月-日）　　　 得点　　　　 目標", 15, SUB, pady=(12, 4))
-        row = frame(box)
-        self.day = entry(row, str(date.today()), 17, padx=(0, 8))
-        self.score = entry(row, "", 10, padx=(0, 8))
-        self.goal = entry(row, f"{goal:g}" if goal is not None else "", 10, padx=(0, 8))
-        button(row, "保存", self.save, INK, GREEN)
+        import tkinter as tk
+        row = frame(box, pady=(12, 0))
+
+        def field(title, initial, width):
+            column = tk.Frame(row, bg=row["bg"])
+            column.pack(side="left", padx=(0, 8))
+            label(column, title, 15, SUB, pady=(0, 4))
+            return entry(column, initial, width)
+
+        self.day = field("受験日（年-月-日）", str(date.today()), 17)
+        self.score = field("得点", "", 10)
+        self.goal = field("目標", f"{goal:g}" if goal is not None else "", 10)
+        button(row, "保存", self.save, INK, GREEN, anchor="s")
         label(box, "得点が空欄なら目標のみ更新。得点を入力すると履歴に追記します。", 14, SUB, pady=6)
         rule(box)
         for stamp, score in reversed(rows):
