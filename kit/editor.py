@@ -89,8 +89,10 @@ class Editor:
         actions = frame(panel, pady=6)
         button(actions, "入力を試す", lambda: self.run("custom"))
         if not self.session.exam:
-            from kit.training.examples import remember
+            from kit.training.examples import remember, forget
             button(actions, "反例を保存", lambda: remember(self))
+            button(actions, "一括テスト", lambda: self.run("batch"))
+            button(actions, "この入力を削除", lambda: forget(self))
         self.stdin.focus_set()
 
     def indent(self, event):
@@ -129,6 +131,15 @@ class Editor:
     def run(self, action="submit"):
         if self.running:
             return
+        if action == "batch":
+            if self.session.exam:
+                return
+            from kit.training.examples import cases, replay
+            with connect() as db:
+                tests = cases(db, self.q.id)
+            if not tests:
+                self.result.config(text="先に入力と期待出力を保存してください。")
+                return
         if not messagebox.askokcancel("KIT ｜ 自作コードを実行します",
                 "表示中のコードを端末の権限で実行します。隔離環境ではありません。\n"
                 "内容を確認した自分の解答ですか？", parent=self.app.root):
@@ -142,7 +153,9 @@ class Editor:
         self.run_button.configure(state="disabled")
         self.result.config(text="採点中… この画面でお待ちください。")
         executor = ThreadPoolExecutor(max_workers=1)
-        if action == "custom":
+        if action == "batch":
+            self.future = executor.submit(replay, source, tests)
+        elif action == "custom":
             self.future = executor.submit(experiment, source, self.stdin.get("1.0", "end-1c"),
                                           self.expected.get("1.0", "end-1c"))
         else:
@@ -165,7 +178,7 @@ class Editor:
         self.code.configure(state="normal")
         self.run_button.configure(state="normal")
         error = self.future.result()
-        if self.action == "custom":
+        if self.action in ("custom", "batch"):
             self.result.config(text=error)
             return
         if self.action == "sample":
