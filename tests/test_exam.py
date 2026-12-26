@@ -39,3 +39,17 @@ class MiniTests(Case):
         with connect() as db:
             self.assertEqual([(r["score"], r["submitted"]) for r in english_history(db)],
                              [(3, 3), (2, 2)])
+
+    def test_code_history(self):
+        from kit.training.results import code_history
+        from kit.training.codeexam import CodeExam
+        from kit.bank import lookup
+        from kit.history import record
+        with connect() as db:
+            record(db, lookup("code1"), True, mode="desktop/judge")
+            for elapsed, passed in [(900.1, True), (70, False), (900, True)]:
+                s = CodeExam(db)
+                s.advance(db)
+                s.submitted = s.started + elapsed
+                s.finish(db, rating=passed, mode="exam/code")
+            self.assertEqual([r[-1] for r in code_history(db)], ["通過", "未通過", "時間超過"])
