@@ -9,7 +9,7 @@ from kit.alerts import Alerts
 from kit.editor import Editor
 from kit.training.session import Guided
 from kit.training.preferences import Plan, settings, save_plan
-from kit.training import hub, focus
+from kit.training import hub, focus, pause
 from kit.training.listening import transcript, differences
 from kit.commands.codebook import CASES
 from kit.agent import Request, Session, interpret, overview
@@ -154,6 +154,7 @@ class Desktop:
         with connect() as db:
             info = overview(db, day)
             schools = active(db)
+            saved = pause.checkpoint(db, day)
             drill = settings(db)
             suggestions = Session(db, Request()).choices(db)
         title = "今日はここから。" if not info["count"] else f"今日は {info['count']} 問、取り組みました。"
@@ -166,7 +167,10 @@ class Desktop:
         button(row, "実装模試", self.code_exam)
         from kit.training.mini import MiniExam
         button(row, "英語模試", lambda: MiniExam(self))
-        button(frame(box, pady=(8, 0)), "今日の重点復習", lambda: focus.show(self))
+        row = frame(box, pady=(8, 0))
+        button(row, "今日の重点復習", lambda: focus.show(self))
+        if saved:
+            button(row, f"続きから　残り{saved['minutes']}分", lambda: pause.continue_drill(self), PURPLE, "white")
         rule(box)
         if suggestions:
             q, why = suggestions[0]
@@ -377,6 +381,8 @@ class Desktop:
         if not s.request.one and s.remaining > 0:
             button(row, "次へ  →", self.next_question, INK, GREEN)
             button(row, "今日はここまで", self.end_session)
+            if isinstance(s, Guided) and s.kind == "daily":
+                button(row, "中断して保存", lambda: pause.save_and_leave(self))
         else:
             button(row, "今回のまとめへ", self.end_session, INK, GREEN)
 
