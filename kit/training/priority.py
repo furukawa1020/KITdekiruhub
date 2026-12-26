@@ -27,3 +27,16 @@ def confidence_flags(rows, ratings):
         elif value == "勘" and independent(r):
             flags[key] = "勘で正解"
     return flags
+
+
+def over_time(rows, items):
+    slow = set()
+    for r in rows:
+        key = r["qid"]
+        if key not in items or not measured(r) or r["mode"] in ("judge", "challenge"):
+            continue
+        slow.discard(key)
+        limit = 900 if r["mode"] == "exam/code" else items[key].mins*60
+        if independent(r) and r["seconds"] > limit:
+            slow.add(key)
+    return slow

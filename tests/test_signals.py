@@ -31,3 +31,12 @@ class Signals(Case):
                              {"gram1": "自信のあった誤答", "gram2": "勘で正解"})
             self.put(db, True, days=0)
             self.assertNotIn("gram1", priority.confidence_flags(history(db), ratings(db)))
+
+    def test_limit(self):
+        from kit.bank import bank
+        with connect() as db:
+            self.put(db, True, seconds=61)
+            self.put(db, True, "code1", seconds=400, mode="judge")
+            self.assertEqual(priority.over_time(history(db), bank()), {"gram1"})
+            self.put(db, True, seconds=60)
+            self.assertFalse(priority.over_time(history(db), bank()))
