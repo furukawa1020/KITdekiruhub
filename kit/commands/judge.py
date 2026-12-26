@@ -35,12 +35,26 @@ def execute(path, stdin, timeout=2):
         return True, actual
 
 
+def mismatch(expected, actual):
+    want, got = expected.splitlines(), actual.splitlines()
+    for i, (left, right) in enumerate(zip(want, got), 1):
+        if left != right:
+            j = next((n for n, (x, y) in enumerate(zip(left, right)) if x != y),
+                     min(len(left), len(right)))
+            return f"{i}行目 {j+1}文字目"
+    if len(want) > len(got):
+        return f"{len(got)+1}行目が不足"
+    if len(got) > len(want):
+        return f"{len(want)+1}行目が余分"
+    return "改行を確認"
+
+
 def check(path, stdin, expected, timeout=2):
     success, actual = execute(path, stdin, timeout)
     if not success:
         return actual
     if actual != expected:
-        return f"不一致 ｜ 期待 {expected!r} / 実際 {actual[:100]!r}"
+        return f"不一致 ｜ {mismatch(expected, actual)} ｜ 期待 {expected[:100]!r} / 実際 {actual[:100]!r}"
     return None
 
 

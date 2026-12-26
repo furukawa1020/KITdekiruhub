@@ -25,3 +25,9 @@ class Examples(Case):
             self.assertIn("1 / 2", msg)
             self.assertIn("反例 2", msg)
             self.assertFalse(history(db))
+
+    def test_diff(self):
+        from kit.commands.judge import mismatch
+        self.assertEqual(mismatch("a\nbb", "a\nbc"), "2行目 2文字目")
+        self.assertIn("不足", mismatch("1\n2", "1"))
+        self.assertIn("余分", mismatch("a", "a\nb"))
