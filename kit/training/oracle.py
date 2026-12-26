@@ -127,6 +127,9 @@ def sample(key, r):
         goal = n+k
         answer = next(x for x in range(1, goal*min(b)+1) if sum(x//d for d in b) >= goal)
         return f"{goal}\n{line(b)}", answer
+    if key == "stack3":
+        return line(a), line(next((j-i for j in range(i+1, n) if a[j] > x), 0)
+                             for i, x in enumerate(a))
     raise KeyError(key)
 
 
