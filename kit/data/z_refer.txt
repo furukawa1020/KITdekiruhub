@@ -1,0 +1,8 @@
+refer1|english|2|2|The printer is next to the boxes. It needs more ink. It は？ A The printer / B The boxes|A|単数形と役割を確認。|It は単数の printer。インクを必要とする機器でもある。
+refer2|english|2|2|Several samples arrived today. We placed them in storage. them は？ A Today / B The samples / C Storage|B|複数の目的語を探す。|届いた複数の試料を保管した。
+refer3|english|2|2|The first plan saves money. The second one saves time. one が置き換えている名詞を英語1語で。|plan|the second と the first の対応。|同じ名詞 plan の繰り返しを one で避けている。
+refer4|english|2|2|The lab ordered cameras and batteries. The latter arrived first. 先に届いたのは？ A Cameras / B Batteries|B|the latter は後者。|二つ目に挙げられた batteries が先に届いた。
+refer5|english|3|2|We compared a paper diary with an app. The former was easier to share. 共有しやすかったのは？ A The diary / B The app|A|the former は前者。|先に挙げた紙の日記を指す。
+refer6|english|3|2|The train was canceled. This forced us to book a hotel. This の指す内容は？ A The hotel / B Our booking / C The cancellation|C|直前の文全体を受けることもある。|列車の運休という出来事が宿泊予約の原因になった。
+refer7|english|3|2|Our model's error rate was lower than that of the baseline. that が置き換えている名詞句は？ A Error rate / B Model / C Baseline|A|比較の両側で同じ指標を探す。|基準手法の error rate との比較。
+refer8|english|3|2|Some applicants sent a portfolio. Those who did received feedback. did はどの動作？ A Received feedback / B Sent a portfolio / C Applied late|B|did は直前の動詞句を受ける。|作品集を送った応募者がフィードバックを受けた。

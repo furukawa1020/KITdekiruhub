@@ -33,3 +33,6 @@ class Advanced(TestCase):
 
     def test_condition(self):
         self.check_group("condition", "condition", ['A', 'B', '4', 'C', 'A', 'B', 'B', '1'])
+
+    def test_refer(self):
+        self.check_group("refer", "refer", ['A', 'B', 'plan', 'B', 'A', 'C', 'A', 'B'])
