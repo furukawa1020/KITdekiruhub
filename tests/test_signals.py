@@ -72,3 +72,11 @@ class Signals(Case):
             self.assertNotEqual(q.id, "gram1")
             self.put(db, True, q.id, days=0)
             self.assertNotIn("初見類題", daily(db, self.day, 15)[0][1])
+
+    def test_calibration(self):
+        from kit.training.confidence import calibration
+        with connect() as db:
+            self.put(db, False, rating="自信あり")
+            self.put(db, True, rating="勘")
+            self.put(db, True)
+            self.assertEqual(calibration(db, history(db)), {"自信あり": (0, 1), "勘": (1, 1)})

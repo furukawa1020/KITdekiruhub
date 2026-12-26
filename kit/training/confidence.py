@@ -20,3 +20,15 @@ def advice(value, ok):
     if value and not ok:
         return "迷った選択肢や境界条件を手元に一つ残そう。"
     return ""
+
+
+def calibration(db, rows):
+    from kit.history import independent
+    from .metrics import measured
+    values = ratings(db)
+    summary = {}
+    for level in ("自信あり", "迷った", "勘"):
+        group = [r for r in rows if measured(r) and values.get(r["id"]) == level]
+        if group:
+            summary[level] = (sum(map(independent, group)), len(group))
+    return summary
