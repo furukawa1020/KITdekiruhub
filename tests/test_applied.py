@@ -32,3 +32,14 @@ while hi-lo>1:
     else:
         lo=mid
 print(hi)""")
+
+    def test_stack3(self):
+        check_reference(self, "stack3", """a=list(map(int,input().split()))
+s=[]
+ans=[0]*len(a)
+for i,x in enumerate(a):
+    while s and a[s[-1]]<x:
+        j=s.pop()
+        ans[j]=i-j
+    s.append(i)
+print(*ans)""")
