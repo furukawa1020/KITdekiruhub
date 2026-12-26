@@ -53,6 +53,7 @@ PREFIXES = {
     "changed": "listen",
     "dictneg": "dict",
     "prepverb": "prepverb",
+    "researchtalk": "talk",
     "talk": "talk",
     "hash": "hash",
     "prefix": "prefix",
