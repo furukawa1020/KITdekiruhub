@@ -33,3 +33,11 @@ class Audio(Case):
         self.assertEqual(differences("go now", "go home now"), ["抜けた語　home"])
         self.assertEqual(differences("a cat", "the cat"), ["聞き違い　a → the"])
         self.assertEqual(differences("a blue cat", "a cat"), ["余分な語　blue"])
+
+    def test_negative_contractions(self):
+        from kit.training.listening import differences
+        from kit.grading import grade
+        q = lookup("dictneg1")
+        self.assertTrue(grade(q, "I DON’T need a receipt"))
+        self.assertFalse(grade(q, "I need a receipt."))
+        self.assertEqual(differences("I need a receipt.", q.answers[0]), ["抜けた語　don't"])
