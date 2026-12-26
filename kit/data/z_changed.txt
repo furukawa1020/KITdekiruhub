@@ -1,0 +1,8 @@
+changed1|english|2|2|音声を聞いて選択。Where will the team meet? A Room 5 / B Room 7 / C The lobby|B|We originally booked Room Five, but the team will now meet in Room Seven.|originally の後は古い情報。now が示す7号室が正しい。
+changed2|english|2|2|音声を聞いて選択。When does the bus leave? A 8:40 / B 8:14 / C 9:00|A|I said eight fourteen earlier. Sorry, the bus actually leaves at eight forty.|actually の後の forty に注意。
+changed3|english|2|2|音声を聞いて選択。What should you bring? A A notebook / B A laptop / C A pen|C|We will supply notebooks and laptops after all. Just bring a pen.|after all は結局。ペンだけ持参する。
+changed4|english|2|2|音声を聞いて選択。How many seats are needed? A Six / B Eight / C Ten|B|Please reserve ten seats. Actually, two people canceled, so make that eight.|make that eight は8席に訂正する表現。
+changed5|english|3|2|音声を聞いて選択。Where should parcels go? A South gate / B East gate / C North gate|A|The north gate is closed, and the east gate is for staff only. Deliver all parcels to the south gate.|北門は閉鎖、東門は職員専用。配送先は南門。
+changed6|english|3|2|音声を聞いて選択。What is the revised deadline? A Monday / B Friday / C Wednesday|C|The deadline has been moved from Friday to Wednesday. Please submit two days earlier than planned.|from が旧日程、to が新日程。
+changed7|english|3|2|音声を聞いて選択。Who is leading the tour? A Alex / B Kim / C Sam|B|Alex was going to guide you, but Kim will take over. Sam is handling tickets.|take over は引き継ぐ。案内役はキム。
+changed8|english|3|2|音声を聞いて選択。What is the final price? A $16 / B $60 / C $50|C|The sign still says sixty dollars, but the ten dollar discount brings the price down to fifty.|表示価格60ドルから10ドルを引いた後の額を聞く。
