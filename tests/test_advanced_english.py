@@ -36,3 +36,6 @@ class Advanced(TestCase):
 
     def test_refer(self):
         self.check_group("refer", "refer", ['A', 'B', 'plan', 'B', 'A', 'C', 'A', 'B'])
+
+    def test_action(self):
+        self.check_group("action", "action", ['B', 'A', 'C', 'A', 'B', 'C', '10:15', 'B'])
