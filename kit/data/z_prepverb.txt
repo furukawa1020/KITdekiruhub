@@ -1,0 +1,8 @@
+prepverb1|english|2|2|We rely ___ public transport. 空欄に入る前置詞を1語で。|on~upon|rely と一緒に使う前置詞。|rely on は頼る。upon でもよい。
+prepverb2|english|2|2|Please respond ___ the invitation by noon. 空欄に前置詞1語。|to|reply と同じ前置詞。|respond to は何かに応じる、返答する。
+prepverb3|english|2|2|This tool differs ___ the previous one in size. 空欄に前置詞1語。|from|different と同じ前置詞。|比較対象を from、違いのある点を in の後に置く。
+prepverb4|english|2|2|The team consists ___ six members. 空欄に前置詞1語。|of|全体から構成要素へ。|consist of で何から構成されているかを述べる。
+prepverb5|english|3|2|The new policy prevents visitors ___ entering the lab. 空欄に前置詞1語。|from|prevent A ___ doing。|prevent A from doing でAが行うのを防ぐ。
+prepverb6|english|3|2|We attribute the improvement ___ better lighting. 空欄に前置詞1語。|to|attribute 結果 ___ 原因。|attribute A to B はAをBのためと考える。
+prepverb7|english|3|2|Which factor accounts ___ the gap? 空欄に前置詞1語。|for|account を説明する意味で使う。|account for は理由を説明する。
+prepverb8|english|3|2|The results depend ___ how the samples were collected. 空欄に前置詞1語。|on~upon|depend と使う前置詞。|depend on の後ろには how で始まる節も置ける。
