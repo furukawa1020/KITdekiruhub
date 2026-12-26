@@ -147,6 +147,9 @@ def sample(key, r):
         slots = [(x, x+r.randint(1, 5)) for x in a]
         data = "\n".join([str(n)]+[line(p) for p in slots])
         return data, len({y for x, end in slots for y in range(x, end)})
+    if key == "pointer3":
+        return text, max(j-i for i, j in combinations(range(n+1), 2)
+                         if len(set(text[i:j])) == j-i)
     raise KeyError(key)
 
 
