@@ -174,3 +174,27 @@ passage("scope", "研究対象の範囲", (
          'remains unknown の主語は、騒がしい病棟でも利点が続くかどうかです。',
      )),
 ))
+
+
+passage("recovery", "障害からの復旧", (
+    'An outage began at 09:10 when a power supply failed.',
+    'A backup server restored read-only access at 09:25.',
+    'Users could not edit their records until full service resumed at 10:05.',
+    'The team published its incident report at noon.',
+    'It will test the backup server every month.',
+), (
+    ('What first became available at 09:25?',
+     ('Viewing records', 'Editing records', 'The incident report'), 'A', 2,
+     (
+         'read-only は読み取りだけが可能な状態です。',
+         '読み取りと書き込みは段階的に復旧しています。',
+         '報告書の公開は正午です。',
+     )),
+    ('When could users modify their records again?',
+     ('09:10', '10:05', '12:00'), 'B', 3,
+     (
+         '障害が始まった時刻です。',
+         'could not ... until はその時点まで不可能だったことを示します。',
+         '公開時刻と機能が戻った時刻を分けて読んでください。',
+     )),
+))

@@ -31,3 +31,6 @@ class Reading(TestCase):
 
     def test_scope(self):
         self.verify("scope", "B2", "C5")
+
+    def test_recovery(self):
+        self.verify("recovery", "A2", "B3")
