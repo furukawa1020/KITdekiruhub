@@ -12,3 +12,11 @@ class Stress(TestCase):
             self.assertTrue(set(dict(batch)).isdisjoint(dict(CASES[key])))
         with self.assertRaises(ValueError):
             extra("code1", 1, 0)
+
+    def test_run(self):
+        from kit.training.stress import run
+        good = "print(sum(x for x in map(int,input().split()) if x%2 == 0))"
+        self.assertIsNone(run("code1", good, 7)[1])
+        message, pair = run("code1", "print(999)", 7)
+        self.assertIn("番号 7", message)
+        self.assertEqual(pair, extra("code1", 7)[1][0])

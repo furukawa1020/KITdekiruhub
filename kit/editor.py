@@ -71,6 +71,9 @@ class Editor:
         if not self.session.exam:
             button(row, "下書きを保存", self.save)
         button(row, "自分の入力", self.custom_input)
+        if not self.session.exam:
+            self.tools = frame(box, pady=(0, 6))
+            button(self.tools, "追試 5件", lambda: self.run("stress"))
         self.result = label(box, "自分で書いたコードだけを実行してください。", 14, PURPLE)
 
     def custom_input(self):
@@ -131,7 +134,7 @@ class Editor:
         return source
 
     def run(self, action="submit"):
-        if self.running:
+        if self.running or (action == "stress" and self.session.exam):
             return
         if action == "batch":
             if self.session.exam:
@@ -155,7 +158,10 @@ class Editor:
         self.run_button.configure(state="disabled")
         self.result.config(text="採点中… この画面でお待ちください。")
         executor = ThreadPoolExecutor(max_workers=1)
-        if action == "batch":
+        if action == "stress":
+            from kit.training.stress import run
+            self.future = executor.submit(run, self.q.id, source)
+        elif action == "batch":
             self.future = executor.submit(replay, source, tests)
         elif action == "custom":
             self.future = executor.submit(experiment, source, self.stdin.get("1.0", "end-1c"),
@@ -180,6 +186,12 @@ class Editor:
         self.code.configure(state="normal")
         self.run_button.configure(state="normal")
         error = self.future.result()
+        if self.action == "stress":
+            message, self.example = error
+            if self.example:
+                self.session.helped = True
+            self.result.config(text=message)
+            return
         if self.action in ("custom", "batch"):
             self.result.config(text=error)
             return
