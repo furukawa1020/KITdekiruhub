@@ -551,3 +551,17 @@ class DesktopTest(Case):
             self.assertEqual(proof.observations(db)[0][2], "時間超過")
         blind.start(app, "code")
         self.assertNotEqual(q.id, app.session.current.id)
+
+    def test_blind_language(self):
+        from kit.training import blind, proof
+        app = self.app
+        blind.start(app, "english")
+        q = app.session.current
+        app.certainty.set("勘")
+        app.rate()
+        app.answer.insert(0, q.answers[0])
+        app.submit()
+        with connect() as db:
+            self.assertEqual(history(db)[0]["mode"], "blind/english")
+            self.assertEqual(proof.observations(db)[0][2], "勘で正解")
+        self.assertNotIn("ケース", app.body.winfo_children()[1]["text"])

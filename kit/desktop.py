@@ -175,7 +175,9 @@ class Desktop:
                PURPLE if count else PALE, "white" if count else INK)
         from kit.training import blind
         button(row, "初見の実装", lambda: blind.start(self, "code"))
+        button(row, "初見の英語", lambda: blind.start(self, "english"))
         if saved:
+            row = frame(box, pady=(8, 0))
             button(row, f"続きから　残り{saved['minutes']}分", lambda: pause.continue_drill(self), PURPLE, "white")
         rule(box)
         if suggestions:
@@ -267,7 +269,8 @@ class Desktop:
         self.busy = True
         self.timebox = s.limit if s.exam else q.mins
         if s.exam:
-            label(box, f"本提出は1回。制限 {s.limit} 分。入力例の実行は可能です。", 16, PURPLE, True)
+            extra = "入力例の実行は可能です。" if q.subject == "code" else "ヒントなしで答えましょう。"
+            label(box, f"本提出は1回。制限 {s.limit} 分。" + extra, 16, PURPLE, True)
         if q.subject == "oral" or (q.subject == "english" and q.answers[0] == "@self"):
             from kit.training.clock import track
             self.speech_clock = label(box, "", 16, PURPLE, True)
@@ -344,6 +347,10 @@ class Desktop:
         s = self.session
         q = s.current
         mode = "desktop" if rating is None else "desktop/自己評価"
+        if s.exam:
+            from time import monotonic
+            s.submitted = monotonic()
+            mode = "blind/english"
         answer = self.answer.get() if rating is None else None
         self.dict_notes = []
         if transcript(q):
@@ -363,7 +370,12 @@ class Desktop:
         if ok and s.confidence == "勘" and not s.helped:
             title = "正解です。根拠も確かめよう。"
         if s.exam:
-            title = "時間内に全ケース通過" if ok else "時間切れ" if s.elapsed > 60*s.limit else "未通過"
+            if q.subject == "code":
+                title = "時間内に全ケース通過" if ok else "未通過"
+            if s.elapsed > 60*s.limit:
+                title = "時間切れ"
+            elif ok and s.confidence == "勘":
+                title = "正解。初回の通過は保留"
         if q.answers[0] == "@self" and q.id not in CASES:
             title = "自己評価　説明できた" if ok else "自己評価　もう一度復習"
         box = self.screen("", title, f"{SUBJECTS[q.subject]}    /    {q.id.upper()}")
