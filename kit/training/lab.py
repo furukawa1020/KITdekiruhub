@@ -9,8 +9,14 @@ def show(app):
     from kit.desktop import frame, label, button, SUB
     box = app.screen("実装と英語", "反例を作る", "DEBUG")
     label(box, "下のコードが間違える入力を考えて、正しい出力を予想しよう。", 16, SUB, pady=10)
+    with connect() as db:
+        progress = stats(db)
+        upcoming = next_task(db)
+    button(frame(box, pady=6), "次のおすすめ　" + TASKS[upcoming].title, lambda: Exercise(app, upcoming))
     for key, task in TASKS.items():
-        button(frame(box, pady=3), task.title, lambda k=key: Exercise(app, k), fill="x", expand=True)
+        tries, hits, wins = progress.get(key, (0, 0, 0))
+        title = f"{task.title}　試行 {tries}　発見 {hits}　予測も正解 {wins}"
+        button(frame(box, pady=3), title, lambda k=key: Exercise(app, k), fill="x", expand=True)
 
 
 class Exercise:
@@ -47,6 +53,8 @@ class Exercise:
         except ValueError as exc:
             label(self.notes, str(exc), 16, PURPLE)
             return
+        with connect() as db:
+            save(db, self.key, result)
         if not result.broken:
             text = f"この入力では両方とも {result.actual}。別の条件を試そう。"
         elif not result.solved:
@@ -58,3 +66,23 @@ class Exercise:
             label(self.notes, TASKS[self.key].why, 16, pady=6)
         self.app.root.update_idletasks()
         self.app.canvas.yview_moveto(1)
+
+
+def stats(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS bug_log(
+        id INTEGER PRIMARY KEY, day TEXT, topic TEXT, broken INTEGER, solved INTEGER)""")
+    return {key: (tries, hits, wins) for key, tries, hits, wins in
+            db.execute("SELECT topic,COUNT(*),SUM(broken),SUM(solved) FROM bug_log GROUP BY topic")}
+
+
+def save(db, key, result, day=None):
+    from datetime import date
+    stats(db)
+    db.execute("INSERT INTO bug_log(day,topic,broken,solved) VALUES (?,?,?,?)",
+               (str(day or date.today()), key, result.broken, result.solved))
+
+
+def next_task(db):
+    progress = stats(db)
+    return min(TASKS, key=lambda key: (bool(progress.get(key, (0, 0, 0))[2]),
+                                      progress.get(key, (0,))[0]))

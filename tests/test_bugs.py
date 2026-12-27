@@ -40,3 +40,18 @@ class Bugs(TestCase):
 
     def test_graph(self):
         self.verify("paths", "4 2 3 3 4 4 2", 0, 1, "3 1 2 2 3 3 1", "4 1 2 3")
+
+
+from tests.base import Case
+
+
+class BugLog(Case):
+    def test_log(self):
+        from kit.db import connect
+        from kit.training.lab import save, stats, next_task
+        with connect() as db:
+            self.assertEqual(next_task(db), "scan")
+            for data, guess in [("1", "1"), ("-1", "0"), ("-2", "-2")]:
+                save(db, "scan", check("scan", data, guess))
+            self.assertEqual(stats(db)["scan"], (3, 2, 1))
+            self.assertNotEqual(next_task(db), "scan")
