@@ -25,3 +25,6 @@ class Bugs(TestCase):
 
     def test_prefix(self):
         self.verify("prefix", "2 2 0 5", 5, 0, "1 2 0 4", "0 2 1 1")
+
+    def test_bound(self):
+        self.verify("binary", "2 1 2 2 4", 1, 3, "1 2 3", "2 3 1")
