@@ -150,3 +150,27 @@ passage("causal", "因果関係", (
          '割り付け方法を変える計画で、通知を全員から取り除くわけではありません。',
      )),
 ))
+
+
+passage("scope", "研究対象の範囲", (
+    'A team examined a voice interface for laboratory work.',
+    'All 24 volunteers were experienced technicians at one hospital.',
+    'They completed simulated tasks in a quiet room.',
+    'The team found fewer input errors with voice commands than with a keyboard.',
+    'Whether the advantage persists in a noisy ward remains unknown.',
+), (
+    ('Who took part in the study?',
+     ('Patients at several hospitals', 'Experienced technicians at one hospital', 'Newly hired nurses'), 'B', 2,
+     (
+         '病院の数も参加者の職種も異なります。',
+         'All 24 が対象全員の経験と勤務地を限定します。',
+         'experienced は経験が豊富という意味です。nurses とは書かれていません。',
+     )),
+    ('Which setting still needs to be tested according to the authors?',
+     ('The quiet simulation room', 'The original laboratory task', 'A noisy hospital ward'), 'C', 5,
+     (
+         '静かな環境はすでに試されています。',
+         '実施済みの課題と、結論が保留された環境を区別しましょう。',
+         'remains unknown の主語は、騒がしい病棟でも利点が続くかどうかです。',
+     )),
+))
