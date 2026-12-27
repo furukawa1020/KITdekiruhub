@@ -108,3 +108,13 @@ def knapsack(raw):
     if min(capacity, weight, value) < 1:
         raise ValueError("すべて正の整数にしてください。")
     return value if capacity >= weight else 0, capacity//weight*value
+
+
+@challenge("heap", "会議室を再利用", "2件の開始・終了を順に a b c d と入力。会議は [a,b) と [c,d) で a ≤ c。必要な部屋数を出します。",
+           "rooms = 1\nif c <= b:\n    rooms += 1\nprint(rooms)",
+           "終了時刻 b で部屋は空きます。次の開始 c と重なるのは c < b の場合です。")
+def meetings(raw):
+    a, b, c, d = numbers(raw, 4, 4)
+    if not (a < b and c < d and a <= c):
+        raise ValueError("開始 < 終了、1件目の開始 ≤ 2件目の開始 としてください。")
+    return 1 + (c < b), 1 + (c <= b)

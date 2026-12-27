@@ -31,3 +31,6 @@ class Bugs(TestCase):
 
     def test_knapsack(self):
         self.verify("dp", "6 2 3", 3, 9, "3 2 3", "4 0 3")
+
+    def test_meetings(self):
+        self.verify("heap", "0 3 3 4", 1, 2, "0 3 1 4", "2 3 1 4")
