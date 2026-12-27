@@ -527,3 +527,13 @@ class DesktopTest(Case):
         self.app.session.submitted = self.app.session.started + 5
         self.app.editor.finish(False)
         self.assertIn(task.id.upper(), self.app.body.winfo_children()[0]["text"])
+
+    def test_unseen_report(self):
+        from kit.training.proof import show
+        from kit.bank import lookup
+        self.app.single(lookup("gram1"))
+        show(self.app)
+        lines = [w["text"] for w in self.app.body.winfo_children() if "text" in w.keys()]
+        self.assertIn("英語　0 / 1 問通過", lines)
+        self.assertIn("初回未提出 1", lines)
+        self.assertIn("実装　未測定", lines)
