@@ -601,3 +601,15 @@ class DesktopTest(Case):
         self.assertIn("正しい出力 -4", e.notes.winfo_children()[0]["text"])
         with connect() as db:
             self.assertFalse(history(db))
+
+    def test_reading_both_parts(self):
+        from kit.training.reader import Reader, show
+        show(self.app)
+        view = Reader(self.app, "visit-1")
+        view.answer.set("B")
+        view.submit()
+        self.assertFalse(view.done)
+        self.assertIn("選んで", view.error["text"])
+        view.line.set(2)
+        view.submit()
+        self.assertEqual(view.result, (True, False))
