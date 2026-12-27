@@ -13,7 +13,9 @@ def show(app):
     label(box, "答えと、それを最も直接裏付ける文を一つずつ選びます。", 16, SUB, pady=6)
     with connect() as db:
         next_key = readlog.ordered(db)[0]
-    button(frame(box, pady=8), "次の1問", lambda: Reader(app, next_key))
+    actions = frame(box, pady=8)
+    button(actions, "記録を見る", lambda: report(app))
+    button(actions, "次の1問", lambda: Reader(app, next_key))
     for key, item in ITEMS.items():
         if key.endswith("-1"):
             row = frame(box, pady=5)
@@ -83,3 +85,21 @@ class Reader:
             label(box, "選んだ文　" + item.lines[line-1], 16)
             label(box, "正しい根拠の文で、設問の条件に対応する部分を探しましょう。", 15, PURPLE, pady=6)
         button(frame(box, pady=12), "読解の一覧へ", lambda: show(self.app))
+
+
+def report(app):
+    from kit.desktop import frame, label, button, SUB, PURPLE
+    with connect() as db:
+        counts, retry = readlog.breakdown(db)
+    box = app.screen("学習記録", "読解の答えと根拠", "READING")
+    label(box, f"各設問の最新結果　{sum(counts.values())} / {len(ITEMS)} 問に解答済み", 15, SUB)
+    for code, title in [((True, True), "両方正解"), ((True, False), "答えのみ正解"),
+                        ((False, True), "根拠のみ正解"), ((False, False), "両方を再確認")]:
+        label(box, f"{title}　{counts[code]} 問", 17, PURPLE, True, pady=5)
+    button(frame(box, pady=12), "読解の一覧へ", lambda: show(app))
+    if retry:
+        label(box, "もう一度試す", 17, bold=True)
+    for key in retry:
+        item = ITEMS[key]
+        label(box, item.prompt, 16, pady=(8, 4))
+        button(frame(box), item.title + " を解く", lambda k=key: Reader(app, k))

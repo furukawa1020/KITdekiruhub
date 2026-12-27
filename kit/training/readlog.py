@@ -28,3 +28,11 @@ def ordered(db, day=None):
         return (2 if r["correct"] and r["supported"] else 0), r["day"], r["id"]
 
     return sorted(ITEMS, key=rank)
+
+
+def breakdown(db):
+    from collections import Counter
+    latest = {r["qid"]: (bool(r["correct"]), bool(r["supported"]))
+              for r in rows(db) if r["qid"] in ITEMS}
+    retry = [key for key in ordered(db) if key in latest and not all(latest[key])]
+    return Counter(latest.values()), retry
