@@ -88,3 +88,13 @@ def interval_sum(raw):
     if not 1 <= left <= right <= len(a):
         raise ValueError("1 ≤ 左端 ≤ 右端 ≤ 配列の長さ にしてください。")
     return sum(a[left-1:right]), sum(a[left:right])
+
+
+@challenge("binary", "しきい値", "しきい値 k、昇順の整数列 a の順に入力。k 未満の個数を出します。例 2 1 3",
+           "lo, hi = 0, len(a)\nwhile lo < hi:\n    mid = (lo+hi)//2\n    if a[mid] <= k: lo = mid+1\n    else: hi = mid\nprint(lo)",
+           "k と同じ値を含めています。左を進める条件を a[mid] < k に変え、同じ値が並ぶ場合も確認します。")
+def threshold(raw):
+    k, *a = numbers(raw, 2, 13)
+    if sorted(a) != a:
+        raise ValueError("しきい値以降は小さい順に並べてください。")
+    return sum(x < k for x in a), sum(x <= k for x in a)
