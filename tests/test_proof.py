@@ -76,3 +76,11 @@ class Proof(Case):
                 if item.subject == "code":
                     opened(db, item, self.today)
             self.assertIsNone(pick(db, "code"))
+
+    def test_later_only(self):
+        from kit.training.proof import later_results
+        results = [(str(self.today+timedelta(days=i)), lookup(key), result) for i, key, result in [
+            (0, "gram1", "勘で正解"), (0, "gram2", "通過"), (1, "gram3", "初回未提出"),
+            (1, "gram4", "通過"), (2, "gram5", "通過")]]
+        self.assertEqual(later_results(results, "english"), [("gram1", "gram4", True)])
+        self.assertFalse(later_results(results, "code"))

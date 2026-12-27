@@ -62,12 +62,34 @@ def show(app):
     label(box, "画面で初めて開いた自動採点問題が対象。時間内・支援なし・勘以外の正解が通過です。", 15, SUB)
     for key, title in (("code", "実装"), ("english", "英語")):
         counts = totals(results, key)
+        later = later_results(results, key)
         rule(box)
         summary = f"{counts['通過']} / {sum(counts.values())} 問通過" if counts else "未測定"
         label(box, f"{title}　{summary}", 19, PURPLE, True)
         if counts:
             reasons = [f"{cause} {n}" for cause, n in counts.most_common() if cause != "通過"]
             label(box, "　".join(reasons) or "すべて通過", 16, pady=8)
+        if later:
+            passed = sum(ok for _, _, ok in later)
+            first, second, _ = later[-1]
+            label(box, f"後日の初見類題　{passed}/{len(later)} 問通過　直近 {first.upper()} → {second.upper()}", 15)
     rule(box)
     label(box, "離脱は初回未提出に含めます。未提出の問題を開き直しても初回の結果は変わりません。", 14, SUB)
     button(frame(box, pady=14), "学習記録へ", app.progress)
+
+
+def later_results(results, subject):
+    """Consume one earlier miss per group when a later new problem is scored."""
+    from .skills import skill
+    pending = {}
+    outcomes = []
+    for stamp, q, status in results:
+        if q.subject != subject or status in ("時間不明", "初回未提出"):
+            continue
+        group = skill(q.id, q.subject)
+        if group in pending and pending[group][0] < stamp:
+            _, origin = pending.pop(group)
+            outcomes.append((origin, q.id, status == "通過"))
+        if status != "通過":
+            pending[group] = (stamp, q.id)
+    return outcomes
