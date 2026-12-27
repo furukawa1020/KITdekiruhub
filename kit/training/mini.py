@@ -70,6 +70,9 @@ class MiniExam:
         if i == len(self.paper.items) or self.paper.left() <= 0:
             return self.finish()
         q = self.paper.items[i]
+        from .exposure import opened
+        with connect() as db:
+            opened(db, q, date.today())
         box = self.app.screen("実装と英語", f"英語ミニ模試　{i+1} / 8", "8 MIN    /    ENGLISH")
         self.app.busy = True
         self.timer = label(box, "", 18, PURPLE, True)

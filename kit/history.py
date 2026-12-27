@@ -11,9 +11,12 @@ def history(db):
 def record(db, q, ok, helped=False, seconds=0, mode="practice", day=None):
     history(db)
     with db:
-        return db.execute("""INSERT INTO attempts(day,qid,subject,ok,helped,seconds,mode)
+        attempt = db.execute("""INSERT INTO attempts(day,qid,subject,ok,helped,seconds,mode)
             VALUES(?,?,?,?,?,?,?)""", (str(day or date.today()), q.id, q.subject, bool(ok),
                                        bool(helped), max(0, int(seconds)), mode)).lastrowid
+        from kit.training.exposure import submitted
+        submitted(db, q, attempt)
+        return attempt
 
 
 def independent(row):
