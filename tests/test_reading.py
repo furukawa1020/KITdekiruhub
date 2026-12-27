@@ -34,3 +34,6 @@ class Reading(TestCase):
 
     def test_recovery(self):
         self.verify("recovery", "A2", "B3")
+
+    def test_alerts(self):
+        self.verify("alerts", "C2", "B4")

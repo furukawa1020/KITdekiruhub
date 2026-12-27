@@ -198,3 +198,27 @@ passage("recovery", "障害からの復旧", (
          '公開時刻と機能が戻った時刻を分けて読んでください。',
      )),
 ))
+
+
+passage("alerts", "警報の性能", (
+    'A monitoring system was evaluated for one week.',
+    'Of 20 actual incidents, the system detected 15 and missed five.',
+    'It also produced ten false alarms during normal operation.',
+    'Reviewing each false alarm took the operator three minutes.',
+    'The evaluation did not measure the cost of a missed incident.',
+), (
+    ('What proportion of actual incidents did the system miss?',
+     ('75%', '50%', '25%'), 'C', 2,
+     (
+         '15件は検出できた件数です。',
+         '誤報の10件を実際の事象の数に含めていませんか。',
+         '実際の20件のうち見逃しは5件。5を20で割ります。',
+     )),
+    ('How long did one false alarm take to review?',
+     ('Ten minutes', 'Three minutes', 'Thirty minutes'), 'B', 4,
+     (
+         '10は誤報の件数です。',
+         'each は1件当たりの時間を表します。',
+         '30分は合計です。設問の one が単位を限定しています。',
+     )),
+))
