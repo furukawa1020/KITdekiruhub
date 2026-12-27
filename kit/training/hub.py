@@ -66,6 +66,8 @@ def show(app, group="english"):
         button(row, "15分の実装模試", app.code_exam, PURPLE, "white")
         from .drafts import show as show_drafts
         button(row, "下書き", lambda: show_drafts(app))
+        from . import lab
+        button(row, "反例を作る", lambda: lab.show(app))
         label(box, "同じ解法を別の問題で試そう。短い時間ならバグ発見から。", 15, SUB)
     from collections import Counter
     counts = Counter(skill(q.id, q.subject) for q in bank().values())
