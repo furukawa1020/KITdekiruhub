@@ -246,3 +246,27 @@ passage("contrast", "筆者の結論", (
          '気づかなかったのは利用者です。システムの停止は述べていません。',
      )),
 ))
+
+
+passage("revision", "2通の連絡", (
+    'Original email — The design review will take place in Room 204 on Thursday.',
+    'Original email — Please bring a printed draft and arrive by 2 p.m.',
+    'Update — We have moved the review to Room 310, but the day and arrival time are unchanged.',
+    'Update — A digital draft is now acceptable instead of a printed one.',
+    'Update — Guests must still sign in at reception.',
+), (
+    ('Where should the team go for the review after the update?',
+     ('Room 204', 'The reception desk', 'Room 310'), 'C', 3,
+     (
+         '204号室は最初の案内です。更新後の場所を探します。',
+         '受付は記名の場所で、会議の場所ではありません。',
+         'moved ... to が変更先を指定しています。変更されないのは曜日と集合時刻です。',
+     )),
+    ('What is now permitted?',
+     ('Bringing a digital copy', 'Arriving later than 2 p.m.', 'Skipping guest registration'), 'A', 4,
+     (
+         'instead of が紙の代わりになる形式を示します。',
+         '時刻には unchanged が付いています。',
+         'must still は引き続き必要という意味です。',
+     )),
+))
