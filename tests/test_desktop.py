@@ -517,3 +517,13 @@ class DesktopTest(Case):
         with connect() as db:
             self.assertEqual(history(db)[0]["seconds"], 65)
         self.assertIn("自己評価", self.cli("history"))
+
+    def test_hidden_skill_in_exam(self):
+        self.app.code_exam()
+        task = self.app.session.current
+        header = self.app.body.winfo_children()[0]["text"]
+        self.assertNotIn(task.id.upper(), header)
+        self.assertIn("TEST", header)
+        self.app.session.submitted = self.app.session.started + 5
+        self.app.editor.finish(False)
+        self.assertIn(task.id.upper(), self.app.body.winfo_children()[0]["text"])
