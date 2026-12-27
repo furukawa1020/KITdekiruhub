@@ -98,3 +98,13 @@ def threshold(raw):
     if sorted(a) != a:
         raise ValueError("しきい値以降は小さい順に並べてください。")
     return sum(x < k for x in a), sum(x <= k for x in a)
+
+
+@challenge("dp", "荷物は一つだけ", "容量 W、1個だけある品物の重さ w、価値 v の順に正の整数を3つ。積める最大価値を出します。",
+           "d = [0] * (W+1)\nfor j in range(w, W+1):\n    d[j] = max(d[j], d[j-w]+v)\nprint(d[W])",
+           "小さい容量から更新すると同じ品物を再利用します。各品物について大きい容量から更新します。")
+def knapsack(raw):
+    capacity, weight, value = numbers(raw, 3, 3)
+    if min(capacity, weight, value) < 1:
+        raise ValueError("すべて正の整数にしてください。")
+    return value if capacity >= weight else 0, capacity//weight*value

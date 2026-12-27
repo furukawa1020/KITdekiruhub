@@ -28,3 +28,6 @@ class Bugs(TestCase):
 
     def test_bound(self):
         self.verify("binary", "2 1 2 2 4", 1, 3, "1 2 3", "2 3 1")
+
+    def test_knapsack(self):
+        self.verify("dp", "6 2 3", 3, 9, "3 2 3", "4 0 3")
