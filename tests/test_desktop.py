@@ -586,3 +586,18 @@ class DesktopTest(Case):
         with connect() as db:
             self.assertEqual(cases(db, "code1"), [e.example])
             self.assertFalse(history(db))
+
+    def test_find_bug(self):
+        from kit.training import lab
+        lab.show(self.app)
+        e = lab.Exercise(self.app, "scan")
+        e.data.insert(0, "-4 -7")
+        e.guess.insert(0, "0")
+        e.submit()
+        self.assertIn("計算", e.notes.winfo_children()[0]["text"])
+        e.guess.delete(0, "end")
+        e.guess.insert(0, "-4")
+        e.submit()
+        self.assertIn("正しい出力 -4", e.notes.winfo_children()[0]["text"])
+        with connect() as db:
+            self.assertFalse(history(db))
