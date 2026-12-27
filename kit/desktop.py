@@ -247,6 +247,9 @@ class Desktop:
         s = self.session
         with connect() as db:
             q = s.advance(db)
+            if q:
+                from kit.training.exposure import opened
+                opened(db, q, s.day)
         if not q:
             if s.total:
                 return self.end_session()
