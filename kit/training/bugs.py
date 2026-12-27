@@ -136,3 +136,26 @@ def window(raw):
     correct = max(j-i for i in range(len(raw)) for j in range(i+1, len(raw)+1)
                   if len(set(raw[i:j])) == j-i)
     return correct, best
+
+
+@challenge("paths", "グラフを2色に塗る", "頂点数 n（2〜8）、以降は無向辺の両端を順に入力。頂点は1〜n、辺は1〜12本。隣同士を別の色にできれば1、無理なら0。例 3 1 2 2 3",
+           "# paint は指定点から到達できる全頂点を調べる\nprint(int(paint(1)))",
+           "頂点1から届かない場所に奇数長の閉路があると見落とします。未探索の頂点ごとに塗り始めます。")
+def graph(raw):
+    n, *ends = numbers(raw, 3, 25)
+    if not 2 <= n <= 8 or len(ends) % 2 or min(ends) < 1 or max(ends) > n:
+        raise ValueError("頂点数と、辺ごとの2頂点を確認してください。")
+    edges = list(zip(ends[::2], ends[1::2]))
+    if any(u == v for u, v in edges):
+        raise ValueError("同じ頂点への辺は使えません。")
+    reachable = {1}
+    for _ in range(n):
+        for u, v in edges:
+            if u in reachable or v in reachable:
+                reachable.update((u, v))
+
+    def possible(vertices):
+        return int(any(all((bits >> (u-1)) % 2 != (bits >> (v-1)) % 2
+                           for u, v in edges if u in vertices and v in vertices)
+                       for bits in range(1 << n)))
+    return possible(range(1, n+1)), possible(reachable)

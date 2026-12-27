@@ -37,3 +37,6 @@ class Bugs(TestCase):
 
     def test_window(self):
         self.verify("window", "abba", 2, 3, "abcde", "abC")
+
+    def test_graph(self):
+        self.verify("paths", "4 2 3 3 4 4 2", 0, 1, "3 1 2 2 3 3 1", "4 1 2 3")
