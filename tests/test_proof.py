@@ -35,3 +35,14 @@ class Proof(Case):
             self.assertNotEqual(first, CodeExam(db).advance(db))
             self.assertNotIn(eng, Paper(db).items)
             self.assertFalse(history(db))
+
+    def test_strict(self):
+        from kit.training.proof import verdict
+        q = lookup("gram1")
+        with connect() as db:
+            for ok, hint, seconds, confidence, expected in [
+                    (0, 0, 2, "", "誤答"), (1, 1, 14, "", "支援あり"),
+                    (1, 0, 20, "勘", "勘で正解"), (1, 0, 0, "", "時間不明"),
+                    (1, 0, 60, "", "通過"), (1, 0, 61, "", "時間超過")]:
+                record(db, q, ok, hint, seconds)
+                self.assertEqual(verdict(q, history(db)[-1], confidence), expected)
