@@ -118,3 +118,21 @@ def meetings(raw):
     if not (a < b and c < d and a <= c):
         raise ValueError("開始 < 終了、1件目の開始 ≤ 2件目の開始 としてください。")
     return 1 + (c < b), 1 + (c <= b)
+
+
+@challenge("window", "重複しない最長部分", "英小文字1〜16字。文字が重複しない連続部分の最大長を出します。",
+           "last = {}\nleft = best = 0\nfor i, x in enumerate(s):\n    if x in last: left = last[x]+1\n    last[x] = i\n    best = max(best, i-left+1)\nprint(best)",
+           "窓の外にある古い出現位置で左端を戻さないよう、left = max(left, last[x]+1) とします。")
+def window(raw):
+    if not 1 <= len(raw) <= 16 or not all("a" <= x <= "z" for x in raw):
+        raise ValueError("英小文字を1〜16字入れてください。")
+    best = left = 0
+    last = {}
+    for i, x in enumerate(raw):
+        if x in last:
+            left = last[x]+1
+        last[x] = i
+        best = max(best, i-left+1)
+    correct = max(j-i for i in range(len(raw)) for j in range(i+1, len(raw)+1)
+                  if len(set(raw[i:j])) == j-i)
+    return correct, best
