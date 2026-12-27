@@ -28,3 +28,6 @@ class Reading(TestCase):
 
     def test_causal(self):
         self.verify("causal", "C3", "A4")
+
+    def test_scope(self):
+        self.verify("scope", "B2", "C5")
