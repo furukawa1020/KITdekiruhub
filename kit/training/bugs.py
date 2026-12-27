@@ -1,0 +1,72 @@
+"""Find a counterexample. All examples use fixed, bounded functions; no eval."""
+from dataclasses import dataclass
+from typing import Callable
+
+
+@dataclass(frozen=True)
+class Bug:
+    title: str
+    prompt: str
+    snippet: str
+    why: str
+    compare: Callable[[str], tuple[int, int]]
+
+
+@dataclass(frozen=True)
+class Result:
+    expected: int
+    actual: int
+    prediction: int
+
+    @property
+    def broken(self):
+        return self.expected != self.actual
+
+    @property
+    def solved(self):
+        return self.broken and self.expected == self.prediction
+
+
+TASKS = {}
+
+
+def challenge(key, title, prompt, snippet, why):
+    def register(compare):
+        TASKS[key] = Bug(title, prompt, snippet, why, compare)
+        return compare
+    return register
+
+
+def numbers(raw, low=1, high=12):
+    fields = raw.split()
+    if not low <= len(fields) <= high:
+        raise ValueError(f"空白で区切った整数を {low}〜{high} 個入れてください。")
+    try:
+        if any(len(x) > 5 or "_" in x for x in fields):
+            raise ValueError
+        values = list(map(int, fields))
+        if all(abs(x) <= 99 for x in values):
+            return values
+    except ValueError:
+        pass
+    raise ValueError("整数は −99〜99 で指定してください。")
+
+
+def check(key, raw, prediction):
+    if len(raw) > 160:
+        raise ValueError("入力は160文字までです。")
+    try:
+        if len(prediction.strip()) > 8 or "_" in prediction:
+            raise ValueError
+        guess = int(prediction)
+    except ValueError:
+        raise ValueError("正しい出力の予想を整数で入力してください。") from None
+    return Result(*TASKS[key].compare(raw.strip()), guess)
+
+
+@challenge("scan", "最大値", "整数を1〜12個。配列 a の最大値を出すはずの処理です。",
+           "best = 0\nfor x in a:\n    best = max(best, x)\nprint(best)",
+           "すべて負なら配列にない 0 が残ります。先頭要素で初期化しましょう。")
+def maximum(raw):
+    a = numbers(raw)
+    return max(a), max([0] + a)

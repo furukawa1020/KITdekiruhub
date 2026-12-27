@@ -1,0 +1,21 @@
+from unittest import TestCase
+from kit.training.bugs import check
+
+
+class Bugs(TestCase):
+    def verify(self, key, counter, expected, actual, ordinary, invalid):
+        result = check(key, counter, str(expected))
+        self.assertTrue(result.solved)
+        self.assertEqual(result.actual, actual)
+        self.assertFalse(check(key, counter, str(actual)).solved)
+        self.assertFalse(check(key, ordinary, "0").broken)
+        with self.assertRaises(ValueError):
+            check(key, invalid, "1")
+
+    def test_scan(self):
+        self.verify("scan", "-7 -1", -1, 0, "-1 1", "")
+        for raw in ("1 200", "abc", "0 "*14, "0"*200):
+            with self.assertRaises(ValueError):
+                check("scan", raw, "0")
+        with self.assertRaises(ValueError):
+            check("scan", "-2", "")
