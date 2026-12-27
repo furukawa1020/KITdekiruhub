@@ -613,3 +613,14 @@ class DesktopTest(Case):
         view.line.set(2)
         view.submit()
         self.assertEqual(view.result, (True, False))
+
+    def test_reading_explanation(self):
+        from kit.training.reader import Reader
+        view = Reader(self.app, "figures-1")
+        view.answer.set("A")
+        view.line.set(2)
+        view.submit()
+        lines = [w["text"] for w in self.app.body.winfo_children() if "text" in w.keys()]
+        self.assertIn("根拠は正解。意味を再確認", lines)
+        self.assertIn(view.item.feedback[0], lines)
+        self.assertIn(view.item.lines[1], lines)
