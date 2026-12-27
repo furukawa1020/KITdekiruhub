@@ -54,3 +54,27 @@ passage("visit", "見学会の案内", (
          'instead は学生証の代わりに使えるものを示しています。',
      )),
 ))
+
+
+passage("deadline", "応募手続き", (
+    'Registration for the student workshop opens on May 3.',
+    'Complete the online form by May 12 to reserve a place.',
+    'You may upload your project summary until May 18, even if the form has already closed.',
+    'We will announce the review results on June 1.',
+    'No printed copies are needed.',
+), (
+    ('When is the last day to reserve a place?',
+     ('May 12', 'May 18', 'June 1'), 'A', 2,
+     (
+         'reserve a place と直接結びつく締切を選びます。',
+         'May 18 は要旨を出す期限で、参加枠を確保する日ではありません。',
+         'June 1 は結果の発表日です。',
+     )),
+    ('What can a registered student still do on May 15?',
+     ('Submit a new registration', 'Upload a project summary', 'Read the review results'), 'B', 3,
+     (
+         '申込フォームは12日までです。完了した申込とは区別します。',
+         'even if 以下が、フォームの締切後でも要旨を追加できることを示します。',
+         '結果発表は6月です。5月15日にはまだ読めません。',
+     )),
+))

@@ -16,3 +16,6 @@ class Reading(TestCase):
 
     def test_visit(self):
         self.verify("visit", "B3", "C4")
+
+    def test_deadline(self):
+        self.verify("deadline", "A2", "B3")
