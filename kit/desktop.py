@@ -173,6 +173,8 @@ class Desktop:
         row = frame(box, pady=(8, 0))
         button(row, f"今日の重点復習　{count}問", lambda: focus.show(self),
                PURPLE if count else PALE, "white" if count else INK)
+        from kit.training import blind
+        button(row, "初見の実装", lambda: blind.start(self, "code"))
         if saved:
             button(row, f"続きから　残り{saved['minutes']}分", lambda: pause.continue_drill(self), PURPLE, "white")
         rule(box)

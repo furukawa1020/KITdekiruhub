@@ -222,5 +222,8 @@ class Editor:
                 s.estimated += self.q.mins
                 ok, when = False, schedule(history(db))[self.q.id]
             else:
-                ok, when = self.session.finish(db, rating=passed, mode="exam/code" if self.session.exam else "desktop/judge")
+                mode = "exam/code" if self.session.exam else "desktop/judge"
+                if getattr(self.session, "blind", False):
+                    mode = "blind/code"
+                ok, when = self.session.finish(db, rating=passed, mode=mode)
         self.app.feedback(self.q, ok, when)
