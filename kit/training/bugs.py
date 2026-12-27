@@ -78,3 +78,13 @@ def maximum(raw):
 def pairs(raw):
     a = numbers(raw, 2)
     return sum(a[:i].count(x) for i, x in enumerate(a)), len(a)-len(set(a))
+
+
+@challenge("prefix", "範囲の合計", "左端 l、右端 r、配列 a の順に空白で入力。1番目から数え、両端を含む合計を出します。例 1 2 0 4",
+           "s = [0]\nfor x in a:\n    s.append(s[-1] + x)\nprint(s[r] - s[l])",
+           "s[l] を引くと左端まで消えます。s[l-1] を引き、要素が1個の区間も確かめます。")
+def interval_sum(raw):
+    left, right, *a = numbers(raw, 3, 14)
+    if not 1 <= left <= right <= len(a):
+        raise ValueError("1 ≤ 左端 ≤ 右端 ≤ 配列の長さ にしてください。")
+    return sum(a[left-1:right]), sum(a[left:right])
