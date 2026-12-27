@@ -78,3 +78,27 @@ passage("deadline", "応募手続き", (
          '結果発表は6月です。5月15日にはまだ読めません。',
      )),
 ))
+
+
+passage("exception", "利用条件", (
+    'The study room is normally open from 8 a.m. to 8 p.m.',
+    'On Fridays it closes at 5 p.m. for cleaning.',
+    'All users must book a seat online unless they are attending a staff-led class.',
+    'Class participants need only show their course email at the door.',
+    'The door locks automatically at closing time.',
+), (
+    ('When does the room close on Friday?',
+     ('8 a.m.', '8 p.m.', '5 p.m.'), 'C', 2,
+     (
+         '8 a.m. は開始時刻です。open と close を区別します。',
+         'normally が付く一般則より、金曜日に限定した文を優先します。',
+         'On Fridays の後に例外の閉室時刻が明記されています。',
+     )),
+    ('Which item is sufficient for admission to a staff-led class?',
+     ('The course email', 'A printed reservation', 'A cleaning pass'), 'A', 4,
+     (
+         'need only が必要なものを限定しています。',
+         'オンライン予約の原則から、このクラスの参加者は除かれます。',
+         'cleaning は時間変更の理由です。入室に必要な証明ではありません。',
+     )),
+))
