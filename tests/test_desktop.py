@@ -537,3 +537,17 @@ class DesktopTest(Case):
         self.assertIn("英語　0 / 1 問通過", lines)
         self.assertIn("初回未提出 1", lines)
         self.assertIn("実装　未測定", lines)
+
+    def test_blind_code(self):
+        from kit.training import blind, proof
+        app = self.app
+        blind.start(app, "code")
+        q = app.session.current
+        self.assertTrue(app.session.exam)
+        app.session.submitted = app.session.opened + q.mins*60 + .02
+        app.editor.finish(True)
+        with connect() as db:
+            self.assertEqual(history(db)[0]["mode"], "blind/code")
+            self.assertEqual(proof.observations(db)[0][2], "時間超過")
+        blind.start(app, "code")
+        self.assertNotEqual(q.id, app.session.current.id)

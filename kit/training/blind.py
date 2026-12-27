@@ -33,3 +33,26 @@ def pick(db, subject, minutes=15, day=None, group=None):
         return key not in missed, abs(q.level-missed.get(key, 1)), counts[key], q.mins, q.id
 
     return min(available, key=rank, default=None)
+
+
+from .session import Single
+
+
+class Trial(Single):
+    exam = True
+    blind = True
+
+
+def start(app, subject, minutes=15):
+    from kit.db import connect
+    from kit.desktop import label, frame, button
+    with connect() as db:
+        q = pick(db, subject, minutes)
+        if q:
+            app.session = Trial(db, q, "初見チャレンジ")
+    if not q:
+        box = app.screen("実装と英語", "この時間に収まる初見問題はありません", "FIRST LOOK")
+        label(box, "時間枠を広げるか、練習で以前の問題を解き直せます。")
+        button(frame(box, pady=12), "今日の提案へ", app.home)
+        return
+    app.next_question()

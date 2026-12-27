@@ -19,7 +19,7 @@ def measured(row):
     return "自己評価" not in row["mode"] and (
         row["subject"] == "english" or
         row["subject"] == "code" and row["mode"] in
-        {"judge", "challenge", "desktop/judge", "exam/code", "desktop/failed"}
+        {"judge", "challenge", "desktop/judge", "exam/code", "blind/code", "desktop/failed"}
     )
 
 

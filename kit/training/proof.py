@@ -6,6 +6,8 @@ def verdict(q, row, confidence):
     if not measured(row):
         return None
     if not row["ok"]:
+        if row["mode"].startswith("blind/") and row["seconds"] > q.mins * 60:
+            return "時間超過"
         if row["mode"] == "exam/code" and row["seconds"] > 900:
             return "時間超過"
         return "誤答"
