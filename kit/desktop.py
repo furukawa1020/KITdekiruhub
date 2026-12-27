@@ -453,6 +453,8 @@ class Desktop:
         button(row, "誤答ノート", lambda: mistakes.show(self))
         from kit.commands.backup import export
         button(row, "記録のバックアップ", lambda: export(self))
+        from kit.training import proof
+        button(frame(box, pady=(8, 0)), "初回の通過と失点", lambda: proof.show(self))
         rule(box)
         label(box, "各問題の直近の自力正解数  /  解いた問題数", 14, PURPLE, True)
         for key, (wins, seen) in stats(rows).items():
