@@ -17,10 +17,12 @@ class Paper:
         self.clock = now
         self.duration = seconds
         latest = {r["qid"]: r["id"] for r in history(db)}
+        from .exposure import displays
+        viewed = displays(db)
         questions = bank().values()
         self.items = [min((q for q in questions if skill(q.id, q.subject) == group
                            and q.subject == "english" and q.answers[0] != "@self"),
-                          key=lambda q: latest.get(q.id, 0)) for group in self.groups]
+                          key=lambda q: (q.id in latest or q.id in viewed, latest.get(q.id, 0))) for group in self.groups]
         self.responses = []
         self.started = self.opened = now()
         self.saved = False

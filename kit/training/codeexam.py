@@ -11,9 +11,11 @@ class CodeExam(Session):
         super().__init__(db, Request(limit=limit, focus="code", one=True))
         rows = history(db)
         seen = {row["qid"]: row["id"] for row in rows}
+        from .exposure import displays
+        viewed = displays(db)
         options = [q for q in bank().values() if q.id in CASES and q.mins <= limit]
-        self.tasks = sorted(options, key=lambda q: (seen.get(q.id, 0), -q.level, -q.mins))
-        self.seen = seen
+        self.tasks = sorted(options, key=lambda q: (q.id in seen or q.id in viewed, seen.get(q.id, 0), -q.level, -q.mins))
+        self.seen = set(seen) | set(viewed)
 
     def choices(self, db):
         if self.total or self.tried:

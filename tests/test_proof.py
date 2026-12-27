@@ -23,3 +23,15 @@ class Proof(Case):
             record(db, q, True)
             self.assertIsNone(displays(db)[q.id]["first_attempt"])
             self.assertEqual(displays(db)[q.id]["views"], 2)
+
+    def test_unsubmitted(self):
+        from kit.training.codeexam import CodeExam
+        from kit.training.mini import Paper
+        with connect() as db:
+            first = CodeExam(db).advance(db)
+            eng = Paper(db).items[0]
+            for q in [first, eng]:
+                opened(db, q, self.today)
+            self.assertNotEqual(first, CodeExam(db).advance(db))
+            self.assertNotIn(eng, Paper(db).items)
+            self.assertFalse(history(db))
