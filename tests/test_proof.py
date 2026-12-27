@@ -46,3 +46,17 @@ class Proof(Case):
                     (1, 0, 60, "", "通過"), (1, 0, 61, "", "時間超過")]:
                 record(db, q, ok, hint, seconds)
                 self.assertEqual(verdict(q, history(db)[-1], confidence), expected)
+
+    def test_first_report(self):
+        from kit.training.proof import observations, totals
+        with connect() as db:
+            for i in range(1, 4):
+                q = lookup(f"gram{i}")
+                if i == 1:
+                    record(db, q, False)
+                opened(db, q, self.today)
+                if i == 2:
+                    opened(db, q, self.today)
+                record(db, q, True, seconds=11)
+                record(db, q, False)
+            self.assertEqual(totals(observations(db), "english"), {"初回未提出": 1, "通過": 1})
