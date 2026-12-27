@@ -40,3 +40,6 @@ class Reading(TestCase):
 
     def test_contrast(self):
         self.verify("contrast", "B3", "A2")
+
+    def test_revision(self):
+        self.verify("revision", "C3", "A4")
