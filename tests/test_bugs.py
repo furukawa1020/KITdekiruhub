@@ -22,3 +22,6 @@ class Bugs(TestCase):
 
     def test_pairs(self):
         self.verify("hash", "3 3 3 3", 6, 3, "1 1 2", "2")
+
+    def test_prefix(self):
+        self.verify("prefix", "2 2 0 5", 5, 0, "1 2 0 4", "0 2 1 1")
