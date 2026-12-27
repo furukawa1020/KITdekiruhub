@@ -34,3 +34,6 @@ class Bugs(TestCase):
 
     def test_meetings(self):
         self.verify("heap", "0 3 3 4", 1, 2, "0 3 1 4", "2 3 1 4")
+
+    def test_window(self):
+        self.verify("window", "abba", 2, 3, "abcde", "abC")
