@@ -61,3 +61,14 @@ class ReadingHistory(Case):
             self.assertEqual(ordered(db, tomorrow)[0], "scope-2")
             save(db, "scope-2", (True, True), tomorrow)
             self.assertNotEqual(ordered(db, tomorrow+timedelta(days=1))[0], "scope-2")
+
+    def test_latest_only(self):
+        from kit.training.readlog import breakdown, save
+        from kit.db import connect
+        with connect() as db:
+            save(db, "alerts-1", (False, False))
+            save(db, "alerts-1", (True, True))
+            save(db, "recovery-2", (True, False))
+            counts, retry = breakdown(db)
+            self.assertEqual(retry, ["recovery-2"])
+            self.assertEqual(counts, {(True, True): 1, (True, False): 1})
