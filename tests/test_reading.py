@@ -37,3 +37,6 @@ class Reading(TestCase):
 
     def test_alerts(self):
         self.verify("alerts", "C2", "B4")
+
+    def test_contrast(self):
+        self.verify("contrast", "B3", "A2")
