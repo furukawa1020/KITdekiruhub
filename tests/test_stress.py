@@ -20,3 +20,10 @@ class Stress(TestCase):
         message, pair = run("code1", "print(999)", 7)
         self.assertIn("番号 7", message)
         self.assertEqual(pair, extra("code1", 7)[1][0])
+
+    def test_answer_table_is_insufficient(self):
+        from kit.editor import evaluate
+        program = f"print({dict(CASES['code1'])!r}.get(input(), 'wrong'))"
+        self.assertIsNone(evaluate("code1", program))
+        self.assertIn("追試", evaluate("code1", program, blind=True))
+        self.assertIsNone(evaluate("code1", program, sample=True, blind=True))

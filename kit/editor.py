@@ -16,7 +16,7 @@ from kit.commands.judge import check, execute, mismatch
 from kit.db import home, connect
 
 
-def evaluate(key, source, sample=False):
+def evaluate(key, source, sample=False, blind=False):
     with TemporaryDirectory() as folder:
         program = Path(folder) / "submission.py"
         program.write_text(source, encoding="utf-8")
@@ -25,6 +25,11 @@ def evaluate(key, source, sample=False):
             message = check(program, stdin, expected)
             if message:
                 return f"ケース {index}  {message}\n入力例\n{stdin}\n{advice(message)}"
+    if blind and not sample:
+        from kit.training.stress import run
+        message, failed = run(key, source)
+        if failed:
+            return message
     return None
 
 
@@ -179,7 +184,8 @@ class Editor:
             self.future = executor.submit(experiment, source, self.stdin.get("1.0", "end-1c"),
                                           self.expected.get("1.0", "end-1c"))
         else:
-            self.future = executor.submit(evaluate, self.q.id, source, action == "sample")
+            self.future = executor.submit(evaluate, self.q.id, source, action == "sample",
+                                          getattr(self.session, "blind", False))
         executor.shutdown(wait=False)
         self.box.bind("<Destroy>", self.stop_poll)
         self.poll = self.app.root.after(80, self.done)
