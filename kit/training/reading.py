@@ -126,3 +126,27 @@ passage("figures", "数値の比較", (
          '8分に2分の短縮分を戻すと、元は10分です。',
      )),
 ))
+
+
+passage("causal", "因果関係", (
+    'Students chose whether to enable reminders in a study app.',
+    'Those who enabled reminders completed more exercises on average.',
+    'Because motivation may influence both the choice and the outcome, the difference alone cannot establish a causal effect.',
+    'Next year, the researchers plan to assign reminders at random.',
+    'The app did not record the content of students’ notes.',
+), (
+    ('Which statement best describes the authors’ caution?',
+     ('Reminders always reduce motivation.', 'Students were randomly assigned.', 'Motivation might explain the observed difference.'), 'C', 3,
+     (
+         'may は可能性を示す語です。意欲が下がったとは書かれていません。',
+         '無作為割り付けは次年度の予定です。',
+         '選択と結果の両方に意欲が影響すると、通知自体の効果とは断定できません。',
+     )),
+    ('What change is planned for the next study?',
+     ('Random assignment', 'Reading personal notes', 'Eliminating all reminders'), 'A', 4,
+     (
+         'at random は無作為にの意味で、今後の手順を示します。',
+         'メモの内容は記録していません。次年度に読む計画もありません。',
+         '割り付け方法を変える計画で、通知を全員から取り除くわけではありません。',
+     )),
+))

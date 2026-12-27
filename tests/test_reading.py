@@ -25,3 +25,6 @@ class Reading(TestCase):
 
     def test_figures(self):
         self.verify("figures", "B2", "C4")
+
+    def test_causal(self):
+        self.verify("causal", "C3", "A4")
