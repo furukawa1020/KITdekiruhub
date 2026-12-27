@@ -1,0 +1,18 @@
+from unittest import TestCase
+from kit.training.reading import ITEMS
+
+
+class Reading(TestCase):
+    def verify(self, topic, first, second):
+        for i, solution in enumerate([first, second], 1):
+            item = ITEMS[f"{topic}-{i}"]
+            self.assertTrue(all(item.grade(solution[0], int(solution[1]))))
+            for k, choice in enumerate("ABC"):
+                self.assertTrue(item.feedback[k])
+                for line in range(1, len(item.lines)+1):
+                    self.assertEqual(item.grade(choice, line), (choice == solution[0], str(line) == solution[1]))
+            with self.assertRaises(ValueError):
+                item.grade("", 0)
+
+    def test_visit(self):
+        self.verify("visit", "B3", "C4")
