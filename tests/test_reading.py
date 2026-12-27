@@ -19,3 +19,6 @@ class Reading(TestCase):
 
     def test_deadline(self):
         self.verify("deadline", "A2", "B3")
+
+    def test_exception(self):
+        self.verify("exception", "C2", "A4")
