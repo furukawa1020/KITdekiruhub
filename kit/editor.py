@@ -76,6 +76,18 @@ class Editor:
             button(self.tools, "追試 5件", lambda: self.run("stress"))
         self.result = label(box, "自分で書いたコードだけを実行してください。", 14, PURPLE)
 
+    def copy_example(self):
+        if self.session.exam or not self.example:
+            return
+        if hasattr(self, "stdin") and not messagebox.askokcancel(
+                "反例", "現在の入力と期待出力を追試の例で置き換えますか？", parent=self.app.root):
+            return
+        self.custom_input()
+        for field, value in zip((self.stdin, self.expected), self.example):
+            field.delete("1.0", "end")
+            field.insert("1.0", value)
+        self.result.config(text="追試の入力を移しました。「反例を保存」で次回も試せます。")
+
     def custom_input(self):
         from kit.desktop import frame, button, label
         if hasattr(self, "stdin"):
@@ -188,7 +200,11 @@ class Editor:
         error = self.future.result()
         if self.action == "stress":
             message, self.example = error
+            if hasattr(self, "capture"):
+                self.capture.destroy()
             if self.example:
+                from kit.desktop import button
+                self.capture = button(self.tools, "失敗例を入力欄へ", self.copy_example)
                 self.session.helped = True
             self.result.config(text=message)
             return
