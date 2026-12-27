@@ -70,3 +70,11 @@ def check(key, raw, prediction):
 def maximum(raw):
     a = numbers(raw)
     return max(a), max([0] + a)
+
+
+@challenge("hash", "同じ値のペア", "整数を2〜12個。a[i] = a[j] かつ i < j となる組の数を出します。",
+           "seen = set()\ntotal = 0\nfor x in a:\n    total += x in seen\n    seen.add(x)\nprint(total)",
+           "3回目の出現は前の2個とペアになります。集合ではなく、それまでの出現回数を加算します。")
+def pairs(raw):
+    a = numbers(raw, 2)
+    return sum(a[:i].count(x) for i, x in enumerate(a)), len(a)-len(set(a))

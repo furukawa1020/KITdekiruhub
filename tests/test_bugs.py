@@ -19,3 +19,6 @@ class Bugs(TestCase):
                 check("scan", raw, "0")
         with self.assertRaises(ValueError):
             check("scan", "-2", "")
+
+    def test_pairs(self):
+        self.verify("hash", "3 3 3 3", 6, 3, "1 1 2", "2")
