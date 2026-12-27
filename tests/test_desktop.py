@@ -565,3 +565,24 @@ class DesktopTest(Case):
             self.assertEqual(history(db)[0]["mode"], "blind/english")
             self.assertEqual(proof.observations(db)[0][2], "勘で正解")
         self.assertNotIn("ケース", app.body.winfo_children()[1]["text"])
+
+    def test_capture_counterexample(self):
+        from time import monotonic, sleep
+        from unittest.mock import patch
+        from kit.bank import lookup
+        from kit.training.examples import remember, cases
+        self.app.single(lookup("code1"))
+        e = self.app.editor
+        e.code.insert("end", "print(99999)")
+        with patch("kit.editor.messagebox.askokcancel", return_value=True):
+            e.run("stress")
+        stop = monotonic()+10
+        while e.running and monotonic() < stop:
+            self.root.update()
+            sleep(.02)
+        e.capture.invoke()
+        self.assertTrue(e.session.helped)
+        remember(e)
+        with connect() as db:
+            self.assertEqual(cases(db, "code1"), [e.example])
+            self.assertFalse(history(db))
