@@ -222,3 +222,27 @@ passage("alerts", "警報の性能", (
          '30分は合計です。設問の one が単位を限定しています。',
      )),
 ))
+
+
+passage("contrast", "筆者の結論", (
+    'The new display reduced the number of interruptions during writing.',
+    'However, several participants failed to notice urgent messages.',
+    'For this reason, we recommend retaining a separate signal for urgent messages.',
+    'The current study lasted only two days.',
+    'A longer trial is planned before the display is released.',
+), (
+    ('What do the authors recommend?',
+     ('Blocking every notification', 'Keeping a separate urgent signal', 'Removing the display immediately'), 'B', 3,
+     (
+         '中断が減った結果から、全通知を止める提案までは導けません。',
+         'recommend の目的語を確認します。retaining と keeping は同じ意味です。',
+         '改善案は重要な連絡の経路を残すことです。即時撤去とは述べていません。',
+     )),
+    ('Which problem occurred despite fewer interruptions?',
+     ('Some important messages went unnoticed.', 'Writing became slower.', 'The system stopped working.'), 'A', 2,
+     (
+         'However の後が、利点と同時に生じた問題です。',
+         '作業の速度については測定結果がありません。',
+         '気づかなかったのは利用者です。システムの停止は述べていません。',
+     )),
+))
