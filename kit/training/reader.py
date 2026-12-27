@@ -62,8 +62,18 @@ class Reader:
     def feedback(self, choice, line):
         from kit.desktop import frame, label, button, PURPLE
         correct, supported = self.result
-        box = self.app.screen("実装と英語", "両方正解" if correct and supported else "根拠を確認", "READING")
+        title = { (True, True): "答えも根拠も正解", (True, False): "答えは正解。根拠を再確認",
+                  (False, True): "根拠は正解。意味を再確認", (False, False): "答えと根拠を再確認" }
+        box = self.app.screen("実装と英語", title[self.result], "READING")
         item = self.item
         label(box, f"答え　{choice} → {item.answer}　　根拠　文 {line} → 文 {item.citation}", 17, PURPLE)
         label(box, item.lines[item.citation-1], 18, bold=True, pady=12)
+        label(box, item.prompt, 17)
+        label(box, "あなたの選択　" + item.choices["ABC".index(choice)], 16, pady=(10, 0))
+        if not correct:
+            label(box, "正答　" + item.choices["ABC".index(item.answer)], 16, PURPLE, True)
+        label(box, item.feedback["ABC".index(choice)], 17, pady=10)
+        if not supported:
+            label(box, "選んだ文　" + item.lines[line-1], 16)
+            label(box, "正しい根拠の文で、設問の条件に対応する部分を探しましょう。", 15, PURPLE, pady=6)
         button(frame(box, pady=12), "読解の一覧へ", lambda: show(self.app))
