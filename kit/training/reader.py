@@ -4,12 +4,16 @@ from datetime import date
 
 from kit.db import connect
 from .reading import ITEMS
+from . import readlog
 
 
 def show(app):
     from kit.desktop import frame, button, label, SUB
     box = app.screen("実装と英語", "根拠付き読解", "READING")
     label(box, "答えと、それを最も直接裏付ける文を一つずつ選びます。", 16, SUB, pady=6)
+    with connect() as db:
+        next_key = readlog.ordered(db)[0]
+    button(frame(box, pady=8), "次の1問", lambda: Reader(app, next_key))
     for key, item in ITEMS.items():
         if key.endswith("-1"):
             row = frame(box, pady=5)
@@ -56,6 +60,8 @@ class Reader:
             self.app.root.update_idletasks()
             self.app.canvas.yview_moveto(1)
             return
+        with connect() as db:
+            readlog.save(db, self.key, self.result)
         self.done = True
         self.feedback(choice, line)
 
