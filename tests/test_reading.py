@@ -22,3 +22,6 @@ class Reading(TestCase):
 
     def test_exception(self):
         self.verify("exception", "C2", "A4")
+
+    def test_figures(self):
+        self.verify("figures", "B2", "C4")

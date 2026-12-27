@@ -102,3 +102,27 @@ passage("exception", "利用条件", (
          'cleaning は時間変更の理由です。入室に必要な証明ではありません。',
      )),
 ))
+
+
+passage("figures", "数値の比較", (
+    'We tested two versions of a scheduling tool.',
+    'The share of users who finished on time rose from 40% to 50%.',
+    'Both versions were tested by 200 people each.',
+    'The median task time dropped by two minutes to eight minutes.',
+    'No changes were made to the task instructions.',
+), (
+    ('By how many percentage points did the share increase?',
+     ('25', '10', '50'), 'B', 2,
+     (
+         '25は元の40を基準にした相対増加率です。ポイント差は引き算です。',
+         '50 − 40 = 10 ポイント。割合の差を問う表現です。',
+         '50は改善後の値です。変化量には改善前の値も使います。',
+     )),
+    ('What was the original median task time?',
+     ('2 minutes', '8 minutes', '10 minutes'), 'C', 4,
+     (
+         'by が表すのは変化量です。',
+         'to が表すのは変化後の値です。',
+         '8分に2分の短縮分を戻すと、元は10分です。',
+     )),
+))
