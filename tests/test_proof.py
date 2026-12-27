@@ -60,3 +60,19 @@ class Proof(Case):
                 record(db, q, True, seconds=11)
                 record(db, q, False)
             self.assertEqual(totals(observations(db), "english"), {"初回未提出": 1, "通過": 1})
+
+    def test_pick_next_day(self):
+        from kit.training.blind import pick
+        from kit.training.skills import skill
+        with connect() as db:
+            q = lookup("hash1")
+            opened(db, q, self.today)
+            record(db, q, False, mode="desktop/failed", day=self.today)
+            self.assertIsNone(pick(db, "code", minutes=1))
+            chosen = pick(db, "code", day=self.today+timedelta(days=1))
+            self.assertNotEqual(chosen.id, q.id)
+            self.assertEqual(skill(chosen.id, "code"), "hash")
+            for item in bank().values():
+                if item.subject == "code":
+                    opened(db, item, self.today)
+            self.assertIsNone(pick(db, "code"))
