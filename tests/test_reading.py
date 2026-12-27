@@ -43,3 +43,21 @@ class Reading(TestCase):
 
     def test_revision(self):
         self.verify("revision", "C3", "A4")
+
+
+from tests.base import Case
+
+
+class ReadingHistory(Case):
+    def test_incorrect_reason(self):
+        from kit.training.readlog import ordered, save
+        from kit.db import connect
+        from datetime import date, timedelta
+        day = date.today()
+        with connect() as db:
+            save(db, "scope-2", (True, False), day)
+            self.assertNotEqual(ordered(db, day)[0], "scope-2")
+            tomorrow = day+timedelta(days=1)
+            self.assertEqual(ordered(db, tomorrow)[0], "scope-2")
+            save(db, "scope-2", (True, True), tomorrow)
+            self.assertNotEqual(ordered(db, tomorrow+timedelta(days=1))[0], "scope-2")
