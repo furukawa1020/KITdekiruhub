@@ -55,3 +55,20 @@ class BugLog(Case):
                 save(db, "scan", check("scan", data, guess))
             self.assertEqual(stats(db)["scan"], (3, 2, 1))
             self.assertNotEqual(next_task(db), "scan")
+
+    def test_link(self):
+        from datetime import date
+        from kit.db import connect
+        from kit.training.lab import related, TASKS
+        from kit.training.skills import skill
+        from kit.training.exposure import opened
+        from kit.bank import bank
+        with connect() as db:
+            for key in TASKS:
+                q, caption = related(db, key)
+                self.assertEqual(skill(q.id, q.subject), key)
+                self.assertIn("未表示", caption)
+            for q in bank().values():
+                if q.subject == "code":
+                    opened(db, q, date.today())
+            self.assertIn("既習", related(db, "window")[1])

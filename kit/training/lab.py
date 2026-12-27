@@ -64,6 +64,11 @@ class Exercise:
         label(self.notes, text, 17, PURPLE, True)
         if result.solved:
             label(self.notes, TASKS[self.key].why, 16, pady=6)
+            from kit.desktop import frame, button
+            with connect() as db:
+                task, caption = related(db, self.key)
+            button(frame(self.notes), f"{caption}　約{task.mins}分",
+                   lambda: self.app.single(task, "反例から実装へ"))
         self.app.root.update_idletasks()
         self.app.canvas.yview_moveto(1)
 
@@ -86,3 +91,15 @@ def next_task(db):
     progress = stats(db)
     return min(TASKS, key=lambda key: (bool(progress.get(key, (0, 0, 0))[2]),
                                       progress.get(key, (0,))[0]))
+
+
+def related(db, key):
+    from kit.bank import bank
+    from .blind import pick
+    from .skills import skill
+    q = pick(db, "code", 30, group=key)
+    if q:
+        return q, "未表示の実装へ"
+    group = [item for item in bank().values()
+             if item.subject == "code" and skill(item.id, item.subject) == key]
+    return min(group, key=lambda item: item.mins), "既習の実装へ"
