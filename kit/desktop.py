@@ -258,7 +258,7 @@ class Desktop:
             button(frame(box, pady=20), "今日の提案へ", self.home, INK, GREEN)
             return
         box = self.screen("復習する" if s.request.review else "", SUBJECTS[q.subject],
-                          f"{q.id.upper()}     /     約 {q.mins} 分     /     {s.reason}")
+                          f"{'TEST' if s.exam else q.id.upper()}     /     約 {q.mins} 分     /     {s.reason}")
         self.busy = True
         self.timebox = s.limit if s.exam else q.mins
         if s.exam:
