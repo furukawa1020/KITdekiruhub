@@ -486,3 +486,27 @@ passage("seminar", "発表順の変更", (
          '移動の遅れは順序変更の理由です。',
      )),
 ))
+
+
+passage("response", "査読への回答", (
+    'The reviewer asked us to compare the new interface with a paper checklist.',
+    'We added that comparison to Section 4 using the same set of tasks.',
+    'Participants completed the tasks faster with the new interface.',
+    'However, all participants were experienced users, so the results may not apply to beginners.',
+    'We now discuss this limitation in Section 6.',
+), (
+    ('What comparison did the reviewer request?',
+     ('Two groups of beginners', 'The interface and a paper checklist', 'Two different task sets'), 'B', 1,
+     (
+         '初心者は結果を一般化できるかが問題になった対象です。',
+         'asked us to compare の直後に二つの比較対象があります。',
+         '同じ課題を使っています。',
+     )),
+    ('What limits the application of these results?',
+     ('Only experienced people took part.', 'The new interface was slower.', 'The discussion section was removed.'), 'A', 4,
+     (
+         'all participants と so が対象者の偏りと限界を結び付けます。',
+         '結果は faster です。',
+         '第6節には限界の説明を追加しています。',
+     )),
+))
