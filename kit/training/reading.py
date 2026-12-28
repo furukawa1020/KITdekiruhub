@@ -438,3 +438,27 @@ passage("stock", "分割発送のお知らせ", (
          '発送を待つと返信期限を過ぎます。',
      )),
 ))
+
+
+passage("migration", "サービス移行", (
+    'The scheduling service will move to a new server on Sunday.',
+    'During the move, you can view existing appointments but cannot edit them.',
+    'Reminders created before the move will be sent as scheduled.',
+    'After the move, all users must sign in again to create new bookings.',
+    'The support desk will open at 9 a.m. on Monday.',
+), (
+    ('Which action is possible during the move?',
+     ('Changing an appointment time', 'Checking an existing appointment', 'Editing all reminders'), 'B', 2,
+     (
+         'cannot edit が時刻の変更を禁止しています。',
+         'view は内容を確認することです。',
+         '予定どおり送信されることから編集の可否は判断できません。',
+     )),
+    ('What is required for a new booking after migration?',
+     ('Calling the support desk', 'Deleting all previous bookings', 'Signing in again'), 'C', 4,
+     (
+         '窓口の営業時間は手続きの条件ではありません。',
+         '削除は求められていません。',
+         'must が再ログインを必要な手順として示します。',
+     )),
+))
