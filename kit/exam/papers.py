@@ -1,0 +1,60 @@
+"""A desktop log for practice papers. The same rows are visible from the CLI."""
+from datetime import date
+
+from kit.db import connect
+
+
+def records(db, school=None):
+    db.execute("""CREATE TABLE IF NOT EXISTS papers(
+        school TEXT, year TEXT, task TEXT, score INTEGER, maximum INTEGER, day TEXT)""")
+    if school is None:
+        return db.execute("SELECT rowid AS id,* FROM papers ORDER BY rowid").fetchall()
+    return db.execute("SELECT rowid AS id,* FROM papers WHERE school=? ORDER BY rowid",
+                      (school,)).fetchall()
+
+
+def save(db, school, year, task, score, maximum, day=None):
+    school, year, task = (value.strip() for value in (school, year, task))
+    if not school or not year or not task:
+        raise ValueError("大学・年度・大問を入力してください。")
+    try:
+        score, maximum = int(score), int(maximum)
+    except ValueError:
+        raise ValueError("得点と満点は整数で入力してください。") from None
+    if not 0 <= score <= maximum or not 1 <= maximum <= 100000:
+        raise ValueError("満点は1〜100000、得点は0〜満点の範囲です。")
+    records(db, school)
+    return db.execute("""INSERT INTO papers(school,year,task,score,maximum,day)
+        VALUES(?,?,?,?,?,?)""", (school, year, task, score, maximum, str(day or date.today()))).lastrowid
+
+
+def show(app, school=""):
+    from kit.desktop import frame, button, label, entry, INK, GREEN, SUB, PURPLE
+    box = app.screen("学習記録", "過去問の記録", "PAST PAPERS")
+    label(box, "手元の過去問を採点したら、大問ごとに記録します。", 15, SUB)
+    label(box, "大学・専攻", 15, bold=True, pady=(10, 2))
+    name = entry(frame(box), school, fill="x", expand=True)
+    row = frame(box, pady=8)
+    fields = []
+    for title, width in (("年度", 6), ("大問", 8), ("得点", 5), ("満点", 5)):
+        label(row, title, 14, SUB, side="left", padx=(0, 3))
+        fields.append(entry(row, "", width=width, padx=(0, 8)))
+    note = label(box, "", 15, PURPLE)
+
+    def submit():
+        value = name.get().strip()
+        try:
+            with connect() as db:
+                save(db, value, *(w.get() for w in fields))
+        except ValueError as exc:
+            note.configure(text=str(exc))
+            return
+        show(app, value)
+
+    actions = frame(box, pady=5)
+    button(actions, "得点を記録", submit, INK, GREEN)
+    with connect() as db:
+        rows = records(db, school or None)
+    for item in reversed(rows):
+        label(box, f"{item['school']}　{item['year']}　{item['task']}　{item['score']}/{item['maximum']} 点",
+              16, bold=True, pady=(10, 4))
