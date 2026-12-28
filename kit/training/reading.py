@@ -318,3 +318,27 @@ passage("withdraw", "研究参加の取りやめ", (
          'already been published は公表済みという条件です。',
      )),
 ))
+
+
+passage("scores", "試験結果の送付", (
+    'Your application form is due on 2 May.',
+    'We allow official language test results to arrive until 9 May.',
+    'Only results sent directly by the testing agency will be accepted.',
+    'You may upload a screenshot for your own reference, but it does not count as an official result.',
+    'Interview invitations will be sent on 16 May.',
+), (
+    ('What is the last day on which a test result may arrive?',
+     ('2 May', '9 May', '16 May'), 'B', 2,
+     (
+         '願書の提出期限を聞いているわけではありません。',
+         'until の直後が結果の到着期限です。',
+         '面接案内の送信日です。',
+     )),
+    ('Who must send a valid test result?',
+     ('The applicant', 'An interviewer', 'The testing agency'), 'C', 3,
+     (
+         '本人が送る画像には公式結果としての効力がありません。',
+         '面接担当者は結果の送付元に指定されていません。',
+         'Only と directly by で送付元を限定しています。',
+     )),
+))
