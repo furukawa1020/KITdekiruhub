@@ -342,3 +342,27 @@ passage("scores", "試験結果の送付", (
          'Only と directly by で送付元を限定しています。',
      )),
 ))
+
+
+passage("calibrate", "測定値の補正", (
+    'We checked two temperature sensors against a reference instrument.',
+    'Sensor A read two degrees higher than the reference throughout the trial.',
+    'Sensor B showed no consistent error.',
+    'The correction was applied only to readings from A taken before the battery replacement.',
+    'We have scheduled another check for next month.',
+), (
+    ('How did A differ from the reference?',
+     ('Its readings were two degrees too high.', 'It was accurate on average.', 'Its readings were two degrees too low.'), 'A', 2,
+     (
+         'higher than は基準より高く出たことを示します。',
+         '一貫したずれがなかったのは B です。',
+         '高低の方向を確認します。',
+     )),
+    ('Which readings were adjusted?',
+     ('All readings from B', 'Readings from A before its battery was changed', 'Only readings taken next month'), 'B', 4,
+     (
+         'only が対象を A に限定します。',
+         'before the battery replacement は電池交換前という条件です。',
+         '来月の予定は再点検です。',
+     )),
+))
