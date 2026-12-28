@@ -24,3 +24,13 @@ class InterviewUI(Window):
             self.assertTrue(interview.rows(db)[0]["passed"])
             self.assertFalse(history(db))
         self.assertFalse(self.app.busy)
+
+    def test_risk(self):
+        self.assertFalse(set(interview.TRACKS["research"][1]) & set(interview.TRACKS["risk"][1]))
+        self.click("模擬面接")
+        self.click("リスク・レジリエンス")
+        self.assertIn(interview.lookup("oral5").prompt, self.labels())
+        self.speak()
+        self.complete()
+        with connect() as db:
+            self.assertEqual(interview.rows(db)[0]["track"], "risk")

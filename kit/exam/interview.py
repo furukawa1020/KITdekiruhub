@@ -4,7 +4,10 @@ from datetime import date
 from kit.bank import lookup
 from kit.db import connect
 
-TRACKS = {"research": ("研究面接", ("oral2", "oral1", "oral3", "oral4", "oral7", "oral8"))}
+TRACKS = {
+    "research": ("研究面接", ("oral2", "oral1", "oral3", "oral4", "oral7", "oral8")),
+    "risk": ("リスク・レジリエンス", ("oral5", "oral6", "oral9", "oral10", "oral11", "oral12", "oral13", "oral14")),
+}
 
 
 def rows(db):
