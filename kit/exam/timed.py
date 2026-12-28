@@ -8,7 +8,7 @@ from kit.db import connect
 from kit.grading import grade
 from kit.history import history, insert_attempt
 from kit.training.clock import display
-from . import TOPICS, question, worked
+from . import TOPICS, parse, question, worked
 from .plan import fresh
 
 FORMATS = {
@@ -18,20 +18,47 @@ FORMATS = {
 }
 
 
+def views(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS numeric_views(
+        qid TEXT PRIMARY KEY, day TEXT NOT NULL)""")
+    return db.execute("SELECT * FROM numeric_views ORDER BY day, rowid").fetchall()
+
+
+def mark(db, items):
+    views(db)
+    db.executemany("INSERT OR REPLACE INTO numeric_views VALUES (?,?)",
+                   [(q.id, str(date.today())) for q in items])
+
+
 def select(db, kind):
-    rows = history(db)
+    from collections import Counter
+    from kit.history import independent
+    from .plan import attempts
+    today = date.today()
+    rows = attempts(history(db), today)
+    presented = views(db)
+    seen = {r["qid"] for r in rows+presented}
+    counts = Counter(parse(qid)[0] for qid in seen)
+    latest = {parse(r["qid"])[0]: r for r in rows}
+    last_view = {parse(r["qid"])[0]: r["day"] for r in presented}
+
+    def rank(key):
+        r = latest.get(key)
+        retry = r is not None and not independent(r) and r["day"] < str(today)
+        return last_view.get(key) == str(today), not retry, counts[key], last_view.get(key, "")
+
     result = []
     for index, subject in enumerate(FORMATS[kind][2]):
         keys = [k for k, t in TOPICS.items() if t.subject == subject]
         if kind == "risk":
             keys = keys[index:index+1]
-        for key in keys:
-            q = fresh(key, rows)
+        for key in sorted(keys, key=rank):
+            q = fresh(key, rows+presented)
             if q:
                 result.append(q)
                 break
         else:
-            result.append(question(f"v-x-{keys[0]}-0"))
+            result.append(question(f"v-x-{min(keys, key=rank)}-0"))
     return result
 
 
@@ -78,6 +105,7 @@ class Sheet:
         with connect() as db:
             history(db)
             exams(db)
+            mark(db, self.items)
             db.execute("""INSERT INTO numeric_exams(day,kind,score,total,submitted,seconds)
                           VALUES(?,?,?,?,?,?)""",
                        (str(today), self.kind, self.score, len(self.items),
@@ -118,6 +146,8 @@ class Exam:
             return self.finish()
         i = s.index
         q = s.items[i]
+        with connect() as db:
+            mark(db, [q])
         box = self.app.screen("科目を選ぶ", f"{s.title}　{i+1} / {len(s.items)} 問", "TIMED PRACTICE")
         self.app.busy = True
         label(box, f"{SUBJECTS[q.subject]}　全体で {s.limit//60} 分", 16, SUB)
