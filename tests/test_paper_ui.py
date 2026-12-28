@@ -104,3 +104,16 @@ class Papers(Window):
         papers.show(self.app)
         self.click("リスク評価を練習")
         self.assertIn("リスク評価", self.labels())
+
+    def test_home(self):
+        from datetime import date, timedelta
+        with connect() as db:
+            for school in ("A", "B"):
+                papers.save(db, school, "2025", "1", 2, 5, day=date.today()-timedelta(days=1))
+        self.app.home()
+        self.click("過去問の復習　2件")
+        self.click("解き直しを記録")
+        self.entries()[3].insert(0, "5")
+        self.click("得点を記録")
+        self.app.home()
+        self.click("過去問の復習　1件")

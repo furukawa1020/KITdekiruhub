@@ -160,6 +160,8 @@ class Desktop:
             count = len(review_queue(db, history(db), day, bank()))
             schools = active(db)
             saved = pause.checkpoint(db, day)
+            from kit.exam import papers
+            paper_count = len(papers.due(papers.records(db), day))
             drill = settings(db)
             suggestions = Session(db, Request()).choices(db)
         title = "今日はここから。" if not info["count"] else f"今日は {info['count']} 問、取り組みました。"
@@ -182,6 +184,8 @@ class Desktop:
         from kit.training import blind
         button(row, "初見の実装", lambda: blind.start(self, "code"))
         button(row, "初見の英語", lambda: blind.start(self, "english"))
+        if paper_count:
+            button(frame(box, pady=(8, 0)), f"過去問の復習　{paper_count}件", lambda: papers.review(self))
         if saved:
             row = frame(box, pady=(8, 0))
             button(row, f"続きから　残り{saved['minutes']}分", lambda: pause.continue_drill(self), PURPLE, "white")
