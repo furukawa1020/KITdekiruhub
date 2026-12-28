@@ -522,6 +522,8 @@ class Desktop:
         row = frame(box, pady=(8, 0))
         button(row, "過去問の記録", lambda: papers.show(self))
         button(row, "面接の記録", lambda: interview.log(self))
+        from kit.exam import timed
+        button(row, "院試模試の記録", lambda: timed.progress(self))
         rule(box)
         label(box, "各問題の直近の自力正解数  /  解いた問題数", 14, PURPLE, True)
         for key, (wins, seen) in stats(rows).items():

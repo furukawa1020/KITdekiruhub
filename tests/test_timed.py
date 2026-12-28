@@ -62,6 +62,23 @@ class TimedUI(Window):
         self.assertFalse(other.sheet.closed)
         self.assertFalse(self.errors)
 
+    def test_release_sheet_on_exit(self):
+        import gc
+        import weakref
+        for submit in (False, True):
+            view = timed.Exam(self.app, "math")
+            view.field.insert(0, "42")
+            view.goto(1)
+            ref = weakref.ref(view)
+            if submit:
+                view.finish()
+            self.app.home()
+            self.root.update()
+            del view
+            gc.collect()
+            self.assertIsNone(ref())
+            self.assertFalse(self.errors)
+
     def test_navigate(self):
         view = timed.Exam(self.app, "math")
         view.field.insert(0, "3/7")
@@ -142,3 +159,24 @@ class TimedUI(Window):
         with connect() as db:
             self.assertEqual(len(timed.history(db)), 1)
             self.assertEqual(timed.exams(db)[0]["score"], 0)
+
+    def test_trends(self):
+        for group in ("math", "risk", "math"):
+            view = timed.Exam(self.app, group, now=lambda: 0)
+            if group == "math" and len(timed_entries()) > 0:
+                view.field.insert(0, view.sheet.items[0].answers[0])
+            self.click("全問を提出")
+        self.app.progress()
+        self.click("院試模試の記録")
+        self.assertEqual([d for r, d in timed.trends(timed_entries())], [None, None, 1])
+        self.click("数学")
+        self.assertIn("前回比 +1問　未提出 2問　0分00秒", self.labels())
+        self.click("情報基礎")
+        self.assertIn("まだこの条件の記録はありません。", self.labels())
+        self.click("すべて")
+        self.assertEqual(len([s for s in self.labels() if "問正解" in s]), 3)
+
+
+def timed_entries():
+    with connect() as db:
+        return timed.exams(db)

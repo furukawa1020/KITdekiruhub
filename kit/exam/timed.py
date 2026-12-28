@@ -129,7 +129,9 @@ def menu(app):
         button(row, f"{title}　{minutes}分・{len(subjects)}問", lambda k=key: Exam(app, k), INK, GREEN)
         topics = ["損失", "復旧", "冗長系"] if key == "risk" else [SUBJECTS[s] for s in subjects]
         label(box, "　".join(topics), 15, SUB)
-    button(frame(box, pady=14), "数値演習に戻る", lambda: panel.show(app))
+    row = frame(box, pady=14)
+    button(row, "模試の成績を見る", lambda: progress(app))
+    button(row, "数値演習に戻る", lambda: panel.show(app))
 
 
 class Exam:
@@ -164,7 +166,10 @@ class Exam:
             count = sum(bool(x.strip()) for x in s.answers)
             filled.config(text=f"解答済み {count} / {len(s.items)} 問")
 
-        self.value.trace_add("write", changed)
+        # A Tcl variable trace can outlive its Entry and retain the entire sheet.
+        value = self.value
+        token = value.trace_add("write", changed)
+        self.field.bind("<Destroy>", lambda event: value.trace_remove("write", token))
         changed()
         self.field.focus_set()
         row = frame(box, pady=12)
@@ -217,7 +222,9 @@ class Exam:
         box = self.app.screen("学習記録", f"{s.title}　{score} / {len(s.items)} 問正解", "RESULTS")
         label(box, f"未提出 {s.results.count(None)}問", 16, SUB)
         label(box, "解答した問題を復習予定に反映しました。未提出は模試の得点にだけ含めます。", 15, SUB)
-        button(frame(box, pady=10), "模試一覧へ", lambda: menu(self.app))
+        row = frame(box, pady=10)
+        button(row, "模試一覧へ", lambda: menu(self.app))
+        button(row, "模試の成績を見る", lambda: progress(self.app, s.kind))
         for i, (q, passed) in enumerate(zip(s.items, s.results)):
             rule(box)
             verdict = "未提出" if passed is None else "正解" if passed else "誤答"
@@ -233,3 +240,37 @@ class Exam:
             if note:
                 label(box, note, 15, PURPLE)
             label(box, q.why, 16, pady=4)
+
+
+def trends(rows):
+    """Compare only like formats and keep the order of same-day submissions."""
+    previous = {}
+    result = []
+    for r in rows:
+        key = (r["kind"], r["total"])
+        diff = r["score"]-previous[key] if key in previous else None
+        result.append((r, diff))
+        previous[key] = r["score"]
+    return result
+
+
+def progress(app, kind=None):
+    from kit.desktop import button, frame, label, rule, SUB, PURPLE
+    box = app.screen("学習記録", "院試ミニ模試の記録", "TIMED PRACTICE")
+    label(box, "同じ種類・問題数の前回結果と比べます。難度は回によって異なります。", 15, SUB)
+    row = frame(box, pady=10)
+    button(row, "すべて", lambda: progress(app))
+    for key, (title, _, _) in FORMATS.items():
+        button(row, title, lambda k=key: progress(app, k))
+    button(frame(box, pady=6), "模試一覧へ", lambda: menu(app))
+    with connect() as db:
+        entries = [r for r in exams(db) if kind is None or kind == r["kind"]]
+    if not entries:
+        label(box, "まだこの条件の記録はありません。", 17, pady=10)
+    for r, diff in reversed(trends(entries)):
+        rule(box)
+        title = FORMATS[r["kind"]][0]
+        change = "初回" if diff is None else f"前回比 {diff:+d}問"
+        label(box, f"{r['day']}　{title}　{r['score']}/{r['total']} 問正解", 18, bold=True)
+        minutes, seconds = divmod(r["seconds"], 60)
+        label(box, f"{change}　未提出 {r['total']-r['submitted']}問　{minutes}分{seconds:02}秒", 16, PURPLE)
