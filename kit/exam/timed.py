@@ -10,6 +10,7 @@ from . import TOPICS, question, worked
 from .plan import fresh
 
 FORMATS = {
+    "info": ("情報基礎", 15, ("logic", "trace", "algo", "systems")),
     "math": ("数学", 15, ("linear", "analysis", "prob")),
 }
 
