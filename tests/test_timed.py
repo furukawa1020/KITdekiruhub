@@ -31,3 +31,12 @@ class TimedUI(Window):
                 self.click("次の設問")
         self.click("全問を提出")
         self.assertEqual(view.sheet.score, 4)
+
+    def test_risk(self):
+        from kit.exam import parse
+        view = timed.Exam(self.app, "risk")
+        self.assertEqual([parse(q.id)[0] for q in view.sheet.items], ["loss", "recovery", "redundancy"])
+        view.field.insert(0, "10000")
+        self.click("全問を提出")
+        self.assertIn(view.sheet.items[0].why, self.labels())
+        self.assertNotIn(view.sheet.items[1].why, self.labels())
