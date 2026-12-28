@@ -165,6 +165,8 @@ class Desktop:
         label(box, f"残りの目安 {info['left']} 分      定期復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
               15, SUB)
         row = frame(box, pady=(18, 0))
+        from kit.exam import panel
+        button(row, "院試の数値演習", lambda: panel.show(self), INK, GREEN)
         button(row, "今日のコーチ", lambda: coach.show(self), PURPLE, "white")
         button(row, "読解3問", self.read_three)
         row = frame(box, pady=(8, 0))
@@ -282,10 +284,12 @@ class Desktop:
             from kit.training.clock import track
             self.speech_clock = label(box, "", 16, PURPLE, True)
             track(self.speech_clock, s.started, q.mins)
-        elif q.subject in ("code", "english"):
+        elif q.subject in ("code", "english") or q.id.startswith("v-x-"):
             from kit.training.clock import track
             track(label(box, "", 16, PURPLE, True), s.started, self.timebox)
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
+        if q.id.startswith("v-x-"):
+            label(box, "整数・小数・分数で正確に入力します。例　−3　0.5　2/7", 15, SUB, pady=(0, 10))
         if q.id in CASES or (q.subject == "english" and q.answers[0] != "@self"):
             confidence = frame(box, pady=(0, 9))
             self.certainty = tk.StringVar(self.root)
@@ -369,9 +373,9 @@ class Desktop:
                 self.dict_notes = differences(answer, q.answers[0])
         with connect() as db:
             ok, when = s.finish(db, answer, rating=rating, mode=mode)
-        self.feedback(q, ok, when)
+        self.feedback(q, ok, when, answer)
 
-    def feedback(self, q, ok, when):
+    def feedback(self, q, ok, when, answer=None):
         s = self.session
         title = ("支援ありで正解" if s.helped else "正解です。") if ok else "ここを押さえよう。"
         if ok and s.confidence == "勘" and not s.helped:
@@ -399,6 +403,9 @@ class Desktop:
             else:
                 label(box, transcript(q), 18)
         label(box, q.why, 18, pady=6)
+        if q.id.startswith("v-x-"):
+            from kit.exam import panel
+            panel.feedback(self, box, q, answer)
         if q.subject in ("code", "english"):
             elapsed = s.elapsed
             outcome = "目安以内" if elapsed <= self.timebox * 60 else "目安を超過"

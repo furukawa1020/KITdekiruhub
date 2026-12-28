@@ -6,6 +6,9 @@ from random import Random
 def variant(key):
     from kit.bank import Question
 
+    if key.startswith("v-x-"):
+        from kit.exam import question
+        return question(key)
     match = re.fullmatch(r"v-(linear|analysis|prob)-(0|[1-9][0-9]{0,8})", key)
     if not match:
         raise ValueError("形式は v-linear-1 など。番号は0〜999999999です")
