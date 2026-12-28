@@ -414,3 +414,27 @@ passage("pilot", "試験導入の解釈", (
          'because が人員の違いという別の説明を導きます。',
      )),
 ))
+
+
+passage("stock", "分割発送のお知らせ", (
+    'Thank you for ordering two monitors and three cables.',
+    'All three cables were dispatched yesterday in a separate package.',
+    'Both monitors are on back order and are expected to ship next week.',
+    'No action is needed unless your delivery address has changed.',
+    'For address changes, reply to this message before Friday.',
+), (
+    ('Which items have already been sent?',
+     ('Both monitors', 'The full order', 'The three cables'), 'C', 2,
+     (
+         'モニターは入荷待ちです。',
+         'separate package は分割して発送したことを示します。',
+         'dispatched は発送済みという意味です。',
+     )),
+    ('What must someone with a new address do?',
+     ('Reply before Friday', 'Cancel the entire order', 'Wait until the monitors arrive'), 'A', 5,
+     (
+         'For address changes に対応する動作は reply です。',
+         '注文を取り消す指示はありません。',
+         '発送を待つと返信期限を過ぎます。',
+     )),
+))
