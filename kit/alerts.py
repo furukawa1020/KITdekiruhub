@@ -125,6 +125,7 @@ class Alerts:
         button(row, "始める", self.start, INK, GREEN)
         button(row, "10分後", lambda: self.later(test))
         button(row, "今日は休む", self.close_popup)
+        button(row, "今日のコーチ", self.coach)
         window.update_idletasks()
         w, h = max(470, window.winfo_reqwidth()), window.winfo_reqheight()
         window.geometry(f"{w}x{h}+{max(0, window.winfo_screenwidth()-w-32)}+"
@@ -136,6 +137,14 @@ class Alerts:
             with connect() as db:
                 snooze(db, datetime.now())
         self.close_popup()
+
+    def coach(self):
+        from kit.training import coach
+        self.close_popup()
+        self.root.deiconify()
+        self.root.lift()
+        if not self.app.busy:
+            coach.show(self.app)
 
     def start(self):
         self.close_popup()

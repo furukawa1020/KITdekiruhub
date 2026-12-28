@@ -74,6 +74,15 @@ def show(app):
             first, second, _ = later[-1]
             label(box, f"後日の初見類題　{passed}/{len(later)} 問通過　直近 {first.upper()} → {second.upper()}", 15)
     rule(box)
+    from datetime import date
+    for start, end, counts in weeks(results, date.today()):
+        label(box, f"{start} 〜 {end}　初回表示日で集計", 16, PURPLE, True, pady=5)
+        for subject, title in (("code", "実装"), ("english", "英語")):
+            group = counts[subject]
+            text = (f"通過 {group['通過']} / {sum(group.values())} 問　初回未提出 {group['初回未提出']} 問"
+                    if group else "未測定")
+            label(box, f"{title}　{text}", 16)
+    rule(box)
     label(box, "離脱は初回未提出に含めます。未提出の問題を開き直しても初回の結果は変わりません。", 14, SUB)
     button(frame(box, pady=14), "学習記録へ", app.progress)
 
@@ -93,3 +102,13 @@ def later_results(results, subject):
         if status != "通過":
             pending[group] = (stamp, q.id)
     return outcomes
+
+
+def weeks(results, today):
+    """Group by first display date, including abandoned first attempts."""
+    from datetime import timedelta
+    for offset in (0, 7):
+        end = today - timedelta(days=offset)
+        start = end - timedelta(days=6)
+        subset = [r for r in results if str(start) <= r[0] <= str(end)]
+        yield start, end, {s: totals(subset, s) for s in ("code", "english")}

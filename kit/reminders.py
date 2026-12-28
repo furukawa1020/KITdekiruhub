@@ -54,10 +54,12 @@ def claim(db, now):
     if not minutes(db, day):
         return False
     from kit.history import history
+    from kit.training.coach import activities
     if targeted(db):
         if not suggestion(db, day):
             return False
-    elif any(row["day"] == str(day) for row in history(db)):
+    elif (any(row["day"] == str(day) for row in history(db)) or
+          any(str(day) in days for days in activities(db).values())):
         return False
     updated = db.execute("""UPDATE reminder SET sent=?, snooze=''
             WHERE id=1 AND enabled=1 AND at=? AND sent=? AND snooze=?""",
@@ -99,12 +101,11 @@ def targeted(db, enabled=None):
 
 def suggestion(db, day):
     """Skip completed subjects and prioritize a due problem in the remaining ones."""
-    from kit.history import history
     from kit.training.preferences import settings
-    from kit.training.metrics import measured
+    from kit.training.coach import activities
     from kit.training.select import daily
     plan = settings(db)
-    done = {r["subject"] for r in history(db) if r["day"] == str(day) and measured(r)}
+    done = {s for s, days in activities(db).items() if str(day) in days}
     wanted = {key for key, weight in (("code", plan.percent), ("english", 100-plan.percent))
               if weight and key not in done}
     if not wanted:

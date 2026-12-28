@@ -9,7 +9,7 @@ from kit.alerts import Alerts
 from kit.editor import Editor
 from kit.training.session import Guided
 from kit.training.preferences import Plan, settings, save_plan
-from kit.training import hub, focus, pause
+from kit.training import hub, focus, pause, coach
 from kit.training.listening import transcript, differences
 from kit.commands.codebook import CASES
 from kit.agent import Request, Session, interpret, overview
@@ -165,6 +165,9 @@ class Desktop:
         label(box, f"残りの目安 {info['left']} 分      定期復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
               15, SUB)
         row = frame(box, pady=(18, 0))
+        button(row, "今日のコーチ", lambda: coach.show(self), PURPLE, "white")
+        button(row, "読解3問", self.read_three)
+        row = frame(box, pady=(8, 0))
         button(row, f"実装と英語  {drill.minutes}分", self.train, INK, GREEN)
         button(row, "初回チェック", lambda: self.train("diagnosis", 12))
         button(row, "実装模試", self.code_exam)
@@ -209,6 +212,10 @@ class Desktop:
         if info["weak"]:
             key = info["weak"]
             label(box, f"直近の記録から、{SUBJECTS[key]}の解き直しがおすすめです。", 15, PURPLE, True, pady=8)
+
+    def read_three(self):
+        from kit.training.reader import start_set
+        start_set(self)
 
     def request(self):
         self.begin(interpret(self.message.get()))
@@ -410,6 +417,9 @@ class Desktop:
                 button(row, "中断して保存", lambda: pause.save_and_leave(self))
         else:
             button(row, "今回のまとめへ", self.end_session, INK, GREEN)
+
+        if q.subject in ("code", "english"):
+            button(frame(box), "今日のコーチ", lambda: coach.show(self))
 
         from kit.training.select import objective
         if objective(q) and (not ok or s.helped or s.confidence == "勘"):
