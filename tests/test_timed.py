@@ -129,3 +129,16 @@ class TimedUI(Window):
             q = timed.select(db, "math")[0]
             self.assertEqual(parse(q.id)[0], "power")
             self.assertNotEqual(q.prompt, old.prompt)
+
+    def test_retry(self):
+        view = timed.Exam(self.app, "risk")
+        original = view.sheet.items[1]
+        self.click("全問を提出")
+        self.click("問2を白紙から解く")
+        self.assertEqual(self.app.session.current, original)
+        self.assertEqual(self.app.answer.get(), "")
+        self.app.answer.insert(0, original.answers[0])
+        self.click("採点する")
+        with connect() as db:
+            self.assertEqual(len(timed.history(db)), 1)
+            self.assertEqual(timed.exams(db)[0]["score"], 0)
