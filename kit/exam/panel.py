@@ -17,6 +17,8 @@ def show(app):
     for minutes in (5, 10, 20):
         button(row, f"{minutes}分", lambda n=minutes: preview(app, n))
     button(row, "テーマ別の記録", lambda: progress(app))
+    from . import timed
+    button(row, "院試ミニ模試", lambda: timed.menu(app))
     with connect() as db:
         unfinished = pending(db, date.today())
     for run, (minutes, count) in unfinished.items():
