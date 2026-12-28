@@ -113,3 +113,16 @@ for i,x in enumerate(a,1):
         row.append(min(old[j]+1,row[-1]+1,old[j-1]+(x!=y)))
     old = row
 print(old[-1])""")
+
+    def test_heap4(self):
+        self.verify("heap4", """from heapq import heappush, heappop
+k = int(input())
+heap, ans = [], []
+total = 0
+for x in map(int,input().split()):
+    heappush(heap,x)
+    total += x
+    if len(heap)>k:
+        total -= heappop(heap)
+    ans.append(total)
+print(*ans)""")

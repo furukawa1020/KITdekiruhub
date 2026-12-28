@@ -189,6 +189,8 @@ def sample(key, r):
             return min(cost(i-1, j)+1, cost(i, j-1)+1,
                        cost(i-1, j-1)+(text[i-1] != other[j-1]))
         return text+"\n"+other, cost(len(text), len(other))
+    if key == "heap4":
+        return f"{k}\n{line(a)}", line(sum(sorted(a[:i], reverse=True)[:k]) for i in range(1,n+1))
     raise KeyError(key)
 
 
