@@ -61,3 +61,17 @@ class TimedUI(Window):
         self.root.mainloop()
         self.assertFalse(other.sheet.closed)
         self.assertFalse(self.errors)
+
+    def test_navigate(self):
+        view = timed.Exam(self.app, "math")
+        view.field.insert(0, "3/7")
+        self.click("問3")
+        self.assertIn("解答済み 1 / 3 問", self.labels())
+        self.click("前の設問")
+        view.field.insert(0, "-2")
+        self.click("前の設問")
+        self.assertEqual(view.field.get(), "3/7")
+        view.field.delete(0, "end")
+        self.assertIn("解答済み 1 / 3 問", self.labels())
+        self.click("問2")
+        self.assertEqual(view.field.get(), "-2")
