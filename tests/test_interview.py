@@ -112,3 +112,18 @@ class InterviewUI(Window):
         self.click("この問いに再挑戦")
         self.assertIn(interview.lookup("oral11").prompt, self.labels())
         self.assertTrue(self.app.busy)
+
+    def test_english(self):
+        self.click("模擬面接")
+        self.click("英語の研究面接")
+        self.speak()
+        self.click("説明できた")
+        self.assertIn(interview.ENGLISH[0][1], self.labels())
+        self.click("追加回答を終える")
+        self.click("追加は要練習")
+        with connect() as db:
+            self.assertFalse(history(db))
+            self.assertEqual(interview.rows(db)[0]["qid"], "researchtalk1")
+            for key in interview.TRACKS["english"][1]:
+                self.assertEqual(interview.lookup(key).subject, "english")
+                self.assertIsNone(interview.related_note(db, key))

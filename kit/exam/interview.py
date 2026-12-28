@@ -7,7 +7,19 @@ from kit.commands.research import QUESTIONS, draft
 from kit.bank import lookup
 from kit.db import connect
 
+ENGLISH = (
+    ("why", "Can you describe one person who faces this problem?"),
+    ("gap", "What can your approach do that the closest alternative cannot?"),
+    ("metric", "What result would count as a meaningful improvement?"),
+    ("limit", "How would you test the method in another setting?"),
+    ("method", "Which part of the procedure is hardest to reproduce?"),
+    ("question", "What alternative explanation would you investigate first?"),
+    ("ethics", "What can participants do if they change their minds?"),
+    ("fit", "What would you contribute in your first six months?"),
+)
+
 TRACKS = {
+    "english": ("英語の研究面接", tuple(f"researchtalk{i}" for i in range(1, len(ENGLISH)+1))),
     "research": ("研究面接", ("oral2", "oral1", "oral3", "oral4", "oral7", "oral8")),
     "risk": ("リスク・レジリエンス", ("oral5", "oral6", "oral9", "oral10", "oral11", "oral12", "oral13", "oral14")),
 }
@@ -15,7 +27,10 @@ TRACKS = {
 
 def related_note(db, key):
     from kit.commands.oral import FIELDS
-    field = FIELDS[int(key.removeprefix("oral"))-1]
+    if key.startswith("researchtalk"):
+        field = ENGLISH[int(key.removeprefix("researchtalk"))-1][0]
+    else:
+        field = FIELDS[int(key.removeprefix("oral"))-1]
     return draft(db, "default").get(field)
 
 
@@ -44,6 +59,7 @@ def show(app):
     from kit.desktop import frame, button, label, SUB, INK, GREEN
     box = app.screen("科目を選ぶ", "模擬面接", "INTERVIEW")
     label(box, "声に出して答え、自分で振り返ります。録音や自動採点は行いません。", 15, SUB)
+    label(box, "左は1問、右は3問です。前日までの要練習の問いから優先します。", 15, SUB, pady=6)
     for key, (title, _) in TRACKS.items():
         row = frame(box, pady=8)
         button(row, title, lambda k=key: Interview(app, k), INK, GREEN)
@@ -115,6 +131,9 @@ class Interview:
         self.extra = monotonic()
         track(label(box, "", 16, bold=True), self.extra, 1)
         follow = self.q.why.split("。")[-1] if passed else "具体例を一つに絞り、誰の何が変わるか説明してください。"
+        if self.track == "english":
+            _, deep = ENGLISH[int(self.q.id.removeprefix("researchtalk"))-1]
+            follow = deep if passed else "Can you explain that again using one concrete example?"
         label(box, follow, 20, PURPLE, True, pady=12)
         button(frame(box, pady=8), "追加回答を終える", self.judge_follow)
 
