@@ -13,6 +13,12 @@ TRACKS = {
 }
 
 
+def related_note(db, key):
+    from kit.commands.oral import FIELDS
+    field = FIELDS[int(key.removeprefix("oral"))-1]
+    return draft(db, "default").get(field)
+
+
 def rows(db):
     db.execute("""CREATE TABLE IF NOT EXISTS interview_log(
         id INTEGER PRIMARY KEY, day TEXT, track TEXT, qid TEXT, passed INTEGER,
@@ -76,6 +82,11 @@ class Interview:
         box = self.screen("自己評価")
         label(box, self.q.answers[1], 17, PURPLE, True, pady=8)
         label(box, self.q.why.split("。")[0], 16)
+        with connect() as db:
+            note = related_note(db, self.q.id)
+        if note:
+            label(box, "研究計画メモ", 15, PURPLE, True, pady=(12, 4))
+            label(box, note, 16)
         row = frame(box, pady=10)
         button(row, "説明できた", lambda: self.rate(True))
         button(row, "要練習", lambda: self.rate(False))
