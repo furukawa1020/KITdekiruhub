@@ -1,0 +1,75 @@
+"""Spoken practice. Only self-ratings and timing are stored, never voice."""
+from datetime import date
+
+from kit.bank import lookup
+from kit.db import connect
+
+TRACKS = {"research": ("研究面接", ("oral2", "oral1", "oral3", "oral4", "oral7", "oral8"))}
+
+
+def rows(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS interview_log(
+        id INTEGER PRIMARY KEY, day TEXT, track TEXT, qid TEXT, passed INTEGER,
+        follow INTEGER, preparation INTEGER, speech INTEGER, extra INTEGER)""")
+    return db.execute("SELECT * FROM interview_log ORDER BY day,id").fetchall()
+
+
+def show(app):
+    from kit.desktop import frame, button, label, SUB, INK, GREEN
+    box = app.screen("科目を選ぶ", "模擬面接", "INTERVIEW")
+    label(box, "声に出して答え、自分で振り返ります。録音や自動採点は行いません。", 15, SUB)
+    for key, (title, _) in TRACKS.items():
+        row = frame(box, pady=8)
+        button(row, title, lambda k=key: Interview(app, k), INK, GREEN)
+    button(frame(box, pady=12), "今日の提案へ", app.home)
+
+
+class Interview:
+    def __init__(self, app, track, key=None):
+        self.app, self.track = app, track
+        self.title, pool = TRACKS[track]
+        self.q = lookup(key or pool[0])
+        self.finished = False
+        self.ask()
+
+    def screen(self, title):
+        from kit.desktop import label, SUB
+        box = self.app.screen("科目を選ぶ", title, "INTERVIEW    /    " + self.title)
+        self.app.busy = True
+        label(box, self.q.prompt, 21, bold=True, pady=(12, 10))
+        return box
+
+    def ask(self):
+        from kit.desktop import frame, button, label, SUB, INK, GREEN
+        box = self.screen("質問に答える")
+        label(box, "要点を整理してから声に出してみましょう。", 16, SUB)
+        button(frame(box, pady=10), "回答を終える", self.assess, INK, GREEN)
+
+    def assess(self):
+        from kit.desktop import frame, button, label, PURPLE
+        box = self.screen("自己評価")
+        label(box, self.q.answers[1], 17, PURPLE, True, pady=8)
+        label(box, self.q.why.split("。")[0], 16)
+        row = frame(box, pady=10)
+        button(row, "説明できた", lambda: self.rate(True))
+        button(row, "要練習", lambda: self.rate(False))
+
+    def rate(self, passed):
+        self.passed = passed
+        self.save()
+
+    def save(self):
+        if self.finished:
+            return
+        with connect() as db:
+            rows(db)
+            db.execute("""INSERT INTO interview_log(day,track,qid,passed)
+                          VALUES (?,?,?,?)""", (str(date.today()), self.track, self.q.id, self.passed))
+        self.finished = True
+        self.results()
+
+    def results(self):
+        from kit.desktop import frame, button, label
+        box = self.app.screen("学習記録", "面接の振り返り", "INTERVIEW")
+        label(box, "自己評価　" + ("説明できた" if self.passed else "要練習"), 17, bold=True)
+        button(frame(box, pady=10), "模擬面接に戻る", lambda: show(self.app))

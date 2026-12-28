@@ -1,0 +1,26 @@
+import os
+import unittest
+from kit.db import connect
+from kit.exam import interview
+from kit.history import history
+from tests.gui import Window
+
+
+@unittest.skipUnless(os.environ.get("DISPLAY") or os.name == "nt", "Tk display required")
+class InterviewUI(Window):
+    def speak(self):
+        self.click("回答を終える")
+
+    def complete(self):
+        self.click("説明できた")
+
+    def test_research(self):
+        self.click("模擬面接")
+        self.click("研究面接")
+        self.assertTrue(self.app.busy)
+        self.speak()
+        self.complete()
+        with connect() as db:
+            self.assertTrue(interview.rows(db)[0]["passed"])
+            self.assertFalse(history(db))
+        self.assertFalse(self.app.busy)
