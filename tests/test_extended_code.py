@@ -1,0 +1,31 @@
+from unittest import TestCase
+
+from kit.commands.codebook import CASES
+from kit.training.stress import extra
+from tests.test_taskbank import check_reference
+
+
+class Extended(TestCase):
+    def verify(self, key, source):
+        check_reference(self, key, source)
+        # Check more examples against the reference solution without altering the bank.
+        from kit.commands.judge import check
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"reference.py"
+            path.write_text(source, encoding="utf-8")
+            _, batch = extra(key, seed=981, count=6)
+            self.assertFalse(set(dict(batch)) & set(dict(CASES[key])))
+            for data, expected in batch:
+                self.assertIsNone(check(path, data, expected), (key, data))
+
+    def test_hash4(self):
+        self.verify("hash4", """last = {}
+best = None
+for i, x in enumerate(map(int, input().split())):
+    if x in last:
+        gap = i-last[x]
+        best = gap if best is None else min(gap, best)
+    last[x] = i
+print(-1 if best is None else best)""")
