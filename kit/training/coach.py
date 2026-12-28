@@ -1,5 +1,5 @@
 """Select one actionable drill without opening it or consuming a first look."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from kit.bank import bank
@@ -60,6 +60,17 @@ class Action:
     reason: str
 
 
+def short_reviews(db, day):
+    """Choose only the last result per drill, excluding today's attempts."""
+    lab.stats(db)
+    bugs = {r["topic"]: r["solved"] for r in db.execute(
+        "SELECT * FROM bug_log WHERE day<? ORDER BY day,id", (str(day),))}
+    reading = {r["qid"]: r["correct"] and r["supported"] for r in readlog.rows(db)
+               if r["day"] < str(day)}
+    return {"code": any(not v for k, v in bugs.items() if k in TASKS),
+            "english": any(not v for k, v in reading.items() if k in ITEMS)}
+
+
 def short_action(db, subject, day, group=None):
     if subject == "english":
         key = readlog.ordered(db, day)[0]
@@ -82,6 +93,7 @@ def choose(db, day, quick=False):
     items = bank()
     priority = review_queue(db, rows, day, items)
     due = schedule([r for r in rows if measured(r)])
+    retries = short_reviews(db, day)
     ranked = []
     for subject, share in weights.items():
         if not share or str(day) in days[subject]:
@@ -92,7 +104,7 @@ def choose(db, day, quick=False):
         review = queue or regular
         limit = 5 if quick else plan.minutes
         q = next((q for q in queue + regular if q.mins <= limit), None)
-        if quick or limit <= 5 or (review and not q):
+        if quick or limit <= 5 or (review and not q) or (retries[subject] and not queue):
             group = skill(review[0].id, subject) if review else None
             action = short_action(db, subject, day, group)
         elif q:
@@ -107,7 +119,9 @@ def choose(db, day, quick=False):
                 action = short_action(db, subject, day)
         # A missed review takes precedence over the remaining weekly target.
         gap = max(0, targets[subject] - len(days[subject]))
-        ranked.append(((not queue, not regular, -gap, -share), action))
+        if retries[subject] and not queue and action.kind in ("reading", "bug"):
+            action = replace(action, reason="前回の短い練習を再確認します。" + action.reason)
+        ranked.append(((not queue, not retries[subject], not regular, -gap, -share), action))
     return min(ranked, key=lambda pair: pair[0])[1] if ranked else None
 
 
@@ -142,7 +156,7 @@ def show(app, quick=False, saved=False):
         label(box, "今日の対象科目は練習済みです。お疲れさまでした。", 18, PURPLE, True, pady=10)
     rule(box)
     label(box, "直近7日の練習日と週間目標", 19, bold=True)
-    label(box, "提出した日を数えます。反例・根拠付き読解も含め、同じ科目は1日1回です。", 15, SUB, pady=6)
+    label(box, "反例・根拠付き読解を含め、科目ごとに1日1回数えます。", 15, SUB, pady=6)
     fields = {}
     for subject, title in TITLES.items():
         stamps = days[subject]

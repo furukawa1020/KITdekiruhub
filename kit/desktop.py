@@ -7,6 +7,8 @@ from tkinter import messagebox
 
 from kit.alerts import Alerts
 from kit.editor import Editor
+from kit.exam import panel as exercises
+from kit.exam.session import Practice
 from kit.training.session import Guided
 from kit.training.preferences import Plan, settings, save_plan
 from kit.training import hub, focus, pause, coach
@@ -165,8 +167,7 @@ class Desktop:
         label(box, f"残りの目安 {info['left']} 分      定期復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
               15, SUB)
         row = frame(box, pady=(18, 0))
-        from kit.exam import panel
-        button(row, "院試の数値演習", lambda: panel.show(self), INK, GREEN)
+        button(row, "院試の数値演習", lambda: exercises.show(self), INK, GREEN)
         button(row, "今日のコーチ", lambda: coach.show(self), PURPLE, "white")
         button(row, "読解3問", self.read_three)
         row = frame(box, pady=(8, 0))
@@ -198,7 +199,7 @@ class Desktop:
         button(row, "リスクの面接", lambda: self.begin(interpret("リスクの面接")))
         rule(box)
         label(box, "今の気分や、やりたいことは？", 18, bold=True)
-        label(box, "例　英語を10分　／　数学を1問　／　今日は疲れた", 14, SUB, pady=(4, 10))
+        label(box, "例　英語を10分　／　固有値　／　復旧曲線　／　今日は疲れた", 14, SUB, pady=(4, 10))
         row = frame(box)
         self.message = entry(row, expand=True, fill="x", padx=(0, 8))
         button(row, "これで始める", self.request, PURPLE, "white")
@@ -220,7 +221,12 @@ class Desktop:
         start_set(self)
 
     def request(self):
-        self.begin(interpret(self.message.get()))
+        from kit.exam.plan import match_topic
+        message = self.message.get()
+        key = match_topic(message)
+        if key:
+            return exercises.direct(self, key)
+        self.begin(interpret(message))
 
     def subjects(self):
         box = self.screen("科目を選ぶ", "何から始める？", "PRACTICE")
@@ -251,6 +257,8 @@ class Desktop:
 
     def end_session(self):
         from kit.training.wrap import show
+        if isinstance(self.session, Practice):
+            return exercises.recap(self)
         if self.session.total:
             show(self)
         else:
@@ -319,7 +327,12 @@ class Desktop:
             else:
                 self.hint_button = button(row, "ヒント", self.hint)
             self.stage = 0
-            button(row, "保留して次へ", self.next_question)
+            if isinstance(s, Practice):
+                if s.helped:
+                    label(box, "この問題は中断前にヒントを開いています。", 15, SUB)
+                button(row, "中断して保存", lambda: exercises.show(self))
+            else:
+                button(row, "保留して次へ", self.next_question)
         button(row, "終了", self.end_session)
 
     def rate(self):
@@ -329,6 +342,9 @@ class Desktop:
         from kit.training.hints import ladder
         steps = ladder(self.session.current)
         if self.stage < len(steps):
+            if isinstance(self.session, Practice):
+                with connect() as db:
+                    self.session.mark_hint(db)
             self.session.helped = True
             title, tip = steps[self.stage]
             label(self.hint_area, f"{title}　{tip}", 16, PURPLE, True, pady=5)
@@ -404,8 +420,7 @@ class Desktop:
                 label(box, transcript(q), 18)
         label(box, q.why, 18, pady=6)
         if q.id.startswith("v-x-"):
-            from kit.exam import panel
-            panel.feedback(self, box, q, answer)
+            exercises.feedback(self, box, q, answer)
         if q.subject in ("code", "english"):
             elapsed = s.elapsed
             outcome = "目安以内" if elapsed <= self.timebox * 60 else "目安を超過"
@@ -417,6 +432,12 @@ class Desktop:
         rule(box)
         label(box, f"次の復習は {when.month}月{when.day}日。今回の自力正解は {s.passed}/{s.total} 問です。")
         row = frame(box, pady=20)
+        if isinstance(s, Practice):
+            if s.total < len(s.items):
+                button(row, "次の問題へ", self.next_question, INK, GREEN)
+                button(row, "中断して保存", lambda: exercises.show(self))
+            button(row, "セットの結果", self.end_session)
+            return
         if not s.request.one and s.remaining > 0:
             button(row, "次へ  →", self.next_question, INK, GREEN)
             button(row, "今日はここまで", self.end_session)
@@ -489,6 +510,7 @@ class Desktop:
         from kit.training import reader
         button(row, "読解の答えと根拠", lambda: reader.report(self))
         button(row, "初回の通過と失点", lambda: proof.show(self))
+        button(row, "院試の記録", lambda: exercises.progress(self))
         rule(box)
         label(box, "各問題の直近の自力正解数  /  解いた問題数", 14, PURPLE, True)
         for key, (wins, seen) in stats(rows).items():

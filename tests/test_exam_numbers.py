@@ -8,7 +8,7 @@ import re
 
 from kit.bank import lookup
 from kit.exam import TOPICS, parse, question, worked
-from kit.exam.panel import fresh
+from kit.exam.plan import fresh
 from kit.grading import grade
 from kit.training.hints import ladder
 
