@@ -114,12 +114,15 @@ def reference(key, prompt):
         _, _, a, b, x, y = nums
         common, p = F(a,b), F(x,y)
         return 1-(1-common)*((1-p)**3+3*p*(1-p)**2)
+    if key == "singular":
+        a, b, c = nums
+        return b*F(c, a)
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 24)
+        self.assertEqual(len(TOPICS), 25)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):

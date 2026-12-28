@@ -73,3 +73,4 @@ def question(qid):
 
 # Registration order also determines the order of the subject browser.
 from . import maths, computing, risk
+from . import advanced
