@@ -157,6 +157,11 @@ def sample(key, r):
         return line(a), min((j-i for i, j in combinations(range(n), 2) if a[i] == a[j]), default=-1)
     if key == "prefix4":
         return line(a), min(range(1, n), key=lambda i: abs(sum(a[:i])-sum(a[i:])))
+    if key == "pointer4":
+        values = [abs(x) for x in a]
+        limit = abs(t)
+        return f"{limit}\n{line(values)}", sum(sum(values[i:j]) <= limit
+                for i, j in combinations(range(n+1), 2))
     raise KeyError(key)
 
 
