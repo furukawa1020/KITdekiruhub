@@ -191,6 +191,12 @@ def sample(key, r):
         return text+"\n"+other, cost(len(text), len(other))
     if key == "heap4":
         return f"{k}\n{line(a)}", line(sum(sorted(a[:i], reverse=True)[:k]) for i in range(1,n+1))
+    if key == "greedy4":
+        ranges = [(x, x+r.randrange(5)) for x in a]
+        points = sorted({hi for _, hi in ranges})
+        best = next(len(s) for s in subsets(points)
+                    if all(any(lo <= p <= hi for p in s) for lo, hi in ranges))
+        return "\n".join([str(n)]+[line(pair) for pair in ranges]), best
     raise KeyError(key)
 
 

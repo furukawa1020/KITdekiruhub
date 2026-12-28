@@ -126,3 +126,13 @@ for x in map(int,input().split()):
         total -= heappop(heap)
     ans.append(total)
 print(*ans)""")
+
+    def test_greedy4(self):
+        self.verify("greedy4", """ranges = [tuple(map(int,input().split())) for _ in range(int(input()))]
+last = None
+count = 0
+for a,b in sorted(ranges,key=lambda pair:pair[1]):
+    if last is None or last<a:
+        count += 1
+        last = b
+print(count)""")
