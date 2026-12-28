@@ -71,3 +71,15 @@ while hi-lo > 1:
     else:
         hi = d
 print(lo)""")
+
+    def test_stack4(self):
+        self.verify("stack4", """a = list(map(int, input().split()))
+stack = []
+best = 0
+for i, height in enumerate(a+[0]):
+    start = i
+    while stack and stack[-1][1] >= height:
+        start, old = stack.pop()
+        best = max(best, old*(i-start))
+    stack.append((start, height))
+print(best)""")
