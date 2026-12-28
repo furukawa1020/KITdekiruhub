@@ -40,3 +40,24 @@ class TimedUI(Window):
         self.click("全問を提出")
         self.assertIn(view.sheet.items[0].why, self.labels())
         self.assertNotIn(view.sheet.items[1].why, self.labels())
+
+    def test_timeout(self):
+        now = [0.0]
+        view = timed.Exam(self.app, "math", now=lambda: now[0])
+        q = view.sheet.items[0]
+        view.field.insert(0, q.answers[0])
+        now[0] = view.sheet.limit
+        view.field.insert("end", "9")
+        self.root.after(450, self.root.quit)
+        self.root.mainloop()
+        self.assertTrue(view.sheet.closed)
+        self.assertEqual(view.sheet.answers[0], q.answers[0])
+        self.assertEqual(view.sheet.score, 1)
+        self.assertFalse(self.errors)
+        other = timed.Exam(self.app, "risk", now=lambda: now[0])
+        self.app.home()
+        now[0] += 900
+        self.root.after(350, self.root.quit)
+        self.root.mainloop()
+        self.assertFalse(other.sheet.closed)
+        self.assertFalse(self.errors)
