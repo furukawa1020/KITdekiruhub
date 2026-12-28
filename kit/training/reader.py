@@ -16,6 +16,7 @@ def show(app):
     actions = frame(box, pady=8)
     button(actions, "記録を見る", lambda: report(app))
     button(actions, "次の1問", lambda: Reader(app, next_key))
+    button(actions, "読解3問", lambda: start_set(app))
     for key, item in ITEMS.items():
         if key.endswith("-1"):
             row = frame(box, pady=5)
@@ -25,13 +26,16 @@ def show(app):
 
 
 class Reader:
-    def __init__(self, app, key):
+    def __init__(self, app, key, remaining=(), completed=()):
+        self.remaining, self.completed = remaining, completed
         from kit.desktop import frame, button, label, face, INK, GREEN, SUB, PAPER
         self.app, self.key = app, key
         self.item = item = ITEMS[key]
         self.done = False
         box = app.screen("実装と英語", item.title, "READING    /    根拠付き読解")
         app.busy = True
+        if remaining or completed:
+            label(box, f"{len(completed)+1} / {len(completed)+len(remaining)+1} 問", 15, SUB)
         for i, line in enumerate(item.lines, 1):
             label(box, f"{i}.  {line}", 17, pady=3)
         label(box, item.prompt, 18, bold=True, pady=(14, 6))
@@ -84,7 +88,23 @@ class Reader:
         if not supported:
             label(box, "選んだ文　" + item.lines[line-1], 16)
             label(box, "正しい根拠の文で、設問の条件に対応する部分を探しましょう。", 15, PURPLE, pady=6)
-        button(frame(box, pady=12), "読解の一覧へ", lambda: show(self.app))
+        done = self.completed + ((self.key, self.result),)
+        row = frame(box, pady=12)
+        if self.remaining:
+            button(row, "次の文章へ", lambda: Reader(self.app, self.remaining[0], self.remaining[1:], done))
+        elif self.completed:
+            label(box, f"今回の{len(done)}問　両方正解 {sum(all(pair) for _, pair in done)}問", 18, bold=True)
+            for key, (right, cited) in done:
+                label(box, f"{ITEMS[key].title}　答え {'○' if right else '×'}　根拠 {'○' if cited else '×'}", 16)
+        button(row, "読解の一覧へ", lambda: show(self.app))
+        from . import coach
+        button(row, "今日のコーチ", lambda: coach.show(self.app))
+
+
+def start_set(app):
+    with connect() as db:
+        keys = readlog.trio(db)
+    return Reader(app, keys[0], keys[1:])
 
 
 def report(app):

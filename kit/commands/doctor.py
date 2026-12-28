@@ -9,6 +9,30 @@ from .codebook import CASES
 from .subjects import SUBJECTS
 
 
+def training_checks():
+    from kit.training.bugs import TASKS, check
+    from kit.training.reading import ITEMS
+    from kit.training.stress import extra
+    examples = {
+        "scan": ("-1", "-1"), "hash": ("2 2 2", "3"), "prefix": ("1 1 2", "2"),
+        "binary": ("1 1", "0"), "dp": ("4 2 3", "3"), "heap": ("0 1 1 2", "1"),
+        "window": ("abba", "2"), "paths": ("4 2 3 3 4 4 2", "0"),
+    }
+    if set(examples) != set(TASKS) or not all(check(k, *v).solved for k, v in examples.items()):
+        raise ValueError("反例教材の出力を確認してください。")
+    if len({item.topic for item in ITEMS.values()}) < 3:
+        raise ValueError("読解3問に必要な文章が足りません。")
+    for key, item in ITEMS.items():
+        if (not all(item.grade(item.answer, item.citation)) or len(set(item.choices)) != 3
+                or len(item.feedback) != 3 or not all(item.feedback)):
+            raise ValueError("読解の選択肢と根拠を確認してください " + key)
+    for key, cases in CASES.items():
+        _, batch = extra(key, seed=724, count=2)
+        if len(set(dict(batch)) - set(dict(cases))) != 2 or any(not output for _, output in batch):
+            raise ValueError("追加ケースを確認してください " + key)
+    return f"反例 {len(TASKS)}問 ｜ 根拠付き読解 {len(ITEMS)}問 ｜ 追加ケース生成 {len(CASES)}課題"
+
+
 def checks():
     from kit.training.mini import Paper
     from kit.training.skills import by_skill
@@ -38,6 +62,7 @@ def checks():
         f"標準教材 {len(items)}問 ｜ 個人教材 {len(bank())-len(items)}問",
         f"実装 {len(CASES)}課題 ｜ {sum(map(len, CASES.values()))}テストケース",
         f"英語 {english}問 ｜ 聞き取り {len(skills['listen'])}問 ｜ 書き取り {len(skills['dict'])}問",
+        training_checks(),
         f"音声エンジン候補　{voice}",
         f"保存先　{home().resolve()}",
     ]

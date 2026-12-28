@@ -69,6 +69,9 @@ class Exercise:
                 task, caption = related(db, self.key)
             button(frame(self.notes), f"{caption}　約{task.mins}分",
                    lambda: self.app.single(task, "反例から実装へ"))
+        from kit.desktop import frame, button
+        from . import coach
+        button(frame(self.notes, pady=6), "今日のコーチ", lambda: coach.show(self.app))
         self.app.root.update_idletasks()
         self.app.canvas.yview_moveto(1)
 

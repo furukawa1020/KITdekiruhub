@@ -36,3 +36,13 @@ def breakdown(db):
               for r in rows(db) if r["qid"] in ITEMS}
     retry = [key for key in ordered(db) if key in latest and not all(latest[key])]
     return Counter(latest.values()), retry
+
+
+def trio(db, day=None):
+    """Each passage appears at most once, even when both questions are due."""
+    topics = {}
+    for key in ordered(db, day):
+        topics.setdefault(ITEMS[key].topic, key)
+        if len(topics) == 3:
+            break
+    return tuple(topics.values())
