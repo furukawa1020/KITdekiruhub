@@ -3,6 +3,9 @@ from datetime import date
 
 from kit.db import connect
 
+CAUSES = ("未選択", "知識不足", "方針", "計算", "読み違い", "時間不足", "その他")
+
+
 
 def records(db, school=None):
     db.execute("""CREATE TABLE IF NOT EXISTS papers(
@@ -10,13 +13,17 @@ def records(db, school=None):
     columns = {r[1] for r in db.execute("PRAGMA table_info(papers)")}
     if "minutes" not in columns:
         db.execute("ALTER TABLE papers ADD COLUMN minutes INTEGER")
+    if "cause" not in columns:
+        db.execute("ALTER TABLE papers ADD COLUMN cause TEXT")
+    if "memo" not in columns:
+        db.execute("ALTER TABLE papers ADD COLUMN memo TEXT")
     if school is None:
         return db.execute("SELECT rowid AS id,* FROM papers ORDER BY rowid").fetchall()
     return db.execute("SELECT rowid AS id,* FROM papers WHERE school=? ORDER BY rowid",
                       (school,)).fetchall()
 
 
-def save(db, school, year, task, score, maximum, day=None, minutes=""):
+def save(db, school, year, task, score, maximum, day=None, minutes="", cause="未選択", memo=""):
     school, year, task = (value.strip() for value in (school, year, task))
     if not school or not year or not task:
         raise ValueError("大学・年度・大問を入力してください。")
@@ -29,10 +36,12 @@ def save(db, school, year, task, score, maximum, day=None, minutes=""):
     minutes = str(minutes).strip()
     if minutes and (not minutes.isdecimal() or len(minutes) > 4 or not 1 <= int(minutes) <= 1440):
         raise ValueError("所要時間は1〜1440分の整数か空欄にしてください。")
+    if cause not in CAUSES or len(memo) > 500:
+        raise ValueError("原因を選択し、メモは500文字以内で入力してください。")
     records(db, school)
-    return db.execute("""INSERT INTO papers(school,year,task,score,maximum,day,minutes)
-        VALUES(?,?,?,?,?,?,?)""", (school, year, task, score, maximum, str(day or date.today()),
-                                  int(minutes) if minutes else None)).lastrowid
+    return db.execute("""INSERT INTO papers(school,year,task,score,maximum,day,minutes,cause,memo)
+        VALUES(?,?,?,?,?,?,?,?,?)""", (school, year, task, score, maximum, str(day or date.today()),
+                                  int(minutes) if minutes else None, cause, memo.strip())).lastrowid
 
 
 def latest(rows):
@@ -67,13 +76,22 @@ def show(app, school="", retry=None):
     timing = frame(box, pady=4)
     duration = entry(timing, width=6)
     label(timing, " 分　所要時間（任意）", 14, SUB, padx=8)
+    from tkinter import ttk
+    detail = frame(box, pady=4)
+    label(detail, "失点原因", 14, SUB, side="left", padx=(0, 5))
+    cause = ttk.Combobox(detail, state="readonly", values=CAUSES, width=10)
+    cause.current(0)
+    cause.pack(side="left")
+    label(box, "次に試すこと（任意）", 14, SUB, pady=3)
+    memo = entry(frame(box), fill="x", expand=True)
     note = label(box, "", 15, PURPLE)
 
     def submit():
         value = name.get().strip()
         try:
             with connect() as db:
-                save(db, value, *(w.get() for w in fields), minutes=duration.get())
+                save(db, value, *(w.get() for w in fields), minutes=duration.get(),
+                     cause=cause.get(), memo=memo.get())
         except ValueError as exc:
             note.configure(text=str(exc))
             return
@@ -120,3 +138,7 @@ def timeline(app, item):
         label(box, f"{i}回目　{r['day']}　{r['score']}/{r['maximum']} 点　{rate:.1%}", 17, bold=True, pady=(10, 2))
         label(box, diff, 15, PURPLE)
         label(box, f"所要時間 {r['minutes']}分" if r["minutes"] else "所要時間 未記録", 15, SUB)
+        if r["cause"] and r["cause"] != CAUSES[0]:
+            label(box, "失点原因　" + r["cause"], 15, PURPLE)
+        if r["memo"]:
+            label(box, "次に試すこと　" + r["memo"], 16)
