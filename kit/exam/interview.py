@@ -3,7 +3,7 @@ from datetime import date
 from time import monotonic
 
 from kit.training.clock import track
-
+from kit.commands.research import QUESTIONS, draft
 from kit.bank import lookup
 from kit.db import connect
 
@@ -28,6 +28,7 @@ def show(app):
         row = frame(box, pady=8)
         button(row, title, lambda k=key: Interview(app, k), INK, GREEN)
         button(row, title + " 3問", lambda k=key: Interview(app, k, count=3))
+    button(frame(box, pady=6), "研究計画メモ", lambda: notes(app))
     button(frame(box, pady=12), "今日の提案へ", app.home)
 
 
@@ -132,3 +133,44 @@ class Interview:
         label(box, "自己評価　" + ("説明できた" if self.passed else "要練習"), 17, bold=True)
         label(box, "追加質問　" + ("説明できた" if self.follow else "要練習"), 17)
         button(frame(box, pady=10), "模擬面接に戻る", lambda: show(self.app))
+
+
+def notes(app):
+    from kit.desktop import frame, button, label, PURPLE, SUB
+    with connect() as db:
+        entries = draft(db, "default")
+    box = app.screen("科目を選ぶ", "研究計画メモ", "INTERVIEW")
+    label(box, "標準の研究計画（default）を編集します。メモはこの端末に保存します。", 15, SUB)
+    button(frame(box, pady=8), "模擬面接に戻る", lambda: show(app))
+    for key, question in QUESTIONS.items():
+        button(frame(box, pady=(8, 0)), question, lambda k=key: edit(app, k)).configure(
+            wraplength=415, justify="left")
+        label(box, entries.get(key, "未記入"), 15, PURPLE, pady=4)
+
+
+def edit(app, key):
+    import tkinter as tk
+    from kit.desktop import frame, button, label, face, SUB, GREEN, INK
+    box = app.screen("科目を選ぶ", "メモを編集", "INTERVIEW")
+    app.busy = True
+    label(box, QUESTIONS[key], 18, bold=True, pady=8)
+    field = tk.Text(box, wrap="char", height=7, width=32, font=face(17), undo=True)
+    field.pack(fill="x")
+    with connect() as db:
+        field.insert("1.0", draft(db, "default").get(key, ""))
+    field.focus_set()
+    note = label(box, "空欄のまま保存しても元の内容は消えません。", 15, SUB, pady=6)
+
+    def save():
+        body = field.get("1.0", "end-1c").strip()
+        if not body:
+            note.config(text="メモを入力してください。")
+            return
+        with connect() as db:
+            db.execute("INSERT OR REPLACE INTO drafts(name,field,body) VALUES(?,?,?)",
+                       ("default", key, body))
+        notes(app)
+
+    row = frame(box, pady=10)
+    button(row, "メモを保存", save, INK, GREEN)
+    button(row, "変更をやめる", lambda: notes(app))

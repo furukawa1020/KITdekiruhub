@@ -69,3 +69,16 @@ class InterviewUI(Window):
         self.assertIn("説明できた数　主質問 3/3　追加質問 3/3", self.labels())
         with connect() as db:
             self.assertEqual(len({r["qid"] for r in interview.rows(db)}), 3)
+
+    def test_edit(self):
+        from tests.test_daily_coach import widgets
+        self.click("模擬面接")
+        self.click("研究計画メモ")
+        self.click(interview.QUESTIONS["fit"])
+        self.click("メモを保存")
+        self.assertIn("メモを入力してください。", self.labels())
+        field = next(w for w in widgets(self.app.body) if w.winfo_class() == "Text")
+        field.insert("1.0", "接点\n評価")
+        self.click("メモを保存")
+        self.assertIn("接点\n評価", self.labels())
+        self.assertIn("接点\n評価", self.cli("research"))
