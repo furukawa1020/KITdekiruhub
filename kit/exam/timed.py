@@ -10,6 +10,7 @@ from . import TOPICS, question, worked
 from .plan import fresh
 
 FORMATS = {
+    "risk": ("リスク評価", 12, ("risk",)*3),
     "info": ("情報基礎", 15, ("logic", "trace", "algo", "systems")),
     "math": ("数学", 15, ("linear", "analysis", "prob")),
 }
@@ -18,8 +19,10 @@ FORMATS = {
 def select(db, kind):
     rows = history(db)
     result = []
-    for subject in FORMATS[kind][2]:
+    for index, subject in enumerate(FORMATS[kind][2]):
         keys = [k for k, t in TOPICS.items() if t.subject == subject]
+        if kind == "risk":
+            keys = keys[index:index+1]
         for key in keys:
             q = fresh(key, rows)
             if q:
@@ -68,7 +71,8 @@ def menu(app):
     for key, (title, minutes, subjects) in FORMATS.items():
         row = frame(box, pady=(15, 3))
         button(row, f"{title}　{minutes}分・{len(subjects)}問", lambda k=key: Exam(app, k), INK, GREEN)
-        label(box, "　".join(SUBJECTS[s] for s in subjects), 15, SUB)
+        topics = ["損失", "復旧", "冗長系"] if key == "risk" else [SUBJECTS[s] for s in subjects]
+        label(box, "　".join(topics), 15, SUB)
     button(frame(box, pady=14), "数値演習に戻る", lambda: panel.show(app))
 
 
