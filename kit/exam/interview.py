@@ -26,6 +26,20 @@ def rows(db):
     return db.execute("SELECT * FROM interview_log ORDER BY day,id").fetchall()
 
 
+def order(db, group, day):
+    latest = {r["qid"]: r for r in rows(db) if r["track"] == group and r["day"] <= str(day)}
+
+    def rank(key):
+        r = latest.get(key)
+        if r is None:
+            return 1, "", 0
+        if r["day"] == str(day):
+            return 3, r["day"], r["id"]
+        return (2 if r["passed"] and r["follow"] else 0), r["day"], r["id"]
+
+    return sorted(TRACKS[group][1], key=rank)
+
+
 def show(app):
     from kit.desktop import frame, button, label, SUB, INK, GREEN
     box = app.screen("科目を選ぶ", "模擬面接", "INTERVIEW")
@@ -41,8 +55,9 @@ def show(app):
 class Interview:
     def __init__(self, app, track, key=None, count=1):
         self.app, self.track = app, track
-        self.title, pool = TRACKS[track]
-        self.order = [key] if key else list(pool[:count])
+        self.title = TRACKS[track][0]
+        with connect() as db:
+            self.order = [key] if key else order(db, track, date.today())[:count]
         self.completed = []
         self.next_question()
 

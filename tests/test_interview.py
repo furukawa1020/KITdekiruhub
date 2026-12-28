@@ -91,3 +91,14 @@ class InterviewUI(Window):
         self.speak()
         self.assertIn("説明前は隠す", self.labels())
         self.assertNotIn("無関係なメモ", self.labels())
+
+    def test_later(self):
+        from datetime import date, timedelta
+        interview.Interview(self.app, "research")
+        self.speak()
+        self.click("説明できた")
+        self.click("追加回答を終える")
+        self.click("追加は要練習")
+        with connect() as db:
+            self.assertNotEqual(interview.order(db, "research", date.today())[0], "oral2")
+            self.assertEqual(interview.order(db, "research", date.today()+timedelta(days=1))[0], "oral2")
