@@ -223,6 +223,9 @@ class Exam:
             verdict = "未提出" if passed is None else "正解" if passed else "誤答"
             label(box, f"{i+1}　{SUBJECTS[q.subject]}　{verdict}", 17, PURPLE, True)
             label(box, q.prompt, 16, pady=5)
+            if not passed:
+                button(frame(box, pady=6), f"問{i+1}を白紙から解く",
+                       lambda item=q: self.app.single(item, "院試模試から練習"))
             if passed is None:
                 continue
             label(box, f"あなたの解答　{s.answers[i]}　　正答　{q.answers[0]}", 16, bold=True)
