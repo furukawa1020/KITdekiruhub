@@ -55,3 +55,15 @@ def chain(r):
         f"u={a}t+{b} と置くと df/du={k}u^{k-1}、du/dt={a}。",
         f"u={u} を代入し df/dt=(df/du)(du/dt)={outer}×{a}={a*outer}。",
         ((outer, "内側の一次式の微分を掛けましょう。"),))
+
+
+@topic("triangle", "analysis", "三角形の二重積分", 5, "重積分")
+def triangle(r):
+    a,b,h = (r.randint(2,9) for _ in range(3))
+    value = F((a+b)*h**3, 6)
+    return Worked(
+        f"x≥0、y≥0、x+y≤{h} の領域で {a}x+{b}y を面積積分した値は？",
+        value, "x を固定すると、y の上限は斜辺で決まります。",
+        f"y を0から {h}−x まで動かすと {a}x({h}−x)+{b}({h}−x)²/2。",
+        f"x を0から {h} まで積分すると両項の寄与は各係数に {h}³/6 を掛けたもの。和は {value}。",
+        ((3*value, "領域は正方形の半分です。y の上限は x によって変わります。"),))

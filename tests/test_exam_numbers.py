@@ -129,12 +129,16 @@ def reference(key, prompt):
     if key == "chain":
         a,b,k,x = nums
         return sum(comb(k,i)*a**i*b**(k-i)*i*x**(i-1) for i in range(1,k+1))
+    if key == "triangle":
+        _,_,h,a,b = nums
+        # Integral of an affine function equals area times value at the centroid.
+        return F(h*h,2)*(a+b)*F(h,3)
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 28)
+        self.assertEqual(len(TOPICS), 29)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
