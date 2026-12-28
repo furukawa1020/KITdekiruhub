@@ -55,3 +55,12 @@ class Papers(Window):
         with connect() as db:
             self.assertEqual(len(papers.records(db)), 2)
         self.assertIn("A　2024　2/2 点　100.0%", self.labels())
+
+    def test_timeline(self):
+        self.cli("papers", "A", "2024", "Q1", "1", "2")
+        self.cli("papers", "A", "2024", "Q1", "3", "4")
+        papers.show(self.app)
+        self.click("得点の推移")
+        self.assertIn("初回比 +25.0ポイント", self.labels())
+        self.click("過去問に戻る")
+        self.assertEqual(self.entries()[0].get(), "A")
