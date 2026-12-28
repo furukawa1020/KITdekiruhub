@@ -390,3 +390,27 @@ passage("shuttle", "運行の一時変更", (
          '技術者の役割は復旧作業です。',
      )),
 ))
+
+
+passage("pilot", "試験導入の解釈", (
+    'We compared two teams during a four-week trial of a scheduling tool.',
+    'The team leads chose whether to adopt the tool before the trial began.',
+    'The team using it finished more tasks on time.',
+    'Because the teams also differed in staffing, the improvement cannot be attributed to the tool alone.',
+    'A larger study is planned.',
+), (
+    ('How were the teams assigned?',
+     ('By drawing lots', 'By a decision made by their leaders', 'By the number of completed tasks'), 'B', 2,
+     (
+         '無作為な割り付けとは書かれていません。',
+         'chose whether to adopt が導入の判断主体を示します。',
+         '完了した仕事の数は導入後の比較項目です。',
+     )),
+    ('Why is the causal conclusion limited?',
+     ('The tool was never used.', 'Neither team completed any tasks.', 'Staffing differed between teams.'), 'C', 4,
+     (
+         'ツールを使ったチームがあります。',
+         '期限内の完了件数を比較しています。',
+         'because が人員の違いという別の説明を導きます。',
+     )),
+))
