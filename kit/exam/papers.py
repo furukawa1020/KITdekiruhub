@@ -28,6 +28,19 @@ def save(db, school, year, task, score, maximum, day=None):
         VALUES(?,?,?,?,?,?)""", (school, year, task, score, maximum, str(day or date.today()))).lastrowid
 
 
+def latest(rows):
+    return {(r["school"], r["year"], r["task"]): r for r in rows}
+
+
+def annual(rows):
+    totals = {}
+    for (school, year, _), row in latest(rows).items():
+        key = school, year
+        score, possible = totals.get(key, (0, 0))
+        totals[key] = score+row["score"], possible+row["maximum"]
+    return totals
+
+
 def show(app, school=""):
     from kit.desktop import frame, button, label, entry, INK, GREEN, SUB, PURPLE
     box = app.screen("学習記録", "過去問の記録", "PAST PAPERS")
@@ -64,6 +77,11 @@ def show(app, school=""):
         for value in names:
             b = button(frame(box, pady=2), value, lambda n=value: show(app, n))
             b.configure(wraplength=405, anchor="w", justify="left")
-    for item in reversed(rows):
+    if rows:
+        label(box, "年度別の合計　各大問の直近の得点", 17, bold=True, pady=10)
+        for (school_name, year), (score, maximum) in sorted(annual(rows).items(), reverse=True):
+            label(box, f"{school_name}　{year}　{score}/{maximum} 点　{score/maximum:.1%}", 16, PURPLE)
+        label(box, "大問別の最新記録", 17, bold=True, pady=10)
+    for item in sorted(latest(rows).values(), key=lambda r: r["score"]/r["maximum"]):
         label(box, f"{item['school']}　{item['year']}　{item['task']}　{item['score']}/{item['maximum']} 点",
               16, bold=True, pady=(10, 4))

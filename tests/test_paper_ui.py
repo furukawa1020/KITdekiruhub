@@ -34,3 +34,13 @@ class Papers(Window):
         self.assertNotIn("B　2024　Q1　2/2 点", self.labels())
         self.click("C")
         self.assertEqual(self.entries()[0].get(), "C")
+
+    def test_totals(self):
+        with connect() as db:
+            papers.save(db, "A", "2025", "1", 1, 3)
+            papers.save(db, "A", "2025", "1", 4, 5)
+            papers.save(db, "A", "2025", "2", 1, 15)
+            papers.save(db, "B", "2025", "2", 4, 4)
+        papers.show(self.app)
+        self.assertIn("A　2025　5/20 点　25.0%", self.labels())
+        self.assertIn("B　2025　4/4 点　100.0%", self.labels())
