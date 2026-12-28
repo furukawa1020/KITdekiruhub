@@ -1,11 +1,12 @@
 """Practice under a single clock. No hints or solutions before hand-in."""
+from datetime import date
 from time import monotonic
 import tkinter as tk
 
 from kit.commands.subjects import SUBJECTS
 from kit.db import connect
 from kit.grading import grade
-from kit.history import history
+from kit.history import history, insert_attempt
 from kit.training.clock import display
 from . import TOPICS, question, worked
 from .plan import fresh
@@ -34,6 +35,13 @@ def select(db, kind):
     return result
 
 
+def exams(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS numeric_exams(
+        id INTEGER PRIMARY KEY, day TEXT, kind TEXT, score INTEGER, total INTEGER,
+        submitted INTEGER, seconds INTEGER)""")
+    return db.execute("SELECT * FROM numeric_exams ORDER BY id").fetchall()
+
+
 class Sheet:
     def __init__(self, db, kind, now=monotonic):
         self.kind, self.clock = kind, now
@@ -44,7 +52,13 @@ class Sheet:
         self.index = 0
         self.flags = set()
         self.closed = False
-        self.started = now()
+        self.started = self.entered = now()
+        self.times = [0.0]*len(self.items)
+
+    def account(self):
+        stamp = min(self.clock(), self.started+self.limit)
+        self.times[self.index] += max(0, stamp-self.entered)
+        self.entered = stamp
 
     def left(self):
         return self.limit-(self.clock()-self.started)
@@ -56,10 +70,22 @@ class Sheet:
     def finish(self):
         if self.closed:
             raise ValueError("この模試は採点済みです。")
-        self.closed = True
+        self.account()
         self.results = [grade(q, raw) if raw.strip() else None
                         for q, raw in zip(self.items, self.answers)]
         self.score = self.results.count(True)
+        today = date.today()
+        with connect() as db:
+            history(db)
+            exams(db)
+            db.execute("""INSERT INTO numeric_exams(day,kind,score,total,submitted,seconds)
+                          VALUES(?,?,?,?,?,?)""",
+                       (str(today), self.kind, self.score, len(self.items),
+                        len(self.items)-self.results.count(None), int(sum(self.times))))
+            for q, status, seconds in zip(self.items, self.results, self.times):
+                if status is not None:
+                    insert_attempt(db, q, status, False, seconds, "exam/numeric/"+self.kind, today)
+        self.closed = True
         return self.score
 
 
@@ -148,6 +174,7 @@ class Exam:
         timer.job = timer.after(250, self.tick, timer)
 
     def goto(self, index):
+        self.sheet.account()
         self.sheet.index = index
         self.show()
 
@@ -159,6 +186,7 @@ class Exam:
         score = s.finish()
         box = self.app.screen("学習記録", f"{s.title}　{score} / {len(s.items)} 問正解", "RESULTS")
         label(box, f"未提出 {s.results.count(None)}問", 16, SUB)
+        label(box, "解答した問題を復習予定に反映しました。未提出は模試の得点にだけ含めます。", 15, SUB)
         button(frame(box, pady=10), "模試一覧へ", lambda: menu(self.app))
         for i, (q, passed) in enumerate(zip(s.items, s.results)):
             rule(box)

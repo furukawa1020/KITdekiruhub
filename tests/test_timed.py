@@ -88,3 +88,26 @@ class TimedUI(Window):
         self.assertEqual(view.sheet.flags, {3})
         self.click("★問4")
         self.assertEqual(view.sheet.index, 3)
+
+    def test_atomic_grading(self):
+        from unittest.mock import patch
+        now = [0]
+        view = timed.Exam(self.app, "math", now=lambda: now[0])
+        view.field.insert(0, view.sheet.items[0].answers[0])
+        now[0] += 14
+        self.click("次の設問")
+        view.field.insert(0, "-999999")
+        now[0] += 7
+        self.click("次の設問")
+        with patch("kit.exam.timed.insert_attempt", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+            view.sheet.finish()
+        with connect() as db:
+            self.assertFalse(timed.exams(db))
+            self.assertFalse(timed.history(db))
+        view.finish()
+        view.finish()
+        with self.assertRaises(ValueError):
+            view.sheet.finish()
+        with connect() as db:
+            self.assertEqual([(r["ok"],r["seconds"]) for r in timed.history(db)], [(1,14),(0,7)])
+            self.assertEqual([(r["score"],r["total"],r["submitted"]) for r in timed.exams(db)], [(1,3,2)])
