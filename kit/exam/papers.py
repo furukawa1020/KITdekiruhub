@@ -1,5 +1,5 @@
 """A desktop log for practice papers. The same rows are visible from the CLI."""
-from datetime import date
+from datetime import date, timedelta
 
 from kit.db import connect
 
@@ -57,6 +57,33 @@ def annual(rows):
     return totals
 
 
+def next_date(row):
+    ratio = row["score"]/row["maximum"]
+    gap = 1 if ratio < .5 else 3 if ratio < .8 else 7
+    return date.fromisoformat(row["day"]) + timedelta(days=gap)
+
+
+def due(rows, day):
+    known = latest(r for r in rows if r["day"] <= str(day))
+    return sorted((r for r in known.values() if next_date(r) <= day),
+                  key=lambda r: (next_date(r), r["score"]/r["maximum"]))
+
+
+def review(app, school=""):
+    from kit.desktop import button, frame, label, PURPLE, SUB
+    with connect() as db:
+        queue = due(records(db, school or None), date.today())
+    box = app.screen("学習記録", f"過去問の復習　{len(queue)}件", "PAST PAPERS")
+    label(box, "前回50％未満は翌日、50〜80％未満は3日後、80％以上は7日後が目安です。", 15, SUB)
+    button(frame(box, pady=8), "過去問に戻る", lambda: show(app, school))
+    for item in queue:
+        label(box, f"{item['school']}　{item['year']}　{item['task']}", 18, bold=True, pady=(12, 3))
+        label(box, f"前回 {item['score']}/{item['maximum']} 点　復習日 {next_date(item)}", 15, PURPLE)
+        if item["memo"]:
+            label(box, "次に試すこと　" + item["memo"], 16)
+        button(frame(box, pady=5), "解き直しを記録", lambda r=item: show(app, r["school"], r))
+
+
 def show(app, school="", retry=None):
     from kit.desktop import frame, button, label, entry, INK, GREEN, SUB, PURPLE
     box = app.screen("学習記録", "過去問の記録", "PAST PAPERS")
@@ -105,6 +132,8 @@ def show(app, school="", retry=None):
     with connect() as db:
         rows = records(db, school or None)
         names = dict.fromkeys([s for s, _ in active(db)] + [r["school"] for r in records(db)])
+    queue = due(rows, date.today())
+    button(frame(box, pady=5), f"過去問の復習　{len(queue)}件", lambda: review(app, school))
     if names:
         label(box, "大学を選択", 15, SUB, pady=5)
         for value in names:
@@ -118,6 +147,7 @@ def show(app, school="", retry=None):
     for item in sorted(latest(rows).values(), key=lambda r: r["score"]/r["maximum"]):
         label(box, f"{item['school']}　{item['year']}　{item['task']}　{item['score']}/{item['maximum']} 点",
               16, bold=True, pady=(10, 4))
+        label(box, f"次の復習　{next_date(item)}", 14, SUB)
         controls = frame(box)
         button(controls, "解き直しを記録", lambda r=item: show(app, r["school"], r))
         button(controls, "得点の推移", lambda r=item: timeline(app, r))

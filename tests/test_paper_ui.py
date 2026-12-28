@@ -86,3 +86,14 @@ class Papers(Window):
         self.click("得点の推移")
         self.assertIn("失点原因　計算", self.labels())
         self.assertIn("次に試すこと　検算する", self.labels())
+
+    def test_due_dates(self):
+        from datetime import date, timedelta
+        start = date(2030, 1, 1)
+        with connect() as db:
+            for value in [4, 5, 8]:
+                papers.save(db, "A", "25", str(value), value, 10, day=start)
+            papers.save(db, "A", "25", "4", 10, 10, day=start+timedelta(days=2))
+            rows = papers.records(db)
+        for n, expected in [(1, ["4"]), (2, []), (3, ["5"]), (7, ["5", "8"])]:
+            self.assertEqual([r["task"] for r in papers.due(rows, start+timedelta(days=n))], expected)
