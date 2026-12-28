@@ -121,12 +121,17 @@ def reference(key, prompt):
         a, b, c, d = nums
         # Project directly onto the perpendicular vector (b, -a).
         return F(b*(b*c-a*d), a*a+b*b)
+    if key == "fit":
+        points = list(zip(nums[::2], nums[1::2]))
+        def error(t):
+            return sum((y-t*x)**2 for x,y in points)
+        return F(error(-1)-error(1), 2*(error(-1)+error(1)-2*error(0)))
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 26)
+        self.assertEqual(len(TOPICS), 27)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
