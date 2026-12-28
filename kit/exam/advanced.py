@@ -42,3 +42,16 @@ def fit(r):
         f"Σ(y−ax)² を a で微分し、0と置くと aΣx²=Σxy={dot}。",
         f"Σx²=1+4+9=14。二次の係数は正なので a={F(dot,14)} で最小です。",
         ((F(sum(y), 6), "縦座標の合計と横座標の合計の比ではなく、Σxy を Σx² で割ります。"),))
+
+
+@topic("chain", "analysis", "連鎖律", 3, "合成関数")
+def chain(r):
+    a,b,k,x = (r.randint(2,5) for _ in range(4))
+    u = a*x+b
+    outer = k*u**(k-1)
+    return Worked(
+        f"f(t)=({a}t+{b})^{k} の t={x} における微分係数は？",
+        a*outer, "括弧を一つの変数とみなして微分し、その中身も微分します。",
+        f"u={a}t+{b} と置くと df/du={k}u^{k-1}、du/dt={a}。",
+        f"u={u} を代入し df/dt=(df/du)(du/dt)={outer}×{a}={a*outer}。",
+        ((outer, "内側の一次式の微分を掛けましょう。"),))
