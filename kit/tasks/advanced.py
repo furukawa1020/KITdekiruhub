@@ -72,3 +72,11 @@ CASES["greedy4"] = [
     ('3\n1 9\n2 3\n4 5', '2'),
     ('3\n2 2\n2 2\n2 2', '1'),
 ]
+
+CASES["string4"] = [
+    ('ababa\naba', '2'),
+    ('aaaa\naa', '3'),
+    ('a\naa', '0'),
+    ('q\nq', '1'),
+    ('abc\nx', '0'),
+]
