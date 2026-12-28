@@ -83,3 +83,23 @@ for i, height in enumerate(a+[0]):
         best = max(best, old*(i-start))
     stack.append((start, height))
 print(best)""")
+
+    def test_paths4(self):
+        self.verify("paths4", """from collections import deque
+n,m = map(int,input().split())
+queue = deque(map(int,input().split()))
+edges = [[] for _ in range(n+1)]
+d = [-1]*(n+1)
+for v in queue:
+    d[v] = 0
+for _ in range(m):
+    a,b = map(int,input().split())
+    edges[a].append(b)
+    edges[b].append(a)
+while queue:
+    v = queue.popleft()
+    for u in edges[v]:
+        if d[u] == -1:
+            d[u] = d[v]+1
+            queue.append(u)
+print(*d[1:])""")

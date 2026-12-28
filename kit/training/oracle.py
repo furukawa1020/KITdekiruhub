@@ -171,6 +171,15 @@ def sample(key, r):
     if key == "stack4":
         heights = [abs(x) for x in a]
         return line(heights), max(min(heights[i:j])*(j-i) for i, j in combinations(range(n+1), 2))
+    if key == "paths4":
+        edges = [e for e in combinations(range(n), 2) if r.random() < .4]
+        sources = sorted(r.sample(range(n), k))
+        dist = [0 if i in sources else n for i in range(n)]
+        for _ in range(n-1):
+            for u, v in edges:
+                dist[u], dist[v] = min(dist[u], dist[v]+1), min(dist[v], dist[u]+1)
+        data = [f"{n} {len(edges)}", line(i+1 for i in sources)]
+        return "\n".join(data+[f"{u+1} {v+1}" for u, v in edges]), line(-1 if d == n else d for d in dist)
     raise KeyError(key)
 
 
