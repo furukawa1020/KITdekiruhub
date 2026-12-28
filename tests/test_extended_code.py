@@ -41,3 +41,15 @@ for i, x in enumerate(a[:-1], 1):
     if best is None or candidate < best:
         best = candidate
 print(best[1])""")
+
+    def test_pointer4(self):
+        self.verify("pointer4", """k = int(input())
+a = list(map(int,input().split()))
+left = total = result = 0
+for i, x in enumerate(a):
+    total += x
+    while total > k:
+        total -= a[left]
+        left += 1
+    result += i-left+1
+print(result)""")
