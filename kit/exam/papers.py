@@ -41,7 +41,7 @@ def annual(rows):
     return totals
 
 
-def show(app, school=""):
+def show(app, school="", retry=None):
     from kit.desktop import frame, button, label, entry, INK, GREEN, SUB, PURPLE
     box = app.screen("学習記録", "過去問の記録", "PAST PAPERS")
     label(box, "手元の過去問を採点したら、大問ごとに記録します。", 15, SUB)
@@ -52,6 +52,11 @@ def show(app, school=""):
     for title, width in (("年度", 6), ("大問", 8), ("得点", 5), ("満点", 5)):
         label(row, title, 14, SUB, side="left", padx=(0, 3))
         fields.append(entry(row, "", width=width, padx=(0, 8)))
+    if retry:
+        for w, key in zip(fields, ("year", "task", "score", "maximum")):
+            if key != "score":
+                w.insert(0, str(retry[key]))
+        fields[2].focus_set()
     note = label(box, "", 15, PURPLE)
 
     def submit():
@@ -85,3 +90,5 @@ def show(app, school=""):
     for item in sorted(latest(rows).values(), key=lambda r: r["score"]/r["maximum"]):
         label(box, f"{item['school']}　{item['year']}　{item['task']}　{item['score']}/{item['maximum']} 点",
               16, bold=True, pady=(10, 4))
+        controls = frame(box)
+        button(controls, "解き直しを記録", lambda r=item: show(app, r["school"], r))

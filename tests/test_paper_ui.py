@@ -44,3 +44,14 @@ class Papers(Window):
         papers.show(self.app)
         self.assertIn("A　2025　5/20 点　25.0%", self.labels())
         self.assertIn("B　2025　4/4 点　100.0%", self.labels())
+
+    def test_retake(self):
+        self.cli("papers", "A", "2024", "Q1", "1", "2")
+        papers.show(self.app)
+        self.click("解き直しを記録")
+        self.assertEqual([w.get() for w in self.entries()][:5], ["A", "2024", "Q1", "", "2"])
+        self.entries()[3].insert(0, "2")
+        self.click("得点を記録")
+        with connect() as db:
+            self.assertEqual(len(papers.records(db)), 2)
+        self.assertIn("A　2024　2/2 点　100.0%", self.labels())
