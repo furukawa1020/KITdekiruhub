@@ -197,6 +197,9 @@ def sample(key, r):
         best = next(len(s) for s in subsets(points)
                     if all(any(lo <= p <= hi for p in s) for lo, hi in ranges))
         return "\n".join([str(n)]+[line(pair) for pair in ranges]), best
+    if key == "string4":
+        needle = text[:k] if r.random() < .6 else "".join(r.choices("abcde", k=k))
+        return text+"\n"+needle, sum(text[i:i+k] == needle for i in range(n-k+1))
     raise KeyError(key)
 
 

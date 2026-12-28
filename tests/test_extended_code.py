@@ -136,3 +136,7 @@ for a,b in sorted(ranges,key=lambda pair:pair[1]):
         count += 1
         last = b
 print(count)""")
+
+    def test_string4(self):
+        self.verify("string4", """s,t = input(),input()
+print(sum(s.startswith(t,i) for i in range(len(s))))""")
