@@ -180,6 +180,15 @@ def sample(key, r):
                 dist[u], dist[v] = min(dist[u], dist[v]+1), min(dist[v], dist[u]+1)
         data = [f"{n} {len(edges)}", line(i+1 for i in sources)]
         return "\n".join(data+[f"{u+1} {v+1}" for u, v in edges]), line(-1 if d == n else d for d in dist)
+    if key == "dp4":
+        other = "".join(r.choices("abcde", k=k))
+        @lru_cache(None)
+        def cost(i, j):
+            if not i or not j:
+                return i+j
+            return min(cost(i-1, j)+1, cost(i, j-1)+1,
+                       cost(i-1, j-1)+(text[i-1] != other[j-1]))
+        return text+"\n"+other, cost(len(text), len(other))
     raise KeyError(key)
 
 

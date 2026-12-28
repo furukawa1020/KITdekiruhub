@@ -103,3 +103,13 @@ while queue:
             d[u] = d[v]+1
             queue.append(u)
 print(*d[1:])""")
+
+    def test_dp4(self):
+        self.verify("dp4", """a,b = input(),input()
+old = list(range(len(b)+1))
+for i,x in enumerate(a,1):
+    row = [i]
+    for j,y in enumerate(b,1):
+        row.append(min(old[j]+1,row[-1]+1,old[j-1]+(x!=y)))
+    old = row
+print(old[-1])""")
