@@ -56,6 +56,9 @@ class Reading(TestCase):
     def test_calibrate(self):
         self.verify("calibrate", "A2", "B4")
 
+    def test_shuttle(self):
+        self.verify("shuttle", "C2", "A4")
+
 
 from tests.base import Case
 
