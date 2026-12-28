@@ -13,6 +13,8 @@ class InterviewUI(Window):
 
     def complete(self):
         self.click("説明できた")
+        self.click("追加回答を終える")
+        self.click("追加も説明できた")
 
     def test_research(self):
         self.click("模擬面接")
@@ -34,3 +36,14 @@ class InterviewUI(Window):
         self.complete()
         with connect() as db:
             self.assertEqual(interview.rows(db)[0]["track"], "risk")
+
+    def test_follow(self):
+        view = interview.Interview(self.app, "risk")
+        self.speak()
+        self.click("要練習")
+        self.assertTrue(any("具体例を一つ" in text for text in self.labels()))
+        self.click("追加回答を終える")
+        self.click("追加も説明できた")
+        view.save(False)
+        with connect() as db:
+            self.assertEqual([(r["passed"], r["follow"]) for r in interview.rows(db)], [(0,1)])
