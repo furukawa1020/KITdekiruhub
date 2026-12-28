@@ -64,3 +64,15 @@ class Papers(Window):
         self.assertIn("初回比 +25.0ポイント", self.labels())
         self.click("過去問に戻る")
         self.assertEqual(self.entries()[0].get(), "A")
+
+    def test_old_scores_and_time(self):
+        self.cli("papers", "A", "2025", "2", "1", "3")
+        with connect() as db:
+            papers.save(db, "A", "2025", "2", 2, 3, minutes="18")
+            with self.assertRaises(ValueError):
+                papers.save(db, "A", "2025", "2", 3, 3, minutes="-1")
+        self.cli("papers", "A", "2025", "2", "3", "3")
+        papers.show(self.app)
+        self.click("得点の推移")
+        self.assertIn("所要時間 18分", self.labels())
+        self.assertEqual(self.labels().count("所要時間 未記録"), 2)

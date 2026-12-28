@@ -14,7 +14,7 @@ def run(args):
             score, maximum = int(raw), int(total)
             if not 0 <= score <= maximum or not 1 <= maximum <= 100000:
                 raise ValueError("0〜満点の得点と正の満点を入力してください")
-            db.execute("INSERT INTO papers VALUES(?,?,?,?,?,?)",
+            db.execute("INSERT INTO papers(school,year,task,score,maximum,day) VALUES(?,?,?,?,?,?)",
                        (args.school, year, task, score, maximum, str(date.today())))
         latest = {}
         for r in db.execute("SELECT * FROM papers WHERE school=? ORDER BY rowid", (args.school,)):
