@@ -44,6 +44,9 @@ class Reading(TestCase):
     def test_revision(self):
         self.verify("revision", "C3", "A4")
 
+    def test_equipment(self):
+        self.verify("equipment", "C2", "A4")
+
 
 from tests.base import Case
 

@@ -270,3 +270,27 @@ passage("revision", "2通の連絡", (
          'must still は引き続き必要という意味です。',
      )),
 ))
+
+
+passage("equipment", "機器の予約", (
+    'The imaging room is available to all lab members on weekdays.',
+    'Students collecting data for a thesis have priority on Monday mornings.',
+    'New users must attend a safety briefing before making a reservation.',
+    'Visitors may observe a session only when accompanied by a trained member.',
+    'To cancel a booking, contact the lab office by email.',
+), (
+    ('Who has first choice of a Monday morning slot?',
+     ('Visiting researchers', 'Every new user', 'Students gathering thesis data'), 'C', 2,
+     (
+         '見学の条件と予約の優先順位は別です。',
+         '初回利用者には講習が必要です。優先権については述べていません。',
+         'first choice は have priority の言い換えです。',
+     )),
+    ('When can a visitor watch a session?',
+     ('When a trained member is present with them', 'After emailing a cancellation', 'On any weekday without a host'), 'A', 4,
+     (
+         'accompanied by は「同伴されて」の意味です。',
+         'メールが必要なのは予約を取り消すときです。',
+         'all lab members に訪問者は含まれません。',
+     )),
+))
