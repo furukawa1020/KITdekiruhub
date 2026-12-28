@@ -53,3 +53,21 @@ for i, x in enumerate(a):
         left += 1
     result += i-left+1
 print(result)""")
+
+    def test_binary4(self):
+        self.verify("binary4", """k = int(input())
+a = sorted(map(int, input().split()))
+lo, hi = 0, a[-1]-a[0]+1
+while hi-lo > 1:
+    d = (lo+hi)//2
+    last = a[0]
+    count = 1
+    for x in a[1:]:
+        if x-last >= d:
+            last = x
+            count += 1
+    if count >= k:
+        lo = d
+    else:
+        hi = d
+print(lo)""")
