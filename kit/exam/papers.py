@@ -53,8 +53,17 @@ def show(app, school=""):
 
     actions = frame(box, pady=5)
     button(actions, "得点を記録", submit, INK, GREEN)
+    button(actions, "大学で絞る", lambda: show(app, name.get().strip()))
+    button(actions, "全大学", lambda: show(app))
+    from kit.commands.targets import active
     with connect() as db:
         rows = records(db, school or None)
+        names = dict.fromkeys([s for s, _ in active(db)] + [r["school"] for r in records(db)])
+    if names:
+        label(box, "大学を選択", 15, SUB, pady=5)
+        for value in names:
+            b = button(frame(box, pady=2), value, lambda n=value: show(app, n))
+            b.configure(wraplength=405, anchor="w", justify="left")
     for item in reversed(rows):
         label(box, f"{item['school']}　{item['year']}　{item['task']}　{item['score']}/{item['maximum']} 点",
               16, bold=True, pady=(10, 4))

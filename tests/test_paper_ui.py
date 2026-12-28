@@ -23,3 +23,14 @@ class Papers(Window):
         self.entries()[3].insert(0, "4")
         self.click("得点を記録")
         self.assertIn("4/5", self.cli("papers", "A"))
+
+    def test_school(self):
+        self.cli("papers", "A", "2024", "Q1", "1", "2")
+        self.cli("papers", "B", "2024", "Q1", "2", "2")
+        self.cli("target", "C")
+        papers.show(self.app)
+        self.click("A")
+        self.assertIn("A　2024　Q1　1/2 点", self.labels())
+        self.assertNotIn("B　2024　Q1　2/2 点", self.labels())
+        self.click("C")
+        self.assertEqual(self.entries()[0].get(), "C")
