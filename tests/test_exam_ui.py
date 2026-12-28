@@ -47,7 +47,7 @@ class PracticeUI(Case):
                 self.click("採点する")
                 self.assertIn("正解です。", self.labels())
         with connect() as db:
-            self.assertEqual(len(history(db)), 24)
+            self.assertEqual(len(history(db)), len(TOPICS))
 
     def test_hints_and_retry(self):
         self.click("院試の数値演習")
