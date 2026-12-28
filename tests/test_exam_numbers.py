@@ -117,12 +117,16 @@ def reference(key, prompt):
     if key == "singular":
         a, b, c = nums
         return b*F(c, a)
+    if key == "orthogonal":
+        a, b, c, d = nums
+        # Project directly onto the perpendicular vector (b, -a).
+        return F(b*(b*c-a*d), a*a+b*b)
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 25)
+        self.assertEqual(len(TOPICS), 26)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
