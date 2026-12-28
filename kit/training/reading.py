@@ -462,3 +462,27 @@ passage("migration", "サービス移行", (
          'must が再ログインを必要な手順として示します。',
      )),
 ))
+
+
+passage("seminar", "発表順の変更", (
+    'Original notice: The seminar is set for Wednesday at 3 p.m. in Hall B.',
+    'Original notice: The robotics talk will precede the design talk.',
+    'Update: The date and room are unchanged, but we will start at 4 p.m.',
+    'Update: The design team will now present first because of a travel delay.',
+    'Each speaker still has fifteen minutes.',
+), (
+    ('When will the revised seminar start?',
+     ('Wednesday at 4 p.m.', 'Thursday at 4 p.m.', 'Wednesday at 3 p.m.'), 'A', 3,
+     (
+         '日付はそのままで開始時刻が4時に変わります。',
+         'the date ... unchanged は日付を変えていないことを示します。',
+         '3時は変更前の予定です。',
+     )),
+    ('Which group goes first under the new plan?',
+     ('The robotics team', 'The design team', 'The travel office'), 'B', 4,
+     (
+         'precede は変更前の順序です。',
+         'now present first が更新後の先頭を示します。',
+         '移動の遅れは順序変更の理由です。',
+     )),
+))
