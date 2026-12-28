@@ -68,6 +68,9 @@ class Reading(TestCase):
     def test_migration(self):
         self.verify("migration", "B2", "C4")
 
+    def test_seminar(self):
+        self.verify("seminar", "A3", "B4")
+
 
 from tests.base import Case
 
