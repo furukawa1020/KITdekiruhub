@@ -66,6 +66,18 @@ class Daily(Case):
             save_plan(db, Plan(5, 100))
             self.assertEqual(coach.choose(db, self.day).kind, "bug")
 
+    def test_short_retry_next_day(self):
+        with connect() as db:
+            readlog.save(db, "scope-1", (True, False), self.day)
+            tomorrow = self.day + timedelta(days=1)
+            retry = coach.choose(db, tomorrow)
+            self.assertEqual((retry.kind, retry.key), ("reading", "scope-1"))
+            readlog.save(db, "scope-1", (True, True), tomorrow)
+            lab.save(db, "hash", check("hash", "1 1", "1"), tomorrow)
+            self.assertEqual(coach.choose(db, tomorrow+timedelta(days=1)).key, "hash")
+            lab.save(db, "hash", check("hash", "2 2 2", "3"), tomorrow)
+            self.assertEqual(coach.choose(db, tomorrow+timedelta(days=1)).kind, "blind")
+
     def test_trio(self):
         with connect() as db:
             for key in ("scope-1", "scope-2", "contrast-1"):

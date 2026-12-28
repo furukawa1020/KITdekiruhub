@@ -75,3 +75,46 @@ class PracticeUI(Case):
         self.assertEqual(original, self.app.session.current)
         with connect() as db:
             self.assertEqual(history(db)[0]["helped"], 1)
+
+    def test_preview_resume_recap(self):
+        from kit.exam.session import pending
+        from datetime import date
+        self.click("院試の数値演習")
+        self.click("10分")
+        with connect() as db:
+            self.assertFalse(pending(db, date.today()))
+            self.assertFalse(history(db))
+        self.assertFalse(any("v-x-" in text for text in self.labels()))
+        self.click("選び直す")
+        self.click("10分")
+        self.click("このセットを始める")
+        s = self.app.session
+        self.app.answer.insert(0,s.current.answers[0])
+        self.click("採点する")
+        self.click("次の問題へ")
+        q = s.current
+        self.click("ヒント")
+        self.click("中断して保存")
+        self.click(f"続きから　10分セット #{s.run}　残り{len(s.items)-1}問")
+        self.assertEqual(self.app.session.current, q)
+        self.assertTrue(self.app.session.helped)
+        self.app.answer.insert(0,q.answers[0])
+        self.click("採点する")
+        self.click("次の問題へ")
+        self.app.answer.insert(0,"-98765")
+        self.click("採点する")
+        self.click("セットの結果")
+        self.assertIn("自力正解 1問　支援ありで正解 1問　誤答 1問", self.labels())
+        self.click("白紙から解き直す")
+        self.assertEqual(self.app.session.current,q)
+        self.assertEqual(self.app.answer.get(), "")
+        self.app.progress()
+        self.click("院試の記録")
+        self.assertTrue(any("応用 未測定" in text for text in self.labels()))
+        self.click("復習問題を開く")
+        self.assertTrue(self.app.session.current.id.startswith("v-x-"))
+
+    def test_direct_from_home(self):
+        self.app.message.insert(0, "復旧曲線を1問")
+        self.click("これで始める")
+        self.assertTrue(self.app.session.current.id.startswith("v-x-recovery-"))
