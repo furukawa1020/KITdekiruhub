@@ -172,6 +172,8 @@ class Desktop:
         button(row, "院試の数値演習", lambda: exercises.show(self), INK, GREEN)
         button(row, "今日のコーチ", lambda: coach.show(self), PURPLE, "white")
         button(row, "読解3問", self.read_three)
+        from kit.exam import interview
+        button(row, "模擬面接", lambda: interview.show(self))
         row = frame(box, pady=(8, 0))
         button(row, f"実装と英語  {drill.minutes}分", self.train, INK, GREEN)
         button(row, "初回チェック", lambda: self.train("diagnosis", 12))
