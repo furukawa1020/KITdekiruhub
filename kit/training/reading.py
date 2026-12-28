@@ -294,3 +294,27 @@ passage("equipment", "機器の予約", (
          'all lab members に訪問者は含まれません。',
      )),
 ))
+
+
+passage("withdraw", "研究参加の取りやめ", (
+    'We invite you to take part in a six-week diary study.',
+    'You may leave the study at any point without giving a reason.',
+    'If you leave, we will delete your identifiable diary entries within ten days.',
+    'Group averages that have already been published will remain unchanged.',
+    'You may still request a copy of the final report by email.',
+), (
+    ('What will be removed after someone withdraws?',
+     ('The final report', 'Diary entries linked to that person', 'All results from the study'), 'B', 3,
+     (
+         '最終報告は希望すれば受け取れます。',
+         'identifiable は個人と結び付けられるという意味です。',
+         '削除の範囲は本人の記録に限定されています。',
+     )),
+    ('Which information will stay as it is?',
+     ('Published group averages', 'The departing participant’s identifiable entries', 'Only unpublished averages'), 'A', 4,
+     (
+         'remain unchanged は変更されないという意味です。',
+         '本人と結び付く日誌は削除の対象です。',
+         'already been published は公表済みという条件です。',
+     )),
+))
