@@ -50,6 +50,9 @@ class Reading(TestCase):
     def test_withdraw(self):
         self.verify("withdraw", "B3", "A4")
 
+    def test_scores(self):
+        self.verify("scores", "B2", "C3")
+
 
 from tests.base import Case
 
