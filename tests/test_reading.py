@@ -71,6 +71,9 @@ class Reading(TestCase):
     def test_seminar(self):
         self.verify("seminar", "A3", "B4")
 
+    def test_response(self):
+        self.verify("response", "B1", "A4")
+
 
 from tests.base import Case
 
