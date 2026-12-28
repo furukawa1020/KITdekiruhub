@@ -162,6 +162,12 @@ def sample(key, r):
         limit = abs(t)
         return f"{limit}\n{line(values)}", sum(sum(values[i:j]) <= limit
                 for i, j in combinations(range(n+1), 2))
+    if key == "binary4":
+        points = r.sample(range(-15, 16), n)
+        count = r.randint(2, n)
+        best = max(min(abs(x-y) for x, y in combinations(chosen, 2))
+                   for chosen in combinations(points, count))
+        return f"{count}\n{line(points)}", best
     raise KeyError(key)
 
 
