@@ -168,6 +168,9 @@ def sample(key, r):
         best = max(min(abs(x-y) for x, y in combinations(chosen, 2))
                    for chosen in combinations(points, count))
         return f"{count}\n{line(points)}", best
+    if key == "stack4":
+        heights = [abs(x) for x in a]
+        return line(heights), max(min(heights[i:j])*(j-i) for i, j in combinations(range(n+1), 2))
     raise KeyError(key)
 
 
