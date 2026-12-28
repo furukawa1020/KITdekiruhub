@@ -59,3 +59,13 @@ class InterviewUI(Window):
         with connect() as db:
             r = interview.rows(db)[0]
             self.assertEqual((r["preparation"], r["speech"], r["extra"]), (12,40,17))
+
+    def test_three(self):
+        self.click("模擬面接")
+        self.click("研究面接 3問")
+        for _ in range(3):
+            self.speak()
+            self.complete()
+        self.assertIn("説明できた数　主質問 3/3　追加質問 3/3", self.labels())
+        with connect() as db:
+            self.assertEqual(len({r["qid"] for r in interview.rows(db)}), 3)
