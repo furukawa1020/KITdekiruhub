@@ -65,6 +65,9 @@ class Reading(TestCase):
     def test_stock(self):
         self.verify("stock", "C2", "A5")
 
+    def test_migration(self):
+        self.verify("migration", "B2", "C4")
+
 
 from tests.base import Case
 
