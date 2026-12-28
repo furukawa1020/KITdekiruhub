@@ -100,12 +100,25 @@ class Exam:
         self.value = tk.StringVar(self.app.root, value=s.answers[i])
         self.field = entry(row, fill="x", expand=True)
         self.field.configure(textvariable=self.value)
-        self.value.trace_add("write", lambda *_: s.edit(self.value.get()))
+        filled = label(box, "", 15, SUB, pady=6)
+
+        def changed(*_):
+            s.edit(self.value.get())
+            count = sum(bool(x.strip()) for x in s.answers)
+            filled.config(text=f"解答済み {count} / {len(s.items)} 問")
+
+        self.value.trace_add("write", changed)
+        changed()
         self.field.focus_set()
         row = frame(box, pady=12)
+        if i:
+            button(row, "前の設問", lambda: self.goto(i-1))
         if i+1 < len(s.items):
             button(row, "次の設問", lambda: self.goto(i+1), INK, GREEN)
         button(row, "全問を提出", self.finish)
+        nav = frame(box, pady=5)
+        for index in range(len(s.items)):
+            button(nav, f"問{index+1}", lambda j=index: self.goto(j))
         timer.bind("<Destroy>", lambda event: self.stop(timer))
         self.tick(timer)
 
