@@ -155,6 +155,8 @@ def sample(key, r):
         return text, "".join(c+str(len(list(run))) for c, run in groupby(text))
     if key == "hash4":
         return line(a), min((j-i for i, j in combinations(range(n), 2) if a[i] == a[j]), default=-1)
+    if key == "prefix4":
+        return line(a), min(range(1, n), key=lambda i: abs(sum(a[:i])-sum(a[i:])))
     raise KeyError(key)
 
 

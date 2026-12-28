@@ -29,3 +29,15 @@ for i, x in enumerate(map(int, input().split())):
         best = gap if best is None else min(gap, best)
     last[x] = i
 print(-1 if best is None else best)""")
+
+    def test_prefix4(self):
+        self.verify("prefix4", """a = list(map(int, input().split()))
+total = sum(a)
+left = 0
+best = None
+for i, x in enumerate(a[:-1], 1):
+    left += x
+    candidate = (abs(total-2*left), i)
+    if best is None or candidate < best:
+        best = candidate
+print(best[1])""")
