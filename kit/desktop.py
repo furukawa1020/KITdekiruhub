@@ -518,7 +518,10 @@ class Desktop:
         button(row, "初回の通過と失点", lambda: proof.show(self))
         button(row, "院試の記録", lambda: exercises.progress(self))
         from kit.exam import papers
-        button(frame(box, pady=(8, 0)), "過去問の記録", lambda: papers.show(self))
+        from kit.exam import interview
+        row = frame(box, pady=(8, 0))
+        button(row, "過去問の記録", lambda: papers.show(self))
+        button(row, "面接の記録", lambda: interview.log(self))
         rule(box)
         label(box, "各問題の直近の自力正解数  /  解いた問題数", 14, PURPLE, True)
         for key, (wins, seen) in stats(rows).items():

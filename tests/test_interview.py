@@ -102,3 +102,13 @@ class InterviewUI(Window):
         with connect() as db:
             self.assertNotEqual(interview.order(db, "research", date.today())[0], "oral2")
             self.assertEqual(interview.order(db, "research", date.today()+timedelta(days=1))[0], "oral2")
+
+    def test_retry(self):
+        interview.Interview(self.app, "risk", key="oral11")
+        self.speak()
+        self.complete()
+        self.app.progress()
+        self.click("面接の記録")
+        self.click("この問いに再挑戦")
+        self.assertIn(interview.lookup("oral11").prompt, self.labels())
+        self.assertTrue(self.app.busy)

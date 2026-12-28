@@ -48,7 +48,9 @@ def show(app):
         row = frame(box, pady=8)
         button(row, title, lambda k=key: Interview(app, k), INK, GREEN)
         button(row, title + " 3問", lambda k=key: Interview(app, k, count=3))
-    button(frame(box, pady=6), "研究計画メモ", lambda: notes(app))
+    row = frame(box, pady=6)
+    button(row, "研究計画メモ", lambda: notes(app))
+    button(row, "面接の記録", lambda: log(app))
     button(frame(box, pady=12), "今日の提案へ", app.home)
 
 
@@ -200,3 +202,25 @@ def edit(app, key):
     row = frame(box, pady=10)
     button(row, "メモを保存", save, INK, GREEN)
     button(row, "変更をやめる", lambda: notes(app))
+
+
+def log(app):
+    from kit.desktop import frame, button, label, SUB, PURPLE, rule
+    with connect() as db:
+        attempts = rows(db)
+    box = app.screen("学習記録", "面接の記録", "INTERVIEW")
+    button(frame(box, pady=8), "模擬面接に戻る", lambda: show(app))
+    if not attempts:
+        label(box, "主質問と追加質問に答えると、自己評価と時間が残ります。", 15, SUB)
+    stamp = None
+    for r in reversed(attempts):
+        if stamp != r["day"]:
+            stamp = r["day"]
+            rule(box)
+            label(box, stamp, 18, PURPLE, True)
+        q = lookup(r["qid"])
+        label(box, f"{TRACKS[r['track']][0]}　{q.prompt}", 16, bold=True, pady=(12, 5))
+        label(box, f"準備 {r['preparation']}秒　主質問 {r['speech']}秒 {'○' if r['passed'] else '×'}　"
+                   f"追加 {r['extra']}秒 {'○' if r['follow'] else '×'}", 15, SUB)
+        button(frame(box, pady=3), "この問いに再挑戦",
+               lambda row=r: Interview(app, row["track"], key=row["qid"]))
