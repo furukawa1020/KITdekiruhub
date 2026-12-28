@@ -126,12 +126,15 @@ def reference(key, prompt):
         def error(t):
             return sum((y-t*x)**2 for x,y in points)
         return F(error(-1)-error(1), 2*(error(-1)+error(1)-2*error(0)))
+    if key == "chain":
+        a,b,k,x = nums
+        return sum(comb(k,i)*a**i*b**(k-i)*i*x**(i-1) for i in range(1,k+1))
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 27)
+        self.assertEqual(len(TOPICS), 28)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
