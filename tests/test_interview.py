@@ -82,3 +82,12 @@ class InterviewUI(Window):
         self.click("メモを保存")
         self.assertIn("接点\n評価", self.labels())
         self.assertIn("接点\n評価", self.cli("research"))
+
+    def test_no_early_notes(self):
+        self.cli("research", "fit", answers=["説明前は隠す"])
+        self.cli("research", "why", answers=["無関係なメモ"])
+        interview.Interview(self.app, "research", key="oral1")
+        self.assertNotIn("説明前は隠す", self.labels())
+        self.speak()
+        self.assertIn("説明前は隠す", self.labels())
+        self.assertNotIn("無関係なメモ", self.labels())
