@@ -111,3 +111,21 @@ class TimedUI(Window):
         with connect() as db:
             self.assertEqual([(r["ok"],r["seconds"]) for r in timed.history(db)], [(1,14),(0,7)])
             self.assertEqual([(r["score"],r["total"],r["submitted"]) for r in timed.exams(db)], [(1,3,2)])
+
+    def test_exposure(self):
+        from datetime import date, timedelta
+        from kit.history import record
+        from kit.exam import parse
+        view = timed.Exam(self.app, "risk")
+        first = view.sheet.items
+        self.app.home()
+        with connect() as db:
+            new = timed.select(db, "risk")
+            self.assertNotEqual(first[0].prompt, new[0].prompt)
+            self.assertEqual(first[1], new[1])
+            self.assertFalse(timed.history(db))
+            old = timed.question("v-x-power-0")
+            record(db, old, False, day=date.today()-timedelta(days=1))
+            q = timed.select(db, "math")[0]
+            self.assertEqual(parse(q.id)[0], "power")
+            self.assertNotEqual(q.prompt, old.prompt)
