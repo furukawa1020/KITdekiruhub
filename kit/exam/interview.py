@@ -58,16 +58,29 @@ class Interview:
         button(row, "要練習", lambda: self.rate(False))
 
     def rate(self, passed):
+        from kit.desktop import frame, label, button, PURPLE
         self.passed = passed
-        self.save()
+        box = self.screen("追加質問")
+        follow = self.q.why.split("。")[-1] if passed else "具体例を一つに絞り、誰の何が変わるか説明してください。"
+        label(box, follow, 20, PURPLE, True, pady=12)
+        button(frame(box, pady=8), "追加回答を終える", self.judge_follow)
 
-    def save(self):
+    def judge_follow(self):
+        from kit.desktop import frame, label, button
+        box = self.screen("追加質問の自己評価")
+        label(box, "具体例とその理由を説明できましたか？", 17)
+        row = frame(box, pady=10)
+        button(row, "追加も説明できた", lambda: self.save(True))
+        button(row, "追加は要練習", lambda: self.save(False))
+
+    def save(self, follow):
         if self.finished:
             return
         with connect() as db:
             rows(db)
-            db.execute("""INSERT INTO interview_log(day,track,qid,passed)
-                          VALUES (?,?,?,?)""", (str(date.today()), self.track, self.q.id, self.passed))
+            db.execute("""INSERT INTO interview_log(day,track,qid,passed,follow)
+                          VALUES (?,?,?,?,?)""", (str(date.today()), self.track, self.q.id, self.passed, follow))
+        self.follow = follow
         self.finished = True
         self.results()
 
@@ -75,4 +88,5 @@ class Interview:
         from kit.desktop import frame, button, label
         box = self.app.screen("学習記録", "面接の振り返り", "INTERVIEW")
         label(box, "自己評価　" + ("説明できた" if self.passed else "要練習"), 17, bold=True)
+        label(box, "追加質問　" + ("説明できた" if self.follow else "要練習"), 17)
         button(frame(box, pady=10), "模擬面接に戻る", lambda: show(self.app))
