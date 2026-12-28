@@ -97,3 +97,10 @@ class Papers(Window):
             rows = papers.records(db)
         for n, expected in [(1, ["4"]), (2, []), (3, ["5"]), (7, ["5", "8"])]:
             self.assertEqual([r["task"] for r in papers.due(rows, start+timedelta(days=n))], expected)
+
+    def test_subject(self):
+        with connect() as db:
+            papers.save(db, "A", "2025", "2", 3, 8, subject="risk")
+        papers.show(self.app)
+        self.click("リスク評価を練習")
+        self.assertIn("リスク評価", self.labels())

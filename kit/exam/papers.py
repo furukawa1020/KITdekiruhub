@@ -2,6 +2,11 @@
 from datetime import date, timedelta
 
 from kit.db import connect
+from kit.commands.subjects import SUBJECTS
+from . import TOPICS
+
+SUBJECT_MAP = {"未指定": ""}
+SUBJECT_MAP.update({SUBJECTS[t.subject]: t.subject for t in TOPICS.values()})
 
 CAUSES = ("未選択", "知識不足", "方針", "計算", "読み違い", "時間不足", "その他")
 
@@ -17,13 +22,16 @@ def records(db, school=None):
         db.execute("ALTER TABLE papers ADD COLUMN cause TEXT")
     if "memo" not in columns:
         db.execute("ALTER TABLE papers ADD COLUMN memo TEXT")
+    if "subject" not in columns:
+        db.execute("ALTER TABLE papers ADD COLUMN subject TEXT")
     if school is None:
         return db.execute("SELECT rowid AS id,* FROM papers ORDER BY rowid").fetchall()
     return db.execute("SELECT rowid AS id,* FROM papers WHERE school=? ORDER BY rowid",
                       (school,)).fetchall()
 
 
-def save(db, school, year, task, score, maximum, day=None, minutes="", cause="未選択", memo=""):
+def save(db, school, year, task, score, maximum, day=None, minutes="",
+         cause="未選択", memo="", subject=""):
     school, year, task = (value.strip() for value in (school, year, task))
     if not school or not year or not task:
         raise ValueError("大学・年度・大問を入力してください。")
@@ -36,12 +44,14 @@ def save(db, school, year, task, score, maximum, day=None, minutes="", cause="�
     minutes = str(minutes).strip()
     if minutes and (not minutes.isdecimal() or len(minutes) > 4 or not 1 <= int(minutes) <= 1440):
         raise ValueError("所要時間は1〜1440分の整数か空欄にしてください。")
+    if subject not in SUBJECT_MAP.values():
+        raise ValueError("関連する数値演習の科目を確認してください。")
     if cause not in CAUSES or len(memo) > 500:
         raise ValueError("原因を選択し、メモは500文字以内で入力してください。")
     records(db, school)
-    return db.execute("""INSERT INTO papers(school,year,task,score,maximum,day,minutes,cause,memo)
-        VALUES(?,?,?,?,?,?,?,?,?)""", (school, year, task, score, maximum, str(day or date.today()),
-                                  int(minutes) if minutes else None, cause, memo.strip())).lastrowid
+    return db.execute("""INSERT INTO papers(school,year,task,score,maximum,day,minutes,cause,memo,subject)
+        VALUES(?,?,?,?,?,?,?,?,?,?)""", (school, year, task, score, maximum, str(day or date.today()),
+                                  int(minutes) if minutes else None, cause, memo.strip(), subject)).lastrowid
 
 
 def latest(rows):
@@ -109,6 +119,10 @@ def show(app, school="", retry=None):
     cause = ttk.Combobox(detail, state="readonly", values=CAUSES, width=10)
     cause.current(0)
     cause.pack(side="left")
+    label(detail, "関連科目", 14, SUB, side="left", padx=(10, 5))
+    subject = ttk.Combobox(detail, state="readonly", values=list(SUBJECT_MAP), width=19)
+    subject.set(SUBJECTS.get(retry["subject"], "未指定") if retry else "未指定")
+    subject.pack(side="left")
     label(box, "次に試すこと（任意）", 14, SUB, pady=3)
     memo = entry(frame(box), fill="x", expand=True)
     note = label(box, "", 15, PURPLE)
@@ -118,7 +132,7 @@ def show(app, school="", retry=None):
         try:
             with connect() as db:
                 save(db, value, *(w.get() for w in fields), minutes=duration.get(),
-                     cause=cause.get(), memo=memo.get())
+                     cause=cause.get(), memo=memo.get(), subject=SUBJECT_MAP[subject.get()])
         except ValueError as exc:
             note.configure(text=str(exc))
             return
@@ -151,6 +165,10 @@ def show(app, school="", retry=None):
         controls = frame(box)
         button(controls, "解き直しを記録", lambda r=item: show(app, r["school"], r))
         button(controls, "得点の推移", lambda r=item: timeline(app, r))
+        if item["subject"] in SUBJECTS:
+            from . import panel
+            button(frame(box, pady=3), SUBJECTS[item["subject"]] + "を練習",
+                   lambda s=item["subject"]: panel.topics(app, s))
 
 
 def timeline(app, item):
