@@ -9,6 +9,7 @@ from tests.gui import Window
 @unittest.skipUnless(os.environ.get("DISPLAY") or os.name == "nt", "Tk display required")
 class InterviewUI(Window):
     def speak(self):
+        self.click("回答を始める")
         self.click("回答を終える")
 
     def complete(self):
@@ -47,3 +48,14 @@ class InterviewUI(Window):
         view.save(False)
         with connect() as db:
             self.assertEqual([(r["passed"], r["follow"]) for r in interview.rows(db)], [(0,1)])
+
+    def test_timing(self):
+        from unittest.mock import patch
+        with patch("kit.exam.interview.monotonic", side_effect=[0, 12, 52, 65, 82]):
+            interview.Interview(self.app, "research")
+            self.speak()
+            self.complete()
+        self.assertIn("準備 12秒　回答 40秒　追加 17秒", self.labels())
+        with connect() as db:
+            r = interview.rows(db)[0]
+            self.assertEqual((r["preparation"], r["speech"], r["extra"]), (12,40,17))

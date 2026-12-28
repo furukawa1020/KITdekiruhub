@@ -1,5 +1,8 @@
 """Spoken practice. Only self-ratings and timing are stored, never voice."""
 from datetime import date
+from time import monotonic
+
+from kit.training.clock import track
 
 from kit.bank import lookup
 from kit.db import connect
@@ -44,12 +47,23 @@ class Interview:
 
     def ask(self):
         from kit.desktop import frame, button, label, SUB, INK, GREEN
+        self.started = monotonic()
+        box = self.screen("準備する")
+        track(label(box, "", 16, bold=True), self.started, 1)
+        button(frame(box, pady=8), "回答を始める", self.speak, INK, GREEN)
+
+    def speak(self):
+        from kit.desktop import frame, button, label, SUB, INK, GREEN
+        self.spoken = monotonic()
+        self.prep = int(self.spoken-self.started)
         box = self.screen("質問に答える")
+        track(label(box, "", 16, bold=True), self.spoken, self.q.mins)
         label(box, "要点を整理してから声に出してみましょう。", 16, SUB)
         button(frame(box, pady=10), "回答を終える", self.assess, INK, GREEN)
 
     def assess(self):
         from kit.desktop import frame, button, label, PURPLE
+        self.speech = int(monotonic()-self.spoken)
         box = self.screen("自己評価")
         label(box, self.q.answers[1], 17, PURPLE, True, pady=8)
         label(box, self.q.why.split("。")[0], 16)
@@ -61,12 +75,15 @@ class Interview:
         from kit.desktop import frame, label, button, PURPLE
         self.passed = passed
         box = self.screen("追加質問")
+        self.extra = monotonic()
+        track(label(box, "", 16, bold=True), self.extra, 1)
         follow = self.q.why.split("。")[-1] if passed else "具体例を一つに絞り、誰の何が変わるか説明してください。"
         label(box, follow, 20, PURPLE, True, pady=12)
         button(frame(box, pady=8), "追加回答を終える", self.judge_follow)
 
     def judge_follow(self):
         from kit.desktop import frame, label, button
+        self.extra_seconds = int(monotonic()-self.extra)
         box = self.screen("追加質問の自己評価")
         label(box, "具体例とその理由を説明できましたか？", 17)
         row = frame(box, pady=10)
@@ -78,8 +95,10 @@ class Interview:
             return
         with connect() as db:
             rows(db)
-            db.execute("""INSERT INTO interview_log(day,track,qid,passed,follow)
-                          VALUES (?,?,?,?,?)""", (str(date.today()), self.track, self.q.id, self.passed, follow))
+            db.execute("""INSERT INTO interview_log(day,track,qid,passed,follow,preparation,speech,extra)
+                          VALUES (?,?,?,?,?,?,?,?)""",
+                       (str(date.today()), self.track, self.q.id, self.passed, follow,
+                        self.prep, self.speech, self.extra_seconds))
         self.follow = follow
         self.finished = True
         self.results()
@@ -87,6 +106,7 @@ class Interview:
     def results(self):
         from kit.desktop import frame, button, label
         box = self.app.screen("学習記録", "面接の振り返り", "INTERVIEW")
+        label(box, f"準備 {self.prep}秒　回答 {self.speech}秒　追加 {self.extra_seconds}秒", 16, pady=8)
         label(box, "自己評価　" + ("説明できた" if self.passed else "要練習"), 17, bold=True)
         label(box, "追加質問　" + ("説明できた" if self.follow else "要練習"), 17)
         button(frame(box, pady=10), "模擬面接に戻る", lambda: show(self.app))
