@@ -42,6 +42,7 @@ class Sheet:
         self.items = select(db, kind)
         self.answers = [""]*len(self.items)
         self.index = 0
+        self.flags = set()
         self.closed = False
         self.started = now()
 
@@ -118,9 +119,18 @@ class Exam:
         button(row, "全問を提出", self.finish)
         nav = frame(box, pady=5)
         for index in range(len(s.items)):
-            button(nav, f"問{index+1}", lambda j=index: self.goto(j))
+            prefix = "★" if index in s.flags else ""
+            button(nav, f"{prefix}問{index+1}", lambda j=index: self.goto(j))
+        title = "見直しを解除" if i in s.flags else "見直しに追加"
+        button(frame(box, pady=4), title, self.flag)
         timer.bind("<Destroy>", lambda event: self.stop(timer))
         self.tick(timer)
+
+    def flag(self):
+        s = self.sheet
+        if not s.closed and s.left() > 0:
+            s.flags.symmetric_difference_update({s.index})
+            self.show()
 
     def stop(self, timer):
         if getattr(timer, "job", None):

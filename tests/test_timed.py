@@ -75,3 +75,16 @@ class TimedUI(Window):
         self.assertIn("解答済み 1 / 3 問", self.labels())
         self.click("問2")
         self.assertEqual(view.field.get(), "-2")
+
+    def test_flags(self):
+        view = timed.Exam(self.app, "info")
+        view.field.insert(0, "23")
+        self.click("見直しに追加")
+        self.click("問4")
+        self.click("見直しに追加")
+        self.click("★問1")
+        self.assertEqual(view.field.get(), "23")
+        self.click("見直しを解除")
+        self.assertEqual(view.sheet.flags, {3})
+        self.click("★問4")
+        self.assertEqual(view.sheet.index, 3)
