@@ -7,13 +7,16 @@ from kit.db import connect
 def records(db, school=None):
     db.execute("""CREATE TABLE IF NOT EXISTS papers(
         school TEXT, year TEXT, task TEXT, score INTEGER, maximum INTEGER, day TEXT)""")
+    columns = {r[1] for r in db.execute("PRAGMA table_info(papers)")}
+    if "minutes" not in columns:
+        db.execute("ALTER TABLE papers ADD COLUMN minutes INTEGER")
     if school is None:
         return db.execute("SELECT rowid AS id,* FROM papers ORDER BY rowid").fetchall()
     return db.execute("SELECT rowid AS id,* FROM papers WHERE school=? ORDER BY rowid",
                       (school,)).fetchall()
 
 
-def save(db, school, year, task, score, maximum, day=None):
+def save(db, school, year, task, score, maximum, day=None, minutes=""):
     school, year, task = (value.strip() for value in (school, year, task))
     if not school or not year or not task:
         raise ValueError("大学・年度・大問を入力してください。")
@@ -23,9 +26,13 @@ def save(db, school, year, task, score, maximum, day=None):
         raise ValueError("得点と満点は整数で入力してください。") from None
     if not 0 <= score <= maximum or not 1 <= maximum <= 100000:
         raise ValueError("満点は1〜100000、得点は0〜満点の範囲です。")
+    minutes = str(minutes).strip()
+    if minutes and (not minutes.isdecimal() or len(minutes) > 4 or not 1 <= int(minutes) <= 1440):
+        raise ValueError("所要時間は1〜1440分の整数か空欄にしてください。")
     records(db, school)
-    return db.execute("""INSERT INTO papers(school,year,task,score,maximum,day)
-        VALUES(?,?,?,?,?,?)""", (school, year, task, score, maximum, str(day or date.today()))).lastrowid
+    return db.execute("""INSERT INTO papers(school,year,task,score,maximum,day,minutes)
+        VALUES(?,?,?,?,?,?,?)""", (school, year, task, score, maximum, str(day or date.today()),
+                                  int(minutes) if minutes else None)).lastrowid
 
 
 def latest(rows):
@@ -57,13 +64,16 @@ def show(app, school="", retry=None):
             if key != "score":
                 w.insert(0, str(retry[key]))
         fields[2].focus_set()
+    timing = frame(box, pady=4)
+    duration = entry(timing, width=6)
+    label(timing, " 分　所要時間（任意）", 14, SUB, padx=8)
     note = label(box, "", 15, PURPLE)
 
     def submit():
         value = name.get().strip()
         try:
             with connect() as db:
-                save(db, value, *(w.get() for w in fields))
+                save(db, value, *(w.get() for w in fields), minutes=duration.get())
         except ValueError as exc:
             note.configure(text=str(exc))
             return
@@ -109,3 +119,4 @@ def timeline(app, item):
         diff = "初回" if i == 1 else f"初回比 {(rate-first)*100:+.1f}ポイント"
         label(box, f"{i}回目　{r['day']}　{r['score']}/{r['maximum']} 点　{rate:.1%}", 17, bold=True, pady=(10, 2))
         label(box, diff, 15, PURPLE)
+        label(box, f"所要時間 {r['minutes']}分" if r["minutes"] else "所要時間 未記録", 15, SUB)
