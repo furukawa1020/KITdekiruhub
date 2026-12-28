@@ -366,3 +366,27 @@ passage("calibrate", "測定値の補正", (
          '来月の予定は再点検です。',
      )),
 ))
+
+
+passage("shuttle", "運行の一時変更", (
+    'The campus train is suspended because of a signal fault.',
+    'Engineers expect service to resume by noon, although this is not guaranteed.',
+    'Until then, a free shuttle leaves the east gate every twenty minutes.',
+    'Passengers heading to the hospital should instead take bus 6 from the library.',
+    'The parking lot remains open.',
+), (
+    ('What does the notice say about the train?',
+     ('It will definitely run at noon.', 'It will stop at noon.', 'It may be running again by noon.'), 'C', 2,
+     (
+         'not guaranteed は確約を否定します。',
+         'resume は再開するという動詞です。',
+         'expect は見込みを述べます。may がその不確実性を残します。',
+     )),
+    ('What should a hospital visitor do?',
+     ('Take bus 6 at the library', 'Wait at the east gate for the free shuttle', 'Ask an engineer for a ride'), 'A', 4,
+     (
+         'instead の前にある目的地の条件に注目します。',
+         '無料便は一般の案内です。病院行きには別の指示があります。',
+         '技術者の役割は復旧作業です。',
+     )),
+))
