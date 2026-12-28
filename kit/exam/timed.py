@@ -1,0 +1,127 @@
+"""Practice under a single clock. No hints or solutions before hand-in."""
+from time import monotonic
+import tkinter as tk
+
+from kit.commands.subjects import SUBJECTS
+from kit.db import connect
+from kit.grading import grade
+from kit.history import history
+from . import TOPICS, question, worked
+from .plan import fresh
+
+FORMATS = {
+    "math": ("数学", 15, ("linear", "analysis", "prob")),
+}
+
+
+def select(db, kind):
+    rows = history(db)
+    result = []
+    for subject in FORMATS[kind][2]:
+        keys = [k for k, t in TOPICS.items() if t.subject == subject]
+        for key in keys:
+            q = fresh(key, rows)
+            if q:
+                result.append(q)
+                break
+        else:
+            result.append(question(f"v-x-{keys[0]}-0"))
+    return result
+
+
+class Sheet:
+    def __init__(self, db, kind, now=monotonic):
+        self.kind, self.clock = kind, now
+        self.title, minutes, _ = FORMATS[kind]
+        self.limit = minutes*60
+        self.items = select(db, kind)
+        self.answers = [""]*len(self.items)
+        self.index = 0
+        self.closed = False
+        self.started = now()
+
+    def left(self):
+        return self.limit-(self.clock()-self.started)
+
+    def edit(self, text):
+        if not self.closed and self.left() > 0:
+            self.answers[self.index] = text
+
+    def finish(self):
+        if self.closed:
+            raise ValueError("この模試は採点済みです。")
+        self.closed = True
+        self.results = [grade(q, raw) if raw.strip() else None
+                        for q, raw in zip(self.items, self.answers)]
+        self.score = self.results.count(True)
+        return self.score
+
+
+def menu(app):
+    from kit.desktop import button, frame, label, SUB, GREEN, INK
+    from . import panel
+    box = app.screen("科目を選ぶ", "院試ミニ模試", "TIMED PRACTICE")
+    label(box, "練習用の独自問題です。紙と筆記具を用意してから始めます。", 16, SUB)
+    label(box, "整数・小数・分数で解答。提出すると全問を一括採点します。空欄は0点です。", 15, SUB, pady=5)
+    label(box, "途中で別の画面を開くと未提出の解答は失われます。", 15, SUB)
+    for key, (title, minutes, subjects) in FORMATS.items():
+        row = frame(box, pady=(15, 3))
+        button(row, f"{title}　{minutes}分・{len(subjects)}問", lambda k=key: Exam(app, k), INK, GREEN)
+        label(box, "　".join(SUBJECTS[s] for s in subjects), 15, SUB)
+    button(frame(box, pady=14), "数値演習に戻る", lambda: panel.show(app))
+
+
+class Exam:
+    def __init__(self, app, kind, now=monotonic):
+        self.app = app
+        with connect() as db:
+            self.sheet = Sheet(db, kind, now)
+        self.show()
+
+    def show(self):
+        from kit.desktop import button, entry, frame, label, SUB, INK, GREEN
+        s = self.sheet
+        if s.left() <= 0:
+            return self.finish()
+        i = s.index
+        q = s.items[i]
+        box = self.app.screen("科目を選ぶ", f"{s.title}　{i+1} / {len(s.items)} 問", "TIMED PRACTICE")
+        self.app.busy = True
+        label(box, f"{SUBJECTS[q.subject]}　全体で {s.limit//60} 分", 16, SUB)
+        label(box, q.prompt, 20, bold=True, pady=12)
+        row = frame(box)
+        self.value = tk.StringVar(self.app.root, value=s.answers[i])
+        self.field = entry(row, fill="x", expand=True)
+        self.field.configure(textvariable=self.value)
+        self.value.trace_add("write", lambda *_: s.edit(self.value.get()))
+        self.field.focus_set()
+        row = frame(box, pady=12)
+        if i+1 < len(s.items):
+            button(row, "次の設問", lambda: self.goto(i+1), INK, GREEN)
+        button(row, "全問を提出", self.finish)
+
+    def goto(self, index):
+        self.sheet.index = index
+        self.show()
+
+    def finish(self):
+        from kit.desktop import button, frame, label, rule, SUB, PURPLE
+        s = self.sheet
+        if s.closed:
+            return
+        score = s.finish()
+        box = self.app.screen("学習記録", f"{s.title}　{score} / {len(s.items)} 問正解", "RESULTS")
+        label(box, f"未提出 {s.results.count(None)}問", 16, SUB)
+        button(frame(box, pady=10), "模試一覧へ", lambda: menu(self.app))
+        for i, (q, passed) in enumerate(zip(s.items, s.results)):
+            rule(box)
+            verdict = "未提出" if passed is None else "正解" if passed else "誤答"
+            label(box, f"{i+1}　{SUBJECTS[q.subject]}　{verdict}", 17, PURPLE, True)
+            label(box, q.prompt, 16, pady=5)
+            if passed is None:
+                continue
+            label(box, f"あなたの解答　{s.answers[i]}　　正答　{q.answers[0]}", 16, bold=True)
+            note = worked(q.id).feedback(s.answers[i])
+            if note:
+                label(box, note, 15, PURPLE)
+            label(box, q.why, 16, pady=4)
