@@ -76,3 +76,13 @@ class Papers(Window):
         self.click("得点の推移")
         self.assertIn("所要時間 18分", self.labels())
         self.assertEqual(self.labels().count("所要時間 未記録"), 2)
+
+    def test_cause(self):
+        with connect() as db:
+            papers.save(db, "A", "25", "2", 1, 3, cause="計算", memo="検算する")
+            with self.assertRaises(ValueError):
+                papers.save(db, "A", "25", "2", 1, 3, cause="不正")
+        papers.show(self.app)
+        self.click("得点の推移")
+        self.assertIn("失点原因　計算", self.labels())
+        self.assertIn("次に試すこと　検算する", self.labels())
