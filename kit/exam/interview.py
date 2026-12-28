@@ -27,14 +27,20 @@ def show(app):
     for key, (title, _) in TRACKS.items():
         row = frame(box, pady=8)
         button(row, title, lambda k=key: Interview(app, k), INK, GREEN)
+        button(row, title + " 3問", lambda k=key: Interview(app, k, count=3))
     button(frame(box, pady=12), "今日の提案へ", app.home)
 
 
 class Interview:
-    def __init__(self, app, track, key=None):
+    def __init__(self, app, track, key=None, count=1):
         self.app, self.track = app, track
         self.title, pool = TRACKS[track]
-        self.q = lookup(key or pool[0])
+        self.order = [key] if key else list(pool[:count])
+        self.completed = []
+        self.next_question()
+
+    def next_question(self):
+        self.q = lookup(self.order[len(self.completed)])
         self.finished = False
         self.ask()
 
@@ -42,6 +48,8 @@ class Interview:
         from kit.desktop import label, SUB
         box = self.app.screen("科目を選ぶ", title, "INTERVIEW    /    " + self.title)
         self.app.busy = True
+        if len(self.order) > 1:
+            label(box, f"{len(self.completed)+1} / {len(self.order)}問", 15, SUB)
         label(box, self.q.prompt, 21, bold=True, pady=(12, 10))
         return box
 
@@ -101,11 +109,25 @@ class Interview:
                         self.prep, self.speech, self.extra_seconds))
         self.follow = follow
         self.finished = True
-        self.results()
+        self.completed.append((self.q, self.passed, follow))
+        if len(self.completed) < len(self.order):
+            self.next_question()
+        else:
+            self.results()
 
     def results(self):
         from kit.desktop import frame, button, label
         box = self.app.screen("学習記録", "面接の振り返り", "INTERVIEW")
+        if len(self.order) > 1:
+            main = sum(passed for _, passed, _ in self.completed)
+            extra = sum(ok for _, _, ok in self.completed)
+            label(box, f"説明できた数　主質問 {main}/{len(self.order)}　追加質問 {extra}/{len(self.order)}",
+                  18, bold=True)
+            for q, passed, follow in self.completed:
+                label(box, q.prompt, 16, bold=True, pady=(12, 4))
+                label(box, f"主質問 {'○' if passed else '×'}　追加質問 {'○' if follow else '×'}", 16)
+            button(frame(box, pady=10), "模擬面接に戻る", lambda: show(self.app))
+            return
         label(box, f"準備 {self.prep}秒　回答 {self.speech}秒　追加 {self.extra_seconds}秒", 16, pady=8)
         label(box, "自己評価　" + ("説明できた" if self.passed else "要練習"), 17, bold=True)
         label(box, "追加質問　" + ("説明できた" if self.follow else "要練習"), 17)
