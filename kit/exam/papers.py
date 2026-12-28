@@ -92,3 +92,20 @@ def show(app, school="", retry=None):
               16, bold=True, pady=(10, 4))
         controls = frame(box)
         button(controls, "解き直しを記録", lambda r=item: show(app, r["school"], r))
+        button(controls, "得点の推移", lambda r=item: timeline(app, r))
+
+
+def timeline(app, item):
+    from kit.desktop import frame, button, label, SUB, PURPLE
+    school = item["school"]
+    with connect() as db:
+        rows = [r for r in records(db, school) if r["year"] == item["year"] and r["task"] == item["task"]]
+    box = app.screen("学習記録", "得点の推移", "PAST PAPERS")
+    label(box, f"{school}　{item['year']}　{item['task']}", 17, SUB)
+    first = rows[0]["score"]/rows[0]["maximum"]
+    button(frame(box, pady=10), "過去問に戻る", lambda: show(app, school))
+    for i, r in enumerate(rows, 1):
+        rate = r["score"]/r["maximum"]
+        diff = "初回" if i == 1 else f"初回比 {(rate-first)*100:+.1f}ポイント"
+        label(box, f"{i}回目　{r['day']}　{r['score']}/{r['maximum']} 点　{rate:.1%}", 17, bold=True, pady=(10, 2))
+        label(box, diff, 15, PURPLE)
