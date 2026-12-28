@@ -6,6 +6,7 @@ from kit.commands.subjects import SUBJECTS
 from kit.db import connect
 from kit.grading import grade
 from kit.history import history
+from kit.training.clock import display
 from . import TOPICS, question, worked
 from .plan import fresh
 
@@ -67,7 +68,7 @@ def menu(app):
     box = app.screen("科目を選ぶ", "院試ミニ模試", "TIMED PRACTICE")
     label(box, "練習用の独自問題です。紙と筆記具を用意してから始めます。", 16, SUB)
     label(box, "整数・小数・分数で解答。提出すると全問を一括採点します。空欄は0点です。", 15, SUB, pady=5)
-    label(box, "途中で別の画面を開くと未提出の解答は失われます。", 15, SUB)
+    label(box, "時間切れで自動提出します。途中で別画面に移ると未提出の解答は失われます。", 15, SUB)
     for key, (title, minutes, subjects) in FORMATS.items():
         row = frame(box, pady=(15, 3))
         button(row, f"{title}　{minutes}分・{len(subjects)}問", lambda k=key: Exam(app, k), INK, GREEN)
@@ -93,6 +94,7 @@ class Exam:
         box = self.app.screen("科目を選ぶ", f"{s.title}　{i+1} / {len(s.items)} 問", "TIMED PRACTICE")
         self.app.busy = True
         label(box, f"{SUBJECTS[q.subject]}　全体で {s.limit//60} 分", 16, SUB)
+        timer = label(box, "", 17, bold=True)
         label(box, q.prompt, 20, bold=True, pady=12)
         row = frame(box)
         self.value = tk.StringVar(self.app.root, value=s.answers[i])
@@ -104,6 +106,23 @@ class Exam:
         if i+1 < len(s.items):
             button(row, "次の設問", lambda: self.goto(i+1), INK, GREEN)
         button(row, "全問を提出", self.finish)
+        timer.bind("<Destroy>", lambda event: self.stop(timer))
+        self.tick(timer)
+
+    def stop(self, timer):
+        if getattr(timer, "job", None):
+            timer.after_cancel(timer.job)
+            timer.job = None
+
+    def tick(self, timer):
+        if self.sheet.closed or not timer.winfo_exists():
+            return
+        left = self.sheet.left()
+        if left <= 0:
+            self.finish()
+            return
+        timer.configure(text=display(left))
+        timer.job = timer.after(250, self.tick, timer)
 
     def goto(self, index):
         self.sheet.index = index
