@@ -30,7 +30,13 @@ def training_checks():
         _, batch = extra(key, seed=724, count=2)
         if len(set(dict(batch)) - set(dict(cases))) != 2 or any(not output for _, output in batch):
             raise ValueError("追加ケースを確認してください " + key)
-    return f"反例 {len(TASKS)}問 ｜ 根拠付き読解 {len(ITEMS)}問 ｜ 追加ケース生成 {len(CASES)}課題"
+    from kit.exam import TOPICS, question
+    from kit.grading import grade
+    for key in TOPICS:
+        q = question(f"v-x-{key}-0")
+        if not grade(q, q.answers[0]) or q.subject not in SUBJECTS:
+            raise ValueError("数値演習を確認してください " + key)
+    return f"院試演習 {len(TOPICS)}テーマ ｜ 反例 {len(TASKS)}問 ｜ 根拠付き読解 {len(ITEMS)}問 ｜ 追加ケース生成 {len(CASES)}課題"
 
 
 def checks():
