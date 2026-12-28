@@ -53,6 +53,9 @@ class Reading(TestCase):
     def test_scores(self):
         self.verify("scores", "B2", "C3")
 
+    def test_calibrate(self):
+        self.verify("calibrate", "A2", "B4")
+
 
 from tests.base import Case
 
