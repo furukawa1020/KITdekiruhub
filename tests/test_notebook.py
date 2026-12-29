@@ -127,3 +127,17 @@ class Notebook(Window):
             self.assertTrue(any(s in x for x in self.labels()))
         self.click("ノートに戻る")
         self.assertIn("対象　1問", self.labels())
+
+    def test_home(self):
+        self.record(ago=2)
+        self.record("cache")
+        self.app.home()
+        self.click("数値問題の復習　1問")
+        self.assertIn("対象　1問",self.labels())
+        self.click("白紙から再挑戦")
+        self.app.answer.insert(0,self.app.session.current.answers[0])
+        self.click("採点する")
+        self.app.home()
+        from tests.test_daily_coach import widgets
+        self.assertFalse(any(w.winfo_class()=="Button" and w["text"].startswith("数値問題の復習　")
+                             for w in widgets(self.app.body)))

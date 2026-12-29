@@ -162,6 +162,9 @@ class Desktop:
             saved = pause.checkpoint(db, day)
             from kit.exam import papers
             paper_count = len(papers.due(papers.records(db), day))
+            from kit.exam import notebook
+            review_count = sum(item.status != "定着" and item.due <= day
+                               for item in notebook.collect(db, day))
             drill = settings(db)
             suggestions = Session(db, Request()).choices(db)
         title = "今日はここから。" if not info["count"] else f"今日は {info['count']} 問、取り組みました。"
@@ -186,6 +189,9 @@ class Desktop:
         from kit.training import blind
         button(row, "初見の実装", lambda: blind.start(self, "code"))
         button(row, "初見の英語", lambda: blind.start(self, "english"))
+        if review_count:
+            button(frame(box, pady=(8, 0)), f"数値問題の復習　{review_count}問",
+                   lambda: notebook.show(self, due_only=True))
         if paper_count:
             button(frame(box, pady=(8, 0)), f"過去問の復習　{paper_count}件", lambda: papers.review(self))
         if saved:
