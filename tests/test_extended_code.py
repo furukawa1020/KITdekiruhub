@@ -159,3 +159,19 @@ for x in map(int,input().split()):
     ans += count.get(s,0)
     count[s] = count.get(s,0)+1
 print(ans)""")
+
+    def test_pointer5(self):
+        self.verify("pointer5", """k = int(input())
+a = list(map(int,input().split()))
+counts = {}
+left = best = 0
+for i,x in enumerate(a):
+    counts[x] = counts.get(x,0)+1
+    while len(counts)>k:
+        y = a[left]
+        counts[y] -= 1
+        if not counts[y]:
+            del counts[y]
+        left += 1
+    best = max(best,i-left+1)
+print(best)""")
