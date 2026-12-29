@@ -133,12 +133,18 @@ def reference(key, prompt):
         _,_,h,a,b = nums
         # Integral of an affine function equals area times value at the centroid.
         return F(h*h,2)*(a+b)*F(h,3)
+    if key == "taylor":
+        a,n = nums
+        c = F(1)
+        for i in range(1,n+1):
+            c = c*a/i
+        return c
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 29)
+        self.assertEqual(len(TOPICS), 30)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
