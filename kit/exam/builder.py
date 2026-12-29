@@ -21,6 +21,16 @@ def choose(db,keys):
     return [fresh(k,seen) or question(f"v-x-{k}-0") for k in keys]
 
 
+def weak(db,day):
+    from .notebook import collect
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for item in collect(db,day):
+        if item.status!="定着":
+            groups[item.key].append(item.due)
+    return sorted(groups, key=lambda k:(min(groups[k])>day,-len(groups[k]),min(groups[k]),k))[:8]
+
+
 class Builder:
     def __init__(self, app):
         from kit.desktop import frame, button, label, face, INK, GREEN, SUB, PAPER, PURPLE
@@ -41,6 +51,8 @@ class Builder:
         button(row,"選んだ模試を開始",self.start,INK,GREEN)
         button(row,"選択を解除",lambda:self.select([]))
         button(row,"一覧へ戻る",lambda:timed.menu(app))
+        quick = frame(box,pady=5)
+        button(quick,"苦手から選ぶ",self.recommend)
         for subject in dict.fromkeys(t.subject for t in TOPICS.values()):
             label(box,SUBJECTS[subject],17,bold=True,pady=(12,4))
             grid = frame(box)
@@ -75,6 +87,16 @@ class Builder:
         for k,v in self.choices.items():
             v.set(k in keys)
         self.refresh()
+
+    def recommend(self):
+        from datetime import date
+        with connect() as db:
+            keys = weak(db,date.today())
+        if keys:
+            self.select(keys)
+            self.status.config(text="復習期日を迎えた分野、未定着の問題が多い分野を優先しました。変更もできます。")
+        else:
+            self.status.config(text="未定着の問題はありません。練習したい分野を選んでください。")
 
     def limit(self):
         default = duration(self.keys())

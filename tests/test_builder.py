@@ -45,3 +45,17 @@ class Builder(Window):
         self.assertIn("目安との差 +6分",view.summary["text"])
         view.start()
         self.assertTrue(any("全体で 10 分" in x for x in self.labels()))
+
+    def test_weak(self):
+        view = builder.Builder(self.app)
+        self.click("苦手から選ぶ")
+        self.assertFalse(view.keys())
+        with connect() as db:
+            record(db,question("v-x-lru-0"),False,day=date.today()-timedelta(days=1))
+            record(db,question("v-x-power-1"),True)
+            record(db,question("v-x-solve-1"),True,True)
+            self.assertEqual(builder.weak(db,date.today()),["lru","solve"])
+        self.click("苦手から選ぶ")
+        self.assertEqual(set(view.keys()),{"solve","lru"})
+        self.click("選択を解除")
+        self.assertEqual(view.keys(),[])
