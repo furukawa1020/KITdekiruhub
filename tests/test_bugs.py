@@ -59,6 +59,9 @@ class Bugs(TestCase):
     def test_rounding(self):
         self.verify("rounding", '4 5', 2, 1, '3 6', '0 1')
 
+    def test_early(self):
+        self.verify("early", '0 6 1 3 3 4', 2, 1, '0 1 1 3', '1 3 4')
+
 
 from tests.base import Case
 
