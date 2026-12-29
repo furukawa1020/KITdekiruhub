@@ -142,3 +142,17 @@ def cycles(r):
         f"左から2頂点を選ぶ方法は {comb(a,2)} 通り。右は {comb(b,2)} 通り。",
         f"この4頂点で閉路が一つ定まるので、積は {ways}。",
         ((ways*8, "同じ閉路に始点4通りと向き2通りがあります。重複を取り除きます。"),))
+
+
+@topic("bounded", "logic", "上限付き非負整数解", 4, "仕切り法")
+def bounded(r):
+    n = r.randint(5,18)
+    cap = r.randint(1,n-1)
+    total = comb(n+2,2)
+    bad = comb(n-cap+1,2)
+    return Worked(
+        f"x+y+z={n} を満たす非負整数の順序付き組で、x≤{cap} となるものは何個？",
+        total-bad, "上限を無視した総数から、上限を超えるものを引きます。",
+        f"仕切りを2本入れると全体は C({n+2},2)={total}。違反する組では x から {cap+1} を引けます。",
+        f"違反数は C({n-cap+1},2)={bad}。よって {total}−{bad}={total-bad}。",
+        ((total, "x が上限を超える場合を差し引きます。"),))
