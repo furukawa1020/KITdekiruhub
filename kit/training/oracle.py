@@ -240,6 +240,15 @@ def sample(key, r):
         for x in b:
             ready[ready.index(min(ready))] += x
         return f"{servers}\n{line(b)}", max(ready)
+    if key == "greedy5":
+        jobs = [(x,r.randint(1,14)) for x in b]
+        def delay(order):
+            elapsed = worst = 0
+            for work,limit in order:
+                elapsed += work
+                worst = max(worst,elapsed-limit)
+            return worst
+        return "\n".join([str(n)]+[line(job) for job in jobs]), min(map(delay,permutations(jobs)))
     raise KeyError(key)
 
 

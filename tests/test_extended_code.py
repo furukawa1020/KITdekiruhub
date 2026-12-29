@@ -238,3 +238,11 @@ q = [0]*int(input())
 for x in map(int,input().split()):
     heapreplace(q,q[0]+x)
 print(max(q))""")
+
+    def test_greedy5(self):
+        self.verify("greedy5", """jobs = [tuple(map(int,input().split())) for _ in range(int(input()))]
+elapsed = worst = 0
+for x,d in sorted(jobs,key=lambda p:p[1]):
+    elapsed += x
+    worst = max(worst,elapsed-d)
+print(worst)""")
