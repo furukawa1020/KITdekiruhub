@@ -208,3 +208,16 @@ def parentheses(raw):
         balance += 1 if c == "(" else -1
         low = min(balance, low)
     return int(low == balance == 0), int(balance == 0)
+
+
+@challenge("last_window",
+           "最後の窓の見落とし",
+           "幅 k、整数列 a（1〜12個）の順。連続する k 個の合計の最大値を求めます。",
+           "best = sum(a[:k])\nfor i in range(len(a)-k):\n    best = max(best, sum(a[i:i+k]))\nprint(best)",
+           "最後の始点は len(a)−k です。range の上限を1増やし、最後の候補も調べます。", skill="window")
+def last_window(raw):
+    k,*a = numbers(raw, 2, 13)
+    if not 1 <= k <= len(a):
+        raise ValueError("窓幅は1以上、配列の長さ以下です。")
+    values = [sum(a[i:i+k]) for i in range(len(a)-k+1)]
+    return max(values), max(values[:-1] or values)

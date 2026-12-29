@@ -53,6 +53,9 @@ class Bugs(TestCase):
     def test_parentheses(self):
         self.verify("parentheses", ')(', 0, 1, '(())', '(x)')
 
+    def test_last_window(self):
+        self.verify("last_window", '2 1 2 3', 5, 3, '2 2 3', '3 2 1')
+
 
 from tests.base import Case
 
