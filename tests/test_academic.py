@@ -70,3 +70,6 @@ class ResearchEnglish(Window):
 
     def test_consent(self):
         self.exercise("研究参加とデータ共有")
+
+    def test_reply(self):
+        self.exercise("査読コメントへの回答")
