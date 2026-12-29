@@ -103,3 +103,16 @@ class Notebook(Window):
         self.assertIn("次の復習　"+str(date.today()),self.labels())
         self.click("期限を問わず表示")
         self.assertIn("対象　3問",self.labels())
+
+    def test_other(self):
+        from kit.exam.timed import mark
+        from kit.exam.plan import fresh
+        original = self.record()
+        with connect() as db:
+            second = fresh("solve",notes.history(db))
+            mark(db,[second])
+        notes.show(self.app)
+        self.click("同じテーマの別問題")
+        q = self.app.session.current
+        self.assertNotIn(q.prompt,(original.prompt,second.prompt))
+        self.assertEqual(notes.parse(q.id)[0],"solve")
