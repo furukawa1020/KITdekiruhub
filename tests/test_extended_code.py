@@ -255,3 +255,9 @@ while l<r and s[l]==s[r]:
     r -= 1
 a,b = s[l+1:r+1],s[l:r]
 print("YES" if l>=r or a==a[::-1] or b==b[::-1] else "NO")""")
+
+    def test_hash6(self):
+        self.verify("hash6", """from collections import Counter
+a = Counter(map(int,input().split()))
+b = Counter(map(int,input().split()))
+print(sum((a & b).values()))""")
