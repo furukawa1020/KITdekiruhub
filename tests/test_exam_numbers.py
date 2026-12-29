@@ -142,12 +142,16 @@ def reference(key, prompt):
     if key == "waiting":
         p = F(*nums)
         return 1 + (1-p)/p
+    if key == "stationary":
+        a,d,b,e = nums
+        return next(F(i,a+b) for i in range(a+b+1)
+                    if i == F(i*(d-a),d)+F((a+b-i)*b,e))
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 31)
+        self.assertEqual(len(TOPICS), 32)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
