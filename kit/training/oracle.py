@@ -234,6 +234,12 @@ def sample(key, r):
                 clear &= grid[y][x]=="."
             ways += clear
         return "\n".join([f"{n} {k}",*grid]),ways
+    if key == "heap5":
+        servers = r.randint(1,n+1)
+        ready = [0]*servers
+        for x in b:
+            ready[ready.index(min(ready))] += x
+        return f"{servers}\n{line(b)}", max(ready)
     raise KeyError(key)
 
 

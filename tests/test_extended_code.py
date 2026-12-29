@@ -231,3 +231,10 @@ for _ in range(h):
         elif j:
             dp[j] += dp[j-1]
 print(dp[-1])""")
+
+    def test_heap5(self):
+        self.verify("heap5", """from heapq import heapreplace
+q = [0]*int(input())
+for x in map(int,input().split()):
+    heapreplace(q,q[0]+x)
+print(max(q))""")
