@@ -175,3 +175,36 @@ class Builder(Window):
                              [("custom",1),("retry",0)])
             retried = timed.questions(db,view.sheet.exam_id+1)
             self.assertEqual([r["qid"] for r in retried],[q.id for q in view.sheet.items[1:]])
+
+    def test_followup(self):
+        from kit.exam.after_exam import suggestion
+        today = date.today()
+        view = timed.Exam(self.app,"math")
+        view.field.insert(0,"1/0")
+        view.finish()
+        self.assertTrue(any("未提出だった" in s for s in self.labels()))
+        self.app.home()
+        self.click("模試の次の1問を解く")
+        self.assertEqual(self.app.session.current,view.sheet.items[1])
+        self.assertEqual(self.app.answer.get(),"")
+        self.app.answer.insert(0,self.app.session.current.answers[0])
+        self.click("採点する")
+        with connect() as db:
+            self.assertIsNone(suggestion(db,today))
+        for mode,marker in [("wrong","間違えた"),("slow","目安より"),("passed","全問正解")]:
+            with connect() as db:
+                s = timed.Sheet(db,"custom",keys=["cache","lru"],now=lambda:0)
+            for i,q in enumerate(s.items):
+                s.index = i
+                s.edit("1/0" if mode=="wrong" and i==1 else q.answers[0])
+            if mode=="slow":
+                s.times[0] = 185
+            s.finish()
+            with connect() as db:
+                q,reason = suggestion(db,today)
+                self.assertIn(marker,reason)
+                if mode=="wrong":
+                    self.assertEqual(q,s.items[1])
+                else:
+                    self.assertNotIn(q.prompt,[v.prompt for v in s.items])
+                self.assertIsNone(suggestion(db,today+timedelta(days=7)))

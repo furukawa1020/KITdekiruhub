@@ -154,6 +154,8 @@ class Sheet:
             for q, status, seconds in zip(self.items, self.results, self.times):
                 if status is not None:
                     insert_attempt(db, q, status, False, seconds, "exam/numeric/"+self.kind, today)
+            from .after_exam import remember
+            remember(db,self.exam_id)
         self.closed = True
         return self.score
 
@@ -269,6 +271,8 @@ class Exam:
         row = frame(box, pady=10)
         button(row, "模試一覧へ", lambda: menu(self.app))
         button(row, "模試の成績を見る", lambda: progress(self.app, s.kind))
+        from .after_exam import offer
+        offer(self.app,box)
         repeat_button(self.app,box,[q.id for q,r in zip(s.items,s.results) if not r])
         for i, (q, passed) in enumerate(zip(s.items, s.results)):
             rule(box)
