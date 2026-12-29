@@ -5,7 +5,12 @@ from kit.commands.deadlines import due
 from kit.db import connect
 
 
-def save(db, title, day, task_id=None):
+def details(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS application_details(
+        task_id INTEGER PRIMARY KEY REFERENCES tasks(id), school TEXT NOT NULL)""")
+
+
+def save(db, title, day, task_id=None, school=""):
     due(db)
     title = title.strip()
     if not title:
@@ -14,40 +19,63 @@ def save(db, title, day, task_id=None):
         stamp = date.fromisoformat(day.strip()).isoformat()
     except ValueError:
         raise ValueError("実在する日付を YYYY-MM-DD で入力してください。") from None
-    if db.execute("SELECT 1 FROM tasks WHERE day=? AND title=? AND id<>?",
-                  (stamp,title,task_id or -1)).fetchone():
+    details(db)
+    if db.execute("""SELECT 1 FROM tasks LEFT JOIN application_details ON task_id=id
+                     WHERE day=? AND title=? AND id<>? AND COALESCE(school,'')=?""",
+                  (stamp,title,task_id or -1,school)).fetchone():
         raise ValueError("同じ期限と名前の手続きが既にあります。")
     if task_id is not None:
         updated = db.execute("UPDATE tasks SET title=?,day=? WHERE id=?", (title,stamp,task_id))
         if not updated.rowcount:
             raise ValueError("対象の手続きが見つかりません。")
-        return task_id
-    return db.execute("INSERT INTO tasks(day,title) VALUES(?,?)", (stamp,title)).lastrowid
+    else:
+        task_id = db.execute("INSERT INTO tasks(day,title) VALUES(?,?)", (stamp,title)).lastrowid
+    db.execute("INSERT OR REPLACE INTO application_details(task_id,school) VALUES(?,?)",
+               (task_id,school))
+    return task_id
 
 
-def list_tasks(db, completed=False):
+def list_tasks(db, completed=False, school=None):
     due(db)
-    return db.execute("SELECT * FROM tasks WHERE done=? ORDER BY day,id",(completed,)).fetchall()
+    details(db)
+    rows = db.execute("""SELECT tasks.*, COALESCE(school,'') AS school FROM tasks
+                         LEFT JOIN application_details ON task_id=id WHERE done=?
+                         ORDER BY day,id""",(completed,)).fetchall()
+    return [row for row in rows if school is None or row["school"]==school]
 
 
-def toggle(app, item):
+def schools(db):
+    from kit.commands.targets import targets
+    details(db)
+    return sorted({name for name,_ in targets(db)} |
+                  {r[0] for r in db.execute("SELECT DISTINCT school FROM application_details WHERE school<>''")})
+
+
+def toggle(app, item, school):
     with connect() as db:
         db.execute("UPDATE tasks SET done=? WHERE id=? AND done=?",
                    (not item["done"], item["id"], item["done"]))
-    show(app, bool(item["done"]))
+    show(app, bool(item["done"]), school)
 
 
-def show(app, completed=False):
+def show(app, completed=False, school=None):
     from kit.desktop import frame, button, label, rule, SUB, GREEN, INK
     box = app.screen("志望先と時間", "出願の手続き", "APPLICATIONS")
     label(box, "募集要項で日付を確認し、手続きごとに登録します。", 15, SUB)
     buttons = frame(box, pady=10)
-    button(buttons, "期限を登録", lambda: form(app), INK, GREEN)
+    button(buttons, "期限を登録", lambda: form(app, default=school), INK, GREEN)
     button(buttons, "設定に戻る", app.settings)
     with connect() as db:
-        entries = list_tasks(db, completed)
+        entries = list_tasks(db, completed, school)
+        options = [None,"",*schools(db)]
+    from tkinter import ttk
+    combo = ttk.Combobox(box, state="readonly", width=40,
+                         values=["すべての手続き","共通",*options[2:]])
+    combo.current(options.index(school) if school in options else 0)
+    combo.pack(anchor="w", pady=5)
+    combo.bind("<<ComboboxSelected>>", lambda e: show(app,completed,options[combo.current()]))
     button(buttons, "未完了を見る" if completed else "完了分を見る",
-           lambda: show(app, not completed))
+           lambda: show(app, not completed, school))
     label(box, f"{'完了済み' if completed else '未完了'}　{len(entries)}件", 17, bold=True)
     if not entries:
         label(box, "この条件の手続きはありません。", 16, SUB)
@@ -55,13 +83,14 @@ def show(app, completed=False):
         rule(box)
         label(box, f"{row['day']}　{row['title']}", 17, bold=True)
 
+        label(box, row["school"] or "共通", 15, SUB)
         actions = frame(box, pady=5)
-        button(actions, "未完了に戻す" if completed else "完了にする", lambda v=row: toggle(app,v))
+        button(actions, "未完了に戻す" if completed else "完了にする", lambda v=row: toggle(app,v,school))
 
         button(actions, "手続きを編集", lambda v=row: form(app,v))
 
 
-def form(app, item=None):
+def form(app, item=None, default=None):
     from kit.desktop import frame, button, label, entry, SUB, PURPLE
     box = app.screen("志望先と時間", "期限を入力", "APPLICATIONS")
     app.busy = True
@@ -72,13 +101,20 @@ def form(app, item=None):
     if item is not None:
         name.insert(0,item["title"])
         day.insert(0,item["day"])
+    from tkinter import ttk
+    with connect() as db:
+        options = ["",*schools(db)]
+    label(box, "志望先（設定に登録済みの大学から選択）", 15, SUB, pady=5)
+    school = ttk.Combobox(box, state="readonly", values=["共通",*options[1:]], width=40)
+    school.current(options.index(item["school"] if item else default or ""))
+    school.pack(anchor="w")
     error = label(box, "", 15, PURPLE, pady=8)
 
     def submit():
         try:
             with connect() as db:
                 db.execute("BEGIN IMMEDIATE")
-                save(db,name.get(),day.get(),item["id"] if item else None)
+                save(db,name.get(),day.get(),item["id"] if item else None, options[school.current()])
         except ValueError as e:
             error.config(text=str(e))
             return

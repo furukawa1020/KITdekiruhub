@@ -52,3 +52,17 @@ class Applications(Window):
         self.click("手続きを保存")
         with connect() as db:
             self.assertEqual(tuple(due(db)[0]),(key,"2031-05-10","成績証明書を請求",0))
+
+    def test_school(self):
+        from kit.commands.targets import save
+        key = self.seed()
+        with connect() as db:
+            save(db,"A大学")
+            tasks.save(db,"成績証明書",str(date.today()),school="A大学")
+            self.assertEqual(len(tasks.list_tasks(db)),2)
+            self.assertEqual(tasks.list_tasks(db,school="")[0]["id"],key)
+            self.assertEqual(tasks.schools(db),["A大学"])
+        tasks.show(self.app,school="A大学")
+        self.assertIn("未完了　1件",self.labels())
+        self.click("完了にする")
+        self.assertIn("未完了　0件",self.labels())
