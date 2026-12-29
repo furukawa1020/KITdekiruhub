@@ -189,3 +189,21 @@ lesson("研究参加とデータ共有",
          'Individual responses with names removed.',
          'The original audio recordings.'),
         'only が共有範囲を限定しています。名前を消した個票も、集団の平均とは異なります。'))
+
+
+lesson("査読コメントへの回答",
+       ('A reviewer asked for the sample size. You added it to Section 3. Which response identifies the change and its location?',
+        ('We now report the sample size in Section 3.',
+         'We appreciate this suggestion.',
+         'We will collect a new sample next year.'),
+        'now report と in Section 3 を組み合わせると変更内容と修正箇所を明示できます。'),
+       ('You cannot run the requested field trial before revision. Give an accurate response and state how you addressed the limitation.',
+        ('We could not run the field trial, so we narrowed our claims in Section 5.',
+         'The field trial confirmed our results.',
+         'We ran all requested experiments.'),
+        '実施していない実験は結果として報告しません。narrowed our claims は主張の範囲を狭めたことを伝えます。'),
+       ('A table listed 18 rather than 81. The analysis already used 81. Which reply is accurate?',
+        ('We corrected the table to 81. The analysis is unchanged.',
+         'We changed the analysis to use 18.',
+         'We excluded 63 participants.'),
+        '表の表示と実際に使った数値を分けて説明します。unchanged は変更がないという意味です。'))
