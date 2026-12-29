@@ -219,3 +219,15 @@ for i in range(n):
                 seen.add(j)
                 stack.append(j)
 print(count)""")
+
+    def test_dp5(self):
+        self.verify("dp5", """h,w = map(int,input().split())
+dp = [0]*w
+dp[0] = 1
+for _ in range(h):
+    for j,c in enumerate(input()):
+        if c=="#":
+            dp[j] = 0
+        elif j:
+            dp[j] += dp[j-1]
+print(dp[-1])""")

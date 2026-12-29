@@ -220,6 +220,20 @@ def sample(key, r):
             labels = [labels[u] if x==labels[v] else x for x in labels]
         data = [f"{n} {len(edges)}"]+[f"{u+1} {v+1}" for u,v in edges]
         return "\n".join(data), len(set(labels))
+    if key == "dp5":
+        grid = ["".join(r.choices("...#",k=k)) for _ in range(n)]
+        ways = 0
+        for down in combinations(range(n+k-2),n-1):
+            y = x = 0
+            clear = grid[0][0]=="."
+            for i in range(n+k-2):
+                if i in down:
+                    y += 1
+                else:
+                    x += 1
+                clear &= grid[y][x]=="."
+            ways += clear
+        return "\n".join([f"{n} {k}",*grid]),ways
     raise KeyError(key)
 
 
