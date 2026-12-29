@@ -187,3 +187,13 @@ while hi-lo>1:
     else:
         lo = mid
 print(hi)""")
+
+    def test_stack5(self):
+        self.verify("stack5", """a = list(map(int,input().split()))
+s,ans = [],[]
+for i,x in enumerate(a):
+    while s and a[s[-1]]>=x:
+        s.pop()
+    ans.append(s[-1]+1 if s else 0)
+    s.append(i)
+print(*ans)""")
