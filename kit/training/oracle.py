@@ -207,6 +207,10 @@ def sample(key, r):
     if key == "pointer5":
         limit = r.randint(0,n)
         return f"{limit}\n{line(a)}", max((len(p) for p in segments if len(set(p))<=limit), default=0)
+    if key == "binary5":
+        h = r.randint(n,n*3)
+        v = next(v for v in range(1,max(b)+1) if sum(1+(x-1)//v for x in b)<=h)
+        return f"{h}\n{line(b)}", v
     raise KeyError(key)
 
 
