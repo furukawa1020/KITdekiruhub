@@ -69,3 +69,22 @@ class Builder(Window):
         self.click("問6")
         self.click("全問を提出")
         self.assertIn("オリジナル　0 / 6 問正解",self.labels())
+
+    def test_presets(self):
+        view = builder.Builder(self.app)
+        view.select(["power","cache"])
+        view.minutes.insert(0,"16")
+        view.name.insert(0,"直前演習")
+        self.click("名前を付けて保存")
+        view = builder.Builder(self.app)
+        view.saved.set("直前演習")
+        self.click("保存した模試を開く")
+        self.assertEqual(view.limit(),16)
+        self.assertEqual(set(view.keys()),{"power","cache"})
+        with connect() as db:
+            with self.assertRaises(ValueError):
+                builder.save(db,"直前演習",["solve"],5)
+            first = builder.choose(db,view.keys())
+            timed.mark(db,first)
+            second = builder.choose(db,view.keys())
+            self.assertTrue(all(a.prompt!=b.prompt for a,b in zip(first,second)))
