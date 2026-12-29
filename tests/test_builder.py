@@ -59,3 +59,13 @@ class Builder(Window):
         self.assertEqual(set(view.keys()),{"solve","lru"})
         self.click("選択を解除")
         self.assertEqual(view.keys(),[])
+
+    def test_risk(self):
+        view = builder.Builder(self.app)
+        self.click("リスク評価をすべて")
+        self.assertEqual(len(view.keys()),6)
+        self.assertIn("failover",view.keys())
+        self.click("選んだ模試を開始")
+        self.click("問6")
+        self.click("全問を提出")
+        self.assertIn("オリジナル　0 / 6 問正解",self.labels())
