@@ -77,3 +77,16 @@ class Notebook(Window):
             field.event_generate("<<ComboboxSelected>>")
             self.root.update()
             self.assertIn(f"対象　{count}問", self.labels())
+
+    def test_reason(self):
+        q = self.record()
+        self.record("power")
+        self.record("cache")
+        with connect() as db:
+            notes.notes(db)
+            db.execute("INSERT INTO numeric_notes VALUES(?,?,?)",(q.id,"計算ミス","確認"))
+        notes.show(self.app, subject="linear",reason="未分類")
+        self.assertIn("対象　1問",self.labels())
+        self.assertTrue(any("固有値" in x for x in self.labels()))
+        notes.show(self.app, reason="計算ミス")
+        self.assertIn("計算ミス　確認",self.labels())
