@@ -204,6 +204,9 @@ def sample(key, r):
         return f"{t}\n{line(a)}", sum(x+y==t for x,y in combinations(a,2))
     if key == "prefix5":
         return f"{k}\n{line(a)}", sum(sum(part)%k==0 for part in segments)
+    if key == "pointer5":
+        limit = r.randint(0,n)
+        return f"{limit}\n{line(a)}", max((len(p) for p in segments if len(set(p))<=limit), default=0)
     raise KeyError(key)
 
 
