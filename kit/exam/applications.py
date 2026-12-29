@@ -73,6 +73,15 @@ def toggle(app, item, school):
     show(app, bool(item["done"]), school)
 
 
+def urgency(stamp, today):
+    days = (date.fromisoformat(stamp)-today).days
+    if days<0:
+        return "期限超過", f"{-days}日経過"
+    if not days:
+        return "本日", "今日が期限"
+    return ("7日以内" if days<=7 else "8日以降"), f"あと{days}日"
+
+
 def show(app, completed=False, school=None):
     from kit.desktop import frame, button, label, rule, SUB, GREEN, INK
     box = app.screen("志望先と時間", "出願の手続き", "APPLICATIONS")
@@ -94,8 +103,16 @@ def show(app, completed=False, school=None):
     label(box, f"{'完了済み' if completed else '未完了'}　{len(entries)}件", 17, bold=True)
     if not entries:
         label(box, "この条件の手続きはありません。", 16, SUB)
+    heading = None
+    today = date.today()
     for row in entries:
         rule(box)
+        if not completed:
+            section, distance = urgency(row["day"], today)
+            if heading != section:
+                label(box, section, 18, bold=True, pady=4)
+                heading = section
+            label(box, distance, 15, SUB)
         label(box, f"{row['day']}　{row['title']}", 17, bold=True)
 
         label(box, row["school"] or "共通", 15, SUB)
