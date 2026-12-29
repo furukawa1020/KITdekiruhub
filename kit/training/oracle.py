@@ -259,6 +259,10 @@ def sample(key, r):
             if x in left:
                 left.remove(x)
         return line(a)+"\n"+line(other), n-len(left)
+    if key == "dp6":
+        def legal(indices):
+            return all(j-i not in (1,n-1) for i,j in combinations(indices,2))
+        return line(a), max(sum(a[i] for i in group) for group in subsets(range(n)) if legal(group))
     raise KeyError(key)
 
 
