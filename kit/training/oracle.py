@@ -249,6 +249,9 @@ def sample(key, r):
                 worst = max(worst,elapsed-limit)
             return worst
         return "\n".join([str(n)]+[line(job) for job in jobs]), min(map(delay,permutations(jobs)))
+    if key == "string5":
+        choices = [text]+[text[:i]+text[i+1:] for i in range(n)]
+        return text, "YES" if any(v==v[::-1] for v in choices) else "NO"
     raise KeyError(key)
 
 

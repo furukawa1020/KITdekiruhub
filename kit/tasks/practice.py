@@ -72,3 +72,11 @@ CASES["greedy5"] = [
     ('2\n4 4\n1 4', '1'),
     ('2\n5 8\n3 3', '0'),
 ]
+
+CASES["string5"] = [
+    ('abca', 'YES'),
+    ('abc', 'NO'),
+    ('a', 'YES'),
+    ('deeee', 'YES'),
+    ('eeeef', 'YES'),
+]

@@ -246,3 +246,12 @@ for x,d in sorted(jobs,key=lambda p:p[1]):
     elapsed += x
     worst = max(worst,elapsed-d)
 print(worst)""")
+
+    def test_string5(self):
+        self.verify("string5", """s = input()
+l,r = 0,len(s)-1
+while l<r and s[l]==s[r]:
+    l += 1
+    r -= 1
+a,b = s[l+1:r+1],s[l:r]
+print("YES" if l>=r or a==a[::-1] or b==b[::-1] else "NO")""")
