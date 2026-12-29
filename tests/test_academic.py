@@ -61,3 +61,6 @@ class ResearchEnglish(Window):
 
     def test_mail(self):
         self.exercise("研究室への面談依頼")
+
+    def test_comparison(self):
+        self.exercise("評価実験の比較対象")

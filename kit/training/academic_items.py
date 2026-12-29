@@ -135,3 +135,21 @@ lesson("研究室への面談依頼",
          'Could we move the meeting to Friday afternoon?',
          'I will send you my availability next week.'),
         'I look forward to meeting you は確定した予定を確認する表現です。to の後は動名詞 meeting を使います。'))
+
+
+lesson("評価実験の比較対象",
+       ('Our new model is compared with a simple existing method. That method serves as the ___.',
+        ('baseline',
+         'deadline',
+         'questionnaire'),
+        'baseline は新しい手法を評価する基準です。deadline は期限、questionnaire は質問票です。'),
+       ('We removed the feedback module and repeated the test to isolate its contribution. What did we run?',
+        ('An ablation study.',
+         'A recruitment campaign.',
+         'A literature review.'),
+        '構成要素を取り除いて寄与を調べる実験を ablation study と呼びます。'),
+       ('We want to know how quickly people finish a task. Which measure directly answers this question?',
+        ('Time to completion.',
+         'Number of participants.',
+         'Device weight.'),
+        'how quickly には完了までの時間が直接対応します。人数や重さだけでは速さは分かりません。'))
