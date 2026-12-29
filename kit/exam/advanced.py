@@ -280,3 +280,15 @@ def signed(r):
         f"符号なしの値は {raw}。{bits} ビットなので 2^{bits} を引きます。",
         f"{raw}−{1<<bits}={value}。反転して1を足すと絶対値も確認できます。",
         ((raw, "符号なしとして解釈しています。最上位の重みは負です。"),))
+
+
+@topic("availability", "risk", "稼働と修復の可用性", 3, "可用性")
+def availability(r):
+    up,down = r.randint(15,120),r.randint(1,14)
+    ratio = F(up,up+down)
+    return Worked(
+        f"{up} 時間稼働してから {down} 時間修復する周期を繰り返す設備があります。長期の可用性を割合で答えてください。",
+        ratio, "稼働できる時間が周期全体に占める割合です。",
+        f"一周期は稼働と停止の合計なので {up}+{down}={up+down} 時間。",
+        f"可用性は {up}/{up+down}={ratio}。停止時間を分子に取ると非稼働率です。",
+        ((1-ratio, "分子は停止時間ではなく、利用できる時間です。"),))
