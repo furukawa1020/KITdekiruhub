@@ -187,12 +187,15 @@ def reference(key, prompt):
         def subs(x):
             return {v for i in range(len(x)+1) for v in combinations(x,i)}
         return max(map(len, subs(a)&subs(b)))
+    if key == "offset":
+        size,addr = nums
+        return addr & (size-1)
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 42)
+        self.assertEqual(len(TOPICS), 43)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
