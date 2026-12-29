@@ -5,14 +5,26 @@ from kit.commands.deadlines import due
 from kit.db import connect
 
 
+METHODS = ("未指定","オンライン","郵送","持参","その他")
+
+
 def details(db):
     db.execute("""CREATE TABLE IF NOT EXISTS application_details(
         task_id INTEGER PRIMARY KEY REFERENCES tasks(id), school TEXT NOT NULL)""")
 
 
-def save(db, title, day, task_id=None, school=""):
+    columns = {r[1] for r in db.execute("PRAGMA table_info(application_details)")}
+    if "method" not in columns:
+        db.execute("ALTER TABLE application_details ADD COLUMN method TEXT")
+    if "memo" not in columns:
+        db.execute("ALTER TABLE application_details ADD COLUMN memo TEXT")
+
+
+def save(db, title, day, task_id=None, school="", method="未指定", memo=""):
     due(db)
     title = title.strip()
+    if method not in METHODS or len(memo)>500:
+        raise ValueError("提出方法を選び、メモは500字以内にしてください。")
     if not title:
         raise ValueError("手続き名を入力してください。")
     try:
@@ -30,15 +42,18 @@ def save(db, title, day, task_id=None, school=""):
             raise ValueError("対象の手続きが見つかりません。")
     else:
         task_id = db.execute("INSERT INTO tasks(day,title) VALUES(?,?)", (stamp,title)).lastrowid
-    db.execute("INSERT OR REPLACE INTO application_details(task_id,school) VALUES(?,?)",
-               (task_id,school))
+    db.execute("""INSERT INTO application_details(task_id,school,method,memo)
+                  VALUES(?,?,?,?) ON CONFLICT(task_id) DO UPDATE SET school=excluded.school,
+                  method=excluded.method, memo=excluded.memo""",
+               (task_id,school,method,memo.strip()))
     return task_id
 
 
 def list_tasks(db, completed=False, school=None):
     due(db)
     details(db)
-    rows = db.execute("""SELECT tasks.*, COALESCE(school,'') AS school FROM tasks
+    rows = db.execute("""SELECT tasks.*, COALESCE(school,'') AS school,
+                         COALESCE(method,'未指定') AS method, COALESCE(memo,'') AS memo FROM tasks
                          LEFT JOIN application_details ON task_id=id WHERE done=?
                          ORDER BY day,id""",(completed,)).fetchall()
     return [row for row in rows if school is None or row["school"]==school]
@@ -84,6 +99,10 @@ def show(app, completed=False, school=None):
         label(box, f"{row['day']}　{row['title']}", 17, bold=True)
 
         label(box, row["school"] or "共通", 15, SUB)
+        if row["method"] != "未指定":
+            label(box, "提出方法　"+row["method"], 15, SUB)
+        if row["memo"]:
+            label(box, row["memo"], 16)
         actions = frame(box, pady=5)
         button(actions, "未完了に戻す" if completed else "完了にする", lambda v=row: toggle(app,v,school))
 
@@ -137,13 +156,19 @@ def form(app, item=None, default=None):
         error.config(text=f"準備日を {result} に設定しました。内容を確認して保存してください。")
 
     button(calc, "日前を期限欄に入れる", compute)
+    label(box, "提出方法と確認メモ（任意・500字まで）", 15, SUB, pady=5)
+    method = ttk.Combobox(box, state="readonly", values=METHODS, width=16)
+    method.set(item["method"] if item else METHODS[0])
+    method.pack(anchor="w")
+    memo = entry(frame(box, pady=5), item["memo"] if item else "", expand=True, fill="x")
     error = label(box, "", 15, PURPLE, pady=8)
 
     def submit():
         try:
             with connect() as db:
                 db.execute("BEGIN IMMEDIATE")
-                save(db,name.get(),day.get(),item["id"] if item else None, options[school.current()])
+                save(db,name.get(),day.get(),item["id"] if item else None,
+                     options[school.current()],method.get(),memo.get())
         except ValueError as e:
             error.config(text=str(e))
             return

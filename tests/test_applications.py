@@ -80,3 +80,18 @@ class Applications(Window):
         self.assertEqual(self.entries()[1].get(),"2028-02-16")
         with connect() as db:
             self.assertFalse(due(db))
+
+    def test_memo(self):
+        from tkinter.ttk import Combobox
+        from tests.test_daily_coach import widgets
+        self.seed()
+        tasks.show(self.app)
+        self.click("手続きを編集")
+        fields = [w for w in widgets(self.app.body) if isinstance(w,Combobox)]
+        fields[-1].set("郵送")
+        self.entries()[-1].insert(0,"消印日を確認")
+        self.click("手続きを保存")
+        self.assertIn("提出方法　郵送",self.labels())
+        self.assertIn("消印日を確認",self.labels())
+        self.click("手続きを編集")
+        self.assertEqual(self.entries()[-1].get(),"消印日を確認")
