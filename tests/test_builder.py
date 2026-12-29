@@ -29,3 +29,19 @@ class Builder(Window):
             self.assertEqual(timed.exams(db)[0]["total"],2)
         self.click("模試の成績を見る")
         self.assertTrue(any("オリジナル" in s for s in self.labels()))
+
+    def test_minutes(self):
+        view = builder.Builder(self.app)
+        view.select(["power"])
+        self.assertEqual(view.limit(),4)
+        for bad in ["0","121","-3","1.5"]:
+            view.minutes.delete(0,"end")
+            view.minutes.insert(0,bad)
+            self.click("選んだ模試を開始")
+            self.assertIn("制限時間は1〜120分です。", self.labels())
+        view.minutes.delete(0,"end")
+        view.minutes.insert(0,"１０")
+        view.refresh()
+        self.assertIn("目安との差 +6分",view.summary["text"])
+        view.start()
+        self.assertTrue(any("全体で 10 分" in x for x in self.labels()))
