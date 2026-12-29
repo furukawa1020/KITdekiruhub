@@ -253,3 +253,19 @@ def early(raw):
                 count, end = count+1, b
         return count
     return attend(sorted(pairs, key=lambda p:p[1])), attend(sorted(pairs))
+
+
+@challenge("strict",
+           "等号と増加部分列",
+           "整数列 a を1〜12個。順番を変えずに選んだ値が毎回厳密に増えるとき、最大何個を選べますか？",
+           "d = [1]*len(a)\nfor i in range(len(a)):\n    for j in range(i):\n        if a[j] <= a[i]:\n            d[i] = max(d[i], d[j]+1)\nprint(max(d))",
+           "等しい値を連結できるのは非減少の場合だけです。厳密に増加する条件は < を使います。", skill="dp")
+def strict(raw):
+    a = numbers(raw)
+
+    def length(equal):
+        d = []
+        for i,x in enumerate(a):
+            d.append(1+max((d[j] for j,y in enumerate(a[:i]) if y<x or (equal and y==x)), default=0))
+        return max(d)
+    return length(False),length(True)

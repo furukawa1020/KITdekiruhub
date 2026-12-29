@@ -62,6 +62,9 @@ class Bugs(TestCase):
     def test_early(self):
         self.verify("early", '0 6 1 3 3 4', 2, 1, '0 1 1 3', '1 3 4')
 
+    def test_strict(self):
+        self.verify("strict", '1 1 2', 2, 3, '3 2 1', '')
+
 
 from tests.base import Case
 
