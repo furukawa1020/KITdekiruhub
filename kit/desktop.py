@@ -189,6 +189,8 @@ class Desktop:
         from kit.training import blind
         button(row, "初見の実装", lambda: blind.start(self, "code"))
         button(row, "初見の英語", lambda: blind.start(self, "english"))
+        from kit.exam.after_exam import offer
+        offer(self,box)
         if review_count:
             button(frame(box, pady=(8, 0)), f"数値問題の復習　{review_count}問",
                    lambda: notebook.show(self, due_only=True))
