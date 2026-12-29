@@ -208,12 +208,15 @@ def reference(key, prompt):
         before = F(old*damage,100)
         after = cost+F(new*damage,100)
         return before-after
+    if key == "failover":
+        d,s,r = nums
+        return next(t for t in range(100) if t-d>=s or t-d>=r)
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 47)
+        self.assertEqual(len(TOPICS), 48)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):

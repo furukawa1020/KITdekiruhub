@@ -305,3 +305,15 @@ def net(r):
         f"発生確率の差は {high-low} ポイント。障害による損失の減少は {damage}×{high-low}/100={gross} 万円。",
         f"対策費を引くと {gross}−{cost}={gross-cost} 万円。負ならこの仮定では費用が削減分を上回ります。",
         ((gross, "対策費は障害が発生しない年にも掛かります。"),))
+
+
+@topic("failover", "risk", "予備系への切替時間", 3, "並行復旧")
+def failover(r):
+    detect, switch, repair = r.randint(1,8), r.randint(3,20), r.randint(3,26)
+    ans = detect+min(switch,repair)
+    return Worked(
+        f"停止から {detect} 分後に障害を検知。その時点から予備系への切替（{switch} 分）と主系修復（{repair} 分）を同時に始めます。どちらかが完了すると利用可能です。停止は合計何分？",
+        ans, "検知の後は二つの作業が並行します。先に終わるのはどちらでしょうか。",
+        f"切替完了は停止から {detect+switch} 分後、修復完了は {detect+repair} 分後。",
+        f"最初に利用可能になるのは min({detect+switch}, {detect+repair})={ans} 分後です。",
+        ((detect+switch+repair, "検知後の二作業を直列に足さず、早い方を選びます。"),))
