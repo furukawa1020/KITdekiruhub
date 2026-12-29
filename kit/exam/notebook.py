@@ -151,6 +151,8 @@ def show(app, mastered=False, subject=None, reason=None, due_only=False):
         button(actions, "原因とメモ", lambda q=item.qid: edit(app, q, back))
         cause,memo = info.get(item.qid, (CAUSES[0],""))
         label(box, f"{cause}　{memo}", 15, SUB)
+        misses = sum(not independent(row) for row in item.rows)
+        button(actions, f"つまずき {misses}回", lambda v=item: timeline(app,v,back))
         if item.key not in alternatives:
             alternatives[item.key] = fresh(item.key, seen)
         other = alternatives[item.key]
@@ -158,3 +160,14 @@ def show(app, mastered=False, subject=None, reason=None, due_only=False):
             button(frame(box, pady=3), "同じテーマの別問題", lambda q=other: app.single(q, "復習ノートの類題"))
         else:
             label(box, "このテーマには新しい条件の候補がありません。", 15, SUB)
+
+
+def timeline(app, item, back):
+    from kit.desktop import frame, button, label, SUB
+    box = app.screen("学習記録", "解き直しの推移", "REVIEW")
+    label(box, question(item.qid).prompt, 17, bold=True, pady=8)
+    button(frame(box, pady=8), "ノートに戻る", back)
+    for i,row in enumerate(item.rows,1):
+        status = "自力正解" if independent(row) else "支援あり" if row["ok"] else "誤答"
+        duration = f"{row['seconds']}秒" if row["seconds"] else "1秒未満または未計測"
+        label(box, f"{i}回目　{row['day']}　{status}　{duration}", 16, SUB, pady=4)

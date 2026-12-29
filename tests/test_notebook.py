@@ -116,3 +116,14 @@ class Notebook(Window):
         q = self.app.session.current
         self.assertNotIn(q.prompt,(original.prompt,second.prompt))
         self.assertEqual(notes.parse(q.id)[0],"solve")
+
+    def test_details(self):
+        self.record(seconds=120)
+        self.record(ok=True,helped=True,seconds=70)
+        self.record(ok=True, seconds=45)
+        notes.show(self.app)
+        self.click("つまずき 2回")
+        for s in ("誤答　120秒","支援あり　70秒","自力正解　45秒"):
+            self.assertTrue(any(s in x for x in self.labels()))
+        self.click("ノートに戻る")
+        self.assertIn("対象　1問", self.labels())
