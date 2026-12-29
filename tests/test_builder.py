@@ -137,3 +137,21 @@ class Builder(Window):
             self.assertEqual(session.pending(db,date.today()),before)
             self.assertIn(run,before)
             self.assertEqual(len(timed.questions(db,sheet.exam_id)),3)
+
+    def test_timing(self):
+        clock = [0.0]
+        view = timed.Exam(self.app,"custom",now=lambda:clock[0],keys=["lru","power"],limit=10)
+        clock[0] = 100
+        view.goto(1)
+        clock[0] += 31
+        view.goto(0)
+        clock[0] += 159
+        view.finish()
+        with connect() as db:
+            rows = timed.questions(db,view.sheet.exam_id)
+            self.assertEqual([r["seconds"] for r in rows],[259,31])
+            self.assertTrue(all(r["correct"] is None for r in rows))
+        self.assertTrue(any("目安を19秒超過" in x for x in self.labels()))
+        self.click("模試の成績を見る")
+        self.click("設問別の結果")
+        self.assertTrue(any("所要 0分31秒" in x for x in self.labels()))
