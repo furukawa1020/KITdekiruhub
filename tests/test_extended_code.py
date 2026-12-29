@@ -175,3 +175,15 @@ for i,x in enumerate(a):
         left += 1
     best = max(best,i-left+1)
 print(best)""")
+
+    def test_binary5(self):
+        self.verify("binary5", """h = int(input())
+a = list(map(int,input().split()))
+lo,hi = 0,max(a)
+while hi-lo>1:
+    mid = (hi+lo)//2
+    if sum((x+mid-1)//mid for x in a)<=h:
+        hi = mid
+    else:
+        lo = mid
+print(hi)""")
