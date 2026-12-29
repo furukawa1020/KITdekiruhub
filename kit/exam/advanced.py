@@ -267,3 +267,16 @@ def pipeline(r):
         f"停止がなければ最初に {stages}、以降は {n-1} サイクル。",
         f"停止を一度だけ加え、{stages}+{n-1}+{stalls}={ans} サイクル。",
         ((ans+1, "後続の命令数から最初の1命令を除きます。"),))
+
+
+@topic("signed", "systems", "二の補数の読み取り", 3, "補数表現")
+def signed(r):
+    bits = r.randint(5,9)
+    raw = r.randrange(1<<(bits-1),1<<bits)
+    value = raw-(1<<bits)
+    return Worked(
+        f"ビット列 {raw:b} を、その桁数のまま二の補数で表された符号付き整数として読むと十進数でいくつ？",
+        value, "最上位ビットが立つと負の値を表します。",
+        f"符号なしの値は {raw}。{bits} ビットなので 2^{bits} を引きます。",
+        f"{raw}−{1<<bits}={value}。反転して1を足すと絶対値も確認できます。",
+        ((raw, "符号なしとして解釈しています。最上位の重みは負です。"),))
