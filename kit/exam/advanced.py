@@ -255,3 +255,15 @@ def offset(r):
         f"{addr}={page}×{size}+{off}。",
         f"商 {page} はページ番号で、先頭からの変位は余りの {off} バイト。",
         ((page, "商はページ番号です。変位には割り算の余りを使います。"),))
+
+
+@topic("pipeline", "systems", "パイプラインの所要時間", 3, "パイプライン")
+def pipeline(r):
+    stages,n,stalls = r.randint(3,7), r.randint(5,22),r.randint(1,6)
+    ans = stages+n-1+stalls
+    return Worked(
+        f"{stages} 段の空のパイプラインで {n} 命令を実行。各段1サイクルで毎サイクル1命令投入でき、全体で {stalls} サイクル停止します。最後の命令完了までのサイクル数は？",
+        ans, "最初の命令が出るまでと、残りの命令が出る間に分けます。",
+        f"停止がなければ最初に {stages}、以降は {n-1} サイクル。",
+        f"停止を一度だけ加え、{stages}+{n-1}+{stalls}={ans} サイクル。",
+        ((ans+1, "後続の命令数から最初の1命令を除きます。"),))
