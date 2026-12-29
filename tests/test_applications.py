@@ -95,3 +95,12 @@ class Applications(Window):
         self.assertIn("消印日を確認",self.labels())
         self.click("手続きを編集")
         self.assertEqual(self.entries()[-1].get(),"消印日を確認")
+
+    def test_urgency(self):
+        for d in [-1,0,7,8]:
+            self.seed(str(d),d)
+        tasks.show(self.app)
+        for text in ("期限超過","1日経過","本日","今日が期限","7日以内","あと7日","8日以降"):
+            self.assertIn(text,self.labels())
+        self.click("完了にする")
+        self.assertNotIn("期限超過",self.labels())
