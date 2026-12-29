@@ -31,6 +31,25 @@ def weak(db,day):
     return sorted(groups, key=lambda k:(min(groups[k])>day,-len(groups[k]),min(groups[k]),k))[:8]
 
 
+def presets(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS exam_presets(
+        name TEXT PRIMARY KEY, keys TEXT NOT NULL, minutes INTEGER NOT NULL)""")
+    return {name:(topics.split(),minutes) for name,topics,minutes in db.execute(
+        "SELECT * FROM exam_presets ORDER BY name")}
+
+
+def save(db,name,keys,limit):
+    name = name.strip()
+    duration(keys)
+    if not name or len(name)>32:
+        raise ValueError("名前は1〜32文字で入力してください。")
+    if name in presets(db):
+        raise ValueError("同じ名前が使われています。別の名前で保存してください。")
+    if type(limit) is not int or not 1<=limit<=120:
+        raise ValueError("制限時間は1〜120分です。")
+    db.execute("INSERT INTO exam_presets VALUES(?,?,?)",(name," ".join(keys),limit))
+
+
 class Builder:
     def __init__(self, app):
         from kit.desktop import frame, button, label, face, INK, GREEN, SUB, PAPER, PURPLE
@@ -55,6 +74,16 @@ class Builder:
         button(quick,"苦手から選ぶ",self.recommend)
         button(quick,"リスク評価をすべて",lambda:self.select(
             [k for k,t in TOPICS.items() if t.subject=="risk"]))
+        from tkinter import ttk
+        saved = frame(box,pady=4)
+        self.name = entry(saved,width=18,padx=(0,6))
+        button(saved,"名前を付けて保存",self.save)
+        with connect() as db:
+            self.presets = presets(db)
+        load = frame(box,pady=4)
+        self.saved = ttk.Combobox(load,values=list(self.presets),state="readonly",width=26)
+        self.saved.pack(side="left",padx=(0,6))
+        button(load,"保存した模試を開く",self.load)
         for subject in dict.fromkeys(t.subject for t in TOPICS.values()):
             label(box,SUBJECTS[subject],17,bold=True,pady=(12,4))
             grid = frame(box)
@@ -89,6 +118,30 @@ class Builder:
         for k,v in self.choices.items():
             v.set(k in keys)
         self.refresh()
+
+    def save(self):
+        name = self.name.get().strip()
+        try:
+            with connect() as db:
+                db.execute("BEGIN IMMEDIATE")
+                save(db,name,self.keys(),self.limit())
+                self.presets = presets(db)
+        except ValueError as exc:
+            self.status.config(text=str(exc))
+            return
+        self.saved.config(values=list(self.presets))
+        self.saved.set(name)
+        self.status.config(text="テーマと時間を保存しました。問題と解答は保存しません。")
+
+    def load(self):
+        name = self.saved.get()
+        if name not in self.presets:
+            self.status.config(text="保存済みの模試を選んでください。")
+            return
+        keys,limit = self.presets[name]
+        self.minutes.delete(0,"end")
+        self.minutes.insert(0,str(limit))
+        self.select(keys)
 
     def recommend(self):
         from datetime import date
