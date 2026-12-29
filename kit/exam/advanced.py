@@ -226,3 +226,19 @@ def coins(r):
         f"金額 x を作る最少枚数を D(x) とし、D(0)=0、D(x)=1+min(D(x−{a}),D(x−{b}))。不可能な状態は∞です。",
         f"大きい硬貨を {total//b} 枚使うと余りは {total%b} 円。小さい硬貨だけで作れ、最少枚数は {costs[-1]} 枚です。",
         ((total//b, "端数を捨てると必要な金額に足りません。"),))
+
+
+@topic("lcs", "algo", "最長共通部分列", 5, "LCS")
+def lcs(r):
+    a,b = ("".join(r.choices("ABCD",k=6)) for _ in range(2))
+    row = [0]*(len(b)+1)
+    for x in a:
+        prev,row = row,[0]
+        for j,y in enumerate(b,1):
+            row.append(prev[j-1]+1 if x==y else max(prev[j],row[-1]))
+    return Worked(
+        f"文字列 {a} と {b} の最長共通部分列の長さは？ 順序を保てば途中の文字を飛ばせます。",
+        row[-1], "両文字列の先頭から何文字ずつ使うかで表を作ります。",
+        "末尾が一致すれば左上の値に1を足し、不一致なら上と左の大きい方を取ります。",
+        f"空文字列の列を含めて表の最終行は {row}。右端の {row[-1]} が答えです。",
+        ((len(a), "文字を並べ替えることはできません。両方で順序を保ちます。"),))
