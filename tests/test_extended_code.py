@@ -140,3 +140,12 @@ print(count)""")
     def test_string4(self):
         self.verify("string4", """s,t = input(),input()
 print(sum(s.startswith(t,i) for i in range(len(s))))""")
+
+    def test_hash5(self):
+        self.verify("hash5", """t = int(input())
+count = {}
+ans = 0
+for x in map(int,input().split()):
+    ans += count.get(t-x,0)
+    count[x] = count.get(x,0)+1
+print(ans)""")
