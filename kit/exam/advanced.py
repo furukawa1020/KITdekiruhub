@@ -103,3 +103,17 @@ def stationary(r):
         f"A の割合を p として {a}p={b}(1−p)。",
         f"両辺を整理すると {a+b}p={b} なので p={F(b,a+b)}。",
         ((F(a,a+b), "それは B の確率です。A に入る向きの遷移確率を分子にします。"),))
+
+
+@topic("unbiased", "prob", "不偏分散", 4, "標本分散")
+def unbiased(r):
+    xs = r.sample(range(1,16), r.randint(3,5))
+    n = len(xs)
+    mean = F(sum(xs),n)
+    ss = sum((x-mean)**2 for x in xs)
+    return Worked(
+        f"独立同分布の標本 {xs} から、母平均未知の場合の不偏分散を求めてください。",
+        ss/(n-1), "平均との差の二乗を合計し、自由度で割ります。",
+        f"標本平均は {mean}。平均との差の二乗和は {ss}。",
+        f"平均の推定に自由度を一つ使うので、{n-1} で割り {ss/(n-1)}。",
+        ((ss/n, "標本の大きさを n とすると、不偏分散の分母は n−1 です。"),))
