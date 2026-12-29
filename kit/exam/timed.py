@@ -77,6 +77,13 @@ def exams(db):
         LEFT JOIN exam_settings s ON e.id=s.exam_id ORDER BY e.id""").fetchall()
 
 
+def questions(db,exam_id):
+    db.execute("""CREATE TABLE IF NOT EXISTS numeric_exam_items(
+        exam_id INTEGER REFERENCES numeric_exams(id), idx INTEGER, qid TEXT NOT NULL,
+        correct INTEGER, PRIMARY KEY(exam_id,idx))""")
+    return db.execute("SELECT * FROM numeric_exam_items WHERE exam_id=? ORDER BY idx",(exam_id,)).fetchall()
+
+
 class Sheet:
     def __init__(self, db, kind, now=monotonic, *, keys=(), limit=None):
         self.kind, self.clock = kind, now
@@ -132,6 +139,10 @@ class Sheet:
             topics = " ".join(sorted(parse(q.id)[0] for q in self.items))
             db.execute("INSERT INTO exam_settings(exam_id,topics,minutes) VALUES(?,?,?)",
                        (self.exam_id,topics,self.limit//60))
+            questions(db,self.exam_id)
+            db.executemany("INSERT INTO numeric_exam_items(exam_id,idx,qid,correct) VALUES(?,?,?,?)",
+                           [(self.exam_id,i,q.id,status)
+                            for i,(q,status) in enumerate(zip(self.items,self.results),1)])
             for q, status, seconds in zip(self.items, self.results, self.times):
                 if status is not None:
                     insert_attempt(db, q, status, False, seconds, "exam/numeric/"+self.kind, today)
@@ -307,3 +318,23 @@ def progress(app, kind=None):
         if r["kind"]=="custom" and r["topics"]:
             names = "、".join(TOPICS[k].title for k in r["topics"].split())
             label(box, f"制限 {r['minutes']}分　{names}",15,SUB)
+        button(frame(box,pady=5),"設問別の結果",lambda row=r: detail(app,row,kind))
+
+
+def detail(app,row,kind=None):
+    from kit.desktop import button, frame, label, rule, SUB, PURPLE
+    box = app.screen("学習記録","設問別の結果","EXAM REVIEW")
+    title = TITLES[row["kind"]]
+    label(box,f"{row['day']}　{title}　{row['score']}/{row['total']} 問正解",17,bold=True)
+    button(frame(box,pady=10),"成績に戻る",lambda:progress(app,kind))
+    with connect() as db:
+        items = questions(db,row["id"])
+    if not items:
+        label(box,"この回には設問別の記録がありません。",16,SUB)
+    for item in items:
+        q = question(item["qid"])
+        rule(box)
+        verdict = {1:"正解",0:"誤答",None:"未提出"}[item["correct"]]
+        label(box,f"問{item['idx']}　{TOPICS[parse(q.id)[0]].title}　{verdict}",17,PURPLE,True)
+        label(box,q.prompt,16,pady=6)
+        button(frame(box,pady=4),"この設問を解き直す",lambda v=q:app.single(v,"模試の記録から"))
