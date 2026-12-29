@@ -28,3 +28,12 @@ class Applications(Window):
         self.click("手続きを保存")
         self.assertIn("2030-02-28　願書提出",self.labels())
         self.assertIn("願書提出",self.cli("deadline"))
+
+    def test_toggle(self):
+        self.seed()
+        tasks.show(self.app)
+        self.click("完了にする")
+        self.assertNotIn("成績証明書",self.cli("deadline"))
+        self.click("完了分を見る")
+        self.click("未完了に戻す")
+        self.assertIn("成績証明書",self.cli("deadline"))
