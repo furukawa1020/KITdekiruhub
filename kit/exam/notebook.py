@@ -92,13 +92,13 @@ def filter_row(box, title, choices, current, change):
     field.bind("<<ComboboxSelected>>", lambda e: change(choices[field.current()][0]))
 
 
-def show(app, mastered=False, subject=None):
+def show(app, mastered=False, subject=None, reason=None):
     from kit.desktop import frame, button, label, rule, SUB, PURPLE
     box = app.screen("学習記録", "数値問題の復習ノート", "REVIEW")
     with connect() as db:
         items = collect(db, date.today())
         info = notes(db)
-    back = lambda: show(app, mastered, subject)
+    back = lambda: show(app, mastered, subject, reason)
     label(box, "誤答とヒントを使った問題を、問題番号ごとにまとめています。", 15, SUB)
     settled = sum(item.status == "定着" for item in items)
     label(box, "同日中の自力正解は仮合格。つまずいた日より後に自力で解けたら定着です。", 15, SUB)
@@ -108,9 +108,17 @@ def show(app, mastered=False, subject=None):
     subjects = list(dict.fromkeys(t.subject for t in TOPICS.values()))
     options = [(k,SUBJECTS[k],sum(v.topic.subject==k for v in items)) for k in subjects]
     filter_row(box, "科目", [(None,"全科目",len(items))]+options,
-               subject, lambda key: show(app, mastered, key))
+               subject, lambda key: show(app, mastered, key, reason))
     if subject:
         items = [v for v in items if v.topic.subject==subject]
+    def category(v):
+        return info.get(v.qid,(CAUSES[0],""))[0]
+
+    counts = [(k,k,sum(category(v)==k for v in items)) for k in CAUSES]
+    filter_row(box, "原因", [(None,"全原因",len(items))]+counts,
+               reason, lambda key: show(app, mastered, subject, key))
+    if reason:
+        items = [v for v in items if category(v)==reason]
     label(box, f"対象　{len(items)}問", 17, bold=True, pady=8)
     for item in items:
         rule(box)
