@@ -64,3 +64,6 @@ class ResearchEnglish(Window):
 
     def test_comparison(self):
         self.exercise("評価実験の比較対象")
+
+    def test_limits(self):
+        self.exercise("研究の限界と一般化")
