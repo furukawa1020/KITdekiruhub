@@ -116,3 +116,18 @@ class Applications(Window):
         self.assertIn("未完了　1件",self.labels())
         self.click("全期間に戻す")
         self.assertIn("8日以降",self.labels())
+
+    def test_popup(self):
+        from tests.test_daily_coach import widgets
+        self.seed("事務室に提出")
+        alerts = self.app.alerts
+        alerts.show(test=True)
+        controls = [w for w in widgets(alerts.popup) if "text" in w.keys()]
+        self.assertFalse(any("事務室" in w["text"] for w in controls))
+        next(w for w in controls if w["text"]=="直近の手続き　1件").invoke()
+        self.assertIn("出願の手続き",self.labels())
+        self.assertIsNone(alerts.popup)
+        tasks.form(self.app)
+        alerts.deadlines()
+        self.assertTrue(self.app.busy)
+        self.assertIn("期限を入力",self.labels())
