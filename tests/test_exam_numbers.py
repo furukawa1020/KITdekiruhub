@@ -179,12 +179,15 @@ def reference(key, prompt):
                         seen.update(pair)
             return len(seen)==4
         return min(sum(w for _,w in s) for s in combinations(edges,3) if spans(s))
+    if key == "coins":
+        a,b,t = nums
+        return min(i+(t-i*b)//a for i in range(t//b+1) if (t-i*b)%a==0)
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 40)
+        self.assertEqual(len(TOPICS), 41)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):

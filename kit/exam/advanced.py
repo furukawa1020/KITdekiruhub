@@ -210,3 +210,19 @@ def spanning(r):
         f"BC と AB を選ぶと A,B,C がつながります。AC の費用 {c} は小さくても閉路になります。",
         f"D には軽い方の CD を使い、費用は {a}+{b}+{d}={a+b+d}。",
         ((a+b+c, "三角形だけでは頂点 D が取り残されます。"),))
+
+
+@topic("coins", "algo", "最少硬貨枚数", 4, "硬貨問題")
+def coins(r):
+    a = r.randint(3,10)
+    b = a+1
+    total = a*r.randint(2,a)
+    costs = [0]+[total+1]*total
+    for x in range(1,total+1):
+        costs[x] = min((costs[x-v]+1 for v in (a,b) if v<=x), default=total+1)
+    return Worked(
+        f"{a} 円と {b} 円の硬貨を何枚でも使えます。ちょうど {total} 円を払う最少枚数は？",
+        costs[-1], "大きい硬貨だけで余りが出たら、その余りを作れるか確かめます。",
+        f"金額 x を作る最少枚数を D(x) とし、D(0)=0、D(x)=1+min(D(x−{a}),D(x−{b}))。不可能な状態は∞です。",
+        f"大きい硬貨を {total//b} 枚使うと余りは {total%b} 円。小さい硬貨だけで作れ、最少枚数は {costs[-1]} 枚です。",
+        ((total//b, "端数を捨てると必要な金額に足りません。"),))
