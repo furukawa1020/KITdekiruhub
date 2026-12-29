@@ -47,3 +47,5 @@ def show(app):
         label(box, f"{SUBJECTS[item.topic.subject]}　{item.topic.title}　{item.status}", 17, PURPLE, True)
         label(box, f"{item.qid}　最終解答 {item.rows[-1]['day']}", 15, SUB)
         label(box, question(item.qid).prompt, 16, pady=5)
+        actions = frame(box, pady=5)
+        button(actions, "白紙から再挑戦", lambda qid=item.qid: app.single(question(qid), "復習ノートから"))
