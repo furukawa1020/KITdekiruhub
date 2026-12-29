@@ -74,12 +74,16 @@ def exams(db):
 
 
 class Sheet:
-    def __init__(self, db, kind, now=monotonic, *, keys=()):
+    def __init__(self, db, kind, now=monotonic, *, keys=(), limit=None):
         self.kind, self.clock = kind, now
         self.title = TITLES[kind]
         if kind == "custom":
             from .builder import choose, duration
             minutes = duration(keys)
+            if limit is not None:
+                if type(limit) is not int or not 1<=limit<=120:
+                    raise ValueError("制限時間は1〜120分です。")
+                minutes = limit
             self.items = choose(db,keys)
         else:
             minutes = FORMATS[kind][1]
@@ -147,10 +151,10 @@ def menu(app):
 
 
 class Exam:
-    def __init__(self, app, kind, now=monotonic, *, keys=()):
+    def __init__(self, app, kind, now=monotonic, *, keys=(), limit=None):
         self.app = app
         with connect() as db:
-            self.sheet = Sheet(db, kind, now, keys=keys)
+            self.sheet = Sheet(db, kind, now, keys=keys, limit=limit)
         self.show()
 
     def show(self):
