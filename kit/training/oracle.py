@@ -213,6 +213,13 @@ def sample(key, r):
         return f"{h}\n{line(b)}", v
     if key == "stack5":
         return line(a), line(max((j+1 for j in range(i) if a[j]<x),default=0) for i,x in enumerate(a))
+    if key == "paths5":
+        edges = [e for e in combinations(range(n),2) if r.random()<.5]
+        labels = list(range(n))
+        for u,v in edges:
+            labels = [labels[u] if x==labels[v] else x for x in labels]
+        data = [f"{n} {len(edges)}"]+[f"{u+1} {v+1}" for u,v in edges]
+        return "\n".join(data), len(set(labels))
     raise KeyError(key)
 
 

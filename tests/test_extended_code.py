@@ -197,3 +197,25 @@ for i,x in enumerate(a):
     ans.append(s[-1]+1 if s else 0)
     s.append(i)
 print(*ans)""")
+
+    def test_paths5(self):
+        self.verify("paths5", """n,m = map(int,input().split())
+g = [[] for _ in range(n)]
+for _ in range(m):
+    u,v = map(int,input().split())
+    g[u-1].append(v-1)
+    g[v-1].append(u-1)
+seen = set()
+count = 0
+for i in range(n):
+    if i in seen:
+        continue
+    count += 1
+    stack = [i]
+    seen.add(i)
+    while stack:
+        for j in g[stack.pop()]:
+            if j not in seen:
+                seen.add(j)
+                stack.append(j)
+print(count)""")
