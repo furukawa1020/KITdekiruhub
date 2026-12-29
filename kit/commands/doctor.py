@@ -25,6 +25,7 @@ def training_checks():
         "rounding": ("4 5", "2"),
         "early": ("0 6 1 3 3 4", "2"),
         "strict": ("1 1 2", "2"),
+        "discard": ("2 -3 1 2", "3"),
     }
     if set(examples) != set(TASKS) or not all(check(k, *v).solved for k, v in examples.items()):
         raise ValueError("反例教材の出力を確認してください。")

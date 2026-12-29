@@ -65,6 +65,9 @@ class Bugs(TestCase):
     def test_strict(self):
         self.verify("strict", '1 1 2', 2, 3, '3 2 1', '')
 
+    def test_discard(self):
+        self.verify("discard", '2 -3 1 2', 3, -2, '1 0', '0 2')
+
 
 from tests.base import Case
 

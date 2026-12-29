@@ -269,3 +269,16 @@ def strict(raw):
             d.append(1+max((d[j] for j,y in enumerate(a[:i]) if y<x or (equal and y==x)), default=0))
         return max(d)
     return length(False),length(True)
+
+
+@challenge("discard",
+           "上位K件を残す",
+           "件数 k と整数列 a（1〜12個）を順に入力。大きい順に k 個の和を求めます。",
+           "keep = []\nfor x in a:\n    keep.append(x)\n    if len(keep) > k:\n        keep.remove(max(keep))\nprint(sum(keep))",
+           "上位の値を残すには最小値を捨てます。最小ヒープに k 件だけ保持できます。", skill="heap")
+def discard(raw):
+    k,*a = numbers(raw,2,13)
+    if not 1 <= k <= len(a):
+        raise ValueError("k は1以上、要素数以下です。")
+    a.sort()
+    return sum(a[-k:]), sum(a[:k])
