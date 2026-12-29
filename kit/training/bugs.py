@@ -221,3 +221,15 @@ def last_window(raw):
         raise ValueError("窓幅は1以上、配列の長さ以下です。")
     values = [sum(a[i:i+k]) for i in range(len(a)-k+1)]
     return max(values), max(values[:-1] or values)
+
+
+@challenge("rounding",
+           "処理日数の端数",
+           "1日の処理能力 k と、処理する量 n を順に入力。どちらも正の整数です。必要な最少日数を求めます。",
+           "print(n // k)",
+           "割り切れないときはもう1日必要です。(n+k-1)//k で正の整数の割り算を切り上げられます。", skill="binary")
+def rounding(raw):
+    k, n = numbers(raw,2,2)
+    if min(k,n) < 1:
+        raise ValueError("処理能力と量には正の整数を入力してください。")
+    return (n+k-1)//k, n//k
