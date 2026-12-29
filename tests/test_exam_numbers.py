@@ -151,12 +151,16 @@ def reference(key, prompt):
     if key == "spacing":
         n,k = nums
         return sum(all(b-a>1 for a,b in zip(seq,seq[1:])) for seq in combinations(range(n),k))
+    if key == "cycles":
+        a,b,_ = nums
+        walks = sum(i!=j and x!=y for i,j,x,y in product(range(a),range(a),range(b),range(b)))
+        return walks//4
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 34)
+        self.assertEqual(len(TOPICS), 35)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
