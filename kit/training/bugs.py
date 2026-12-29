@@ -193,3 +193,18 @@ def nonempty(raw):
     a = numbers(raw)
     good = max(sum(a[i:j]) for i in range(len(a)) for j in range(i+1,len(a)+1))
     return good, max(good,0)
+
+
+@challenge("parentheses",
+           "括弧の順番",
+           "半角の ( と ) だけを1〜32文字入力。正しく対応していれば1、そうでなければ0。",
+           "print(int(s.count(\"(\") == s.count(\")\")))",
+           "途中で閉じ括弧の個数が先行したら不正です。最後の残高と、走査中の最小残高の両方を調べます。", skill="stack")
+def parentheses(raw):
+    if not 1 <= len(raw) <= 32 or set(raw)-set("()"):
+        raise ValueError("半角の丸括弧だけを1〜32文字入力してください。")
+    balance = low = 0
+    for c in raw:
+        balance += 1 if c == "(" else -1
+        low = min(balance, low)
+    return int(low == balance == 0), int(balance == 0)

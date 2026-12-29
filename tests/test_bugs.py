@@ -50,6 +50,9 @@ class Bugs(TestCase):
     def test_nonempty(self):
         self.verify("nonempty", '-7 -1', -1, 0, '-1 2', '-100')
 
+    def test_parentheses(self):
+        self.verify("parentheses", ')(', 0, 1, '(())', '(x)')
+
 
 from tests.base import Case
 
