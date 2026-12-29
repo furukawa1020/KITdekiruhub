@@ -58,3 +58,6 @@ class ResearchEnglish(Window):
 
     def test_links(self):
         self.exercise("論理をつなぐ表現")
+
+    def test_mail(self):
+        self.exercise("研究室への面談依頼")

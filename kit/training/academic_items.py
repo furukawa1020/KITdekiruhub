@@ -117,3 +117,21 @@ lesson("論理をつなぐ表現",
          'Nevertheless',
          'Instead'),
         '二つの測定項目を並べる文です。Instead を使うと前の項目を置き換えた意味になります。'))
+
+
+lesson("研究室への面談依頼",
+       ('You are writing to a professor for the first time. Ask for a short meeting without assuming they are free.',
+        ('Would you be available for a brief meeting next week?',
+         'I have booked your time next week.',
+         'You must meet me next week.'),
+        'Would you be available は都合を尋ねる依頼です。予約済みと断定したり一方的に要求したりしません。'),
+       ('The proposed time conflicts with a class. Decline politely and suggest a specific alternative.',
+        ('I have a class then. Would Thursday at 2 p.m. JST work for you?',
+         'That time is fine. See you then.',
+         'I cannot attend at that time.'),
+        '事情を短く述べ、代替日時とタイムゾーンを示すと相手が判断できます。断るだけでは代替案がありません。'),
+       ('Your professor agreed to Friday at 10 a.m. JST. Confirm the agreed time without changing it.',
+        ('Thank you. I look forward to meeting you on Friday at 10 a.m. JST.',
+         'Could we move the meeting to Friday afternoon?',
+         'I will send you my availability next week.'),
+        'I look forward to meeting you は確定した予定を確認する表現です。to の後は動名詞 meeting を使います。'))
