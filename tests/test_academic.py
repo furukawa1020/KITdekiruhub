@@ -43,3 +43,6 @@ class ResearchEnglish(Window):
 
     def test_causal(self):
         self.exercise("相関と因果")
+
+    def test_rates(self):
+        self.exercise("割合と増減")
