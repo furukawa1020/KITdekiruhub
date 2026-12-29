@@ -47,6 +47,9 @@ class Bugs(TestCase):
     def test_empty_prefix(self):
         self.verify("empty_prefix", '2 -2 0', 3, 1, '2 3 -3', '')
 
+    def test_nonempty(self):
+        self.verify("nonempty", '-7 -1', -1, 0, '-1 2', '-100')
+
 
 from tests.base import Case
 
