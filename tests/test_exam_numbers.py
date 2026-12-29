@@ -190,12 +190,19 @@ def reference(key, prompt):
     if key == "offset":
         size,addr = nums
         return addr & (size-1)
+    if key == "pipeline":
+        k,n,_,_,s = nums
+        ready = [0]*k
+        for _ in range(n):
+            for j in range(k):
+                ready[j] = max(ready[j],ready[j-1] if j else 0)+1
+        return ready[-1]+s
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 43)
+        self.assertEqual(len(TOPICS), 44)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
