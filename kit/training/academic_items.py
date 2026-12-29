@@ -63,3 +63,21 @@ lesson("研究報告の時制",
          'analyzed',
          'had analyzed'),
         'next week はこれからの予定です。過去の出来事よりさらに前を示す過去完了形は使いません。'))
+
+
+lesson("応募条件と例外",
+       ('Applicants must attend in person unless they receive written permission. Ken has no permission. What must he do?',
+        ('Attend in person.',
+         'Attend online.',
+         'Choose either format freely.'),
+        'unless は例外の条件を示します。許可がないため、対面参加の原則が適用されます。'),
+       ('An application is reviewed only if the fee has been paid. The fee has been paid. What follows?',
+        ('One necessary condition has been met.',
+         'Review is guaranteed.',
+         'Admission is guaranteed.'),
+        'only if 以下は必要条件です。支払いだけで審査や合格が確約されるとは書かれていません。'),
+       ('If your file is complete, we will send a receipt. Your file is complete. What is promised?',
+        ('A receipt.',
+         'A place in the program.',
+         'A fee refund.'),
+        'if 以下が成立したときの約束は主節にあります。receipt は受領確認で、入学許可ではありません。'))

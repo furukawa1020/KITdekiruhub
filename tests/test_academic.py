@@ -49,3 +49,6 @@ class ResearchEnglish(Window):
 
     def test_tense(self):
         self.exercise("研究報告の時制")
+
+    def test_condition(self):
+        self.exercise("応募条件と例外")
