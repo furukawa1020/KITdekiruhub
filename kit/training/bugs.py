@@ -294,3 +294,17 @@ def hops(raw):
     if min(d,a,b)<=0:
         raise ValueError("費用は正の整数です。")
     return min(d,a+b), d
+
+
+@challenge("overlap",
+           "重なる一致",
+           "英小文字の本文 s と検索語 t を空白で区切って入力（各1〜24文字）。重なりも含む出現回数を求めます。",
+           "print(s.count(t))",
+           "str.count は一致した長さだけ先に進みます。重なる一致は開始位置を一文字ずつ動かして検査します。", skill="scan")
+def overlap(raw):
+    fields = raw.split()
+    if len(fields)!=2 or any(len(v)>24 or not v.isascii() or not v.isalpha() or not v.islower()
+                            for v in fields):
+        raise ValueError("英小文字の本文と検索語を空白で区切ってください。")
+    s,t = fields
+    return sum(s.startswith(t,i) for i in range(len(s))),s.count(t)
