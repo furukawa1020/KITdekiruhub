@@ -139,12 +139,15 @@ def reference(key, prompt):
         for i in range(1,n+1):
             c = c*a/i
         return c
+    if key == "waiting":
+        p = F(*nums)
+        return 1 + (1-p)/p
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 30)
+        self.assertEqual(len(TOPICS), 31)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
