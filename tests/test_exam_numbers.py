@@ -182,12 +182,17 @@ def reference(key, prompt):
     if key == "coins":
         a,b,t = nums
         return min(i+(t-i*b)//a for i in range(t//b+1) if (t-i*b)%a==0)
+    if key == "lcs":
+        a,b = re.findall("[A-D]+",prompt)
+        def subs(x):
+            return {v for i in range(len(x)+1) for v in combinations(x,i)}
+        return max(map(len, subs(a)&subs(b)))
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 41)
+        self.assertEqual(len(TOPICS), 42)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
