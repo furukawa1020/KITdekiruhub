@@ -66,3 +66,17 @@ class Applications(Window):
         self.assertIn("未完了　1件",self.labels())
         self.click("完了にする")
         self.assertIn("未完了　0件",self.labels())
+
+    def test_offset(self):
+        from kit.commands.targets import save
+        with connect() as db:
+            save(db,"A大学","2028-03-01")
+            self.assertEqual(str(tasks.prepare(db,"A大学","1")),"2028-02-29")
+            for key,n in [("","1"),("A大学","-1")]:
+                with self.assertRaises(ValueError):
+                    tasks.prepare(db,key,n)
+        tasks.form(self.app,default="A大学")
+        self.click("日前を期限欄に入れる")
+        self.assertEqual(self.entries()[1].get(),"2028-02-16")
+        with connect() as db:
+            self.assertFalse(due(db))
