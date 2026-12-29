@@ -64,3 +64,16 @@ class Notebook(Window):
         self.assertIn("計算ミス　符号を確認する",self.labels())
         with connect() as db:
             self.assertEqual(notes.notes(db)[q.id],("計算ミス","符号を確認する"))
+
+    def test_subject(self):
+        from tkinter.ttk import Combobox
+        from tests.test_daily_coach import widgets
+        self.record()
+        self.record("cache")
+        notes.show(self.app)
+        for index,count in ((1,1),(0,2)):
+            field = next(w for w in widgets(self.app.body) if isinstance(w,Combobox))
+            field.current(index)
+            field.event_generate("<<ComboboxSelected>>")
+            self.root.update()
+            self.assertIn(f"対象　{count}問", self.labels())
