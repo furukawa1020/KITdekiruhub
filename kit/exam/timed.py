@@ -70,7 +70,11 @@ def exams(db):
     db.execute("""CREATE TABLE IF NOT EXISTS numeric_exams(
         id INTEGER PRIMARY KEY, day TEXT, kind TEXT, score INTEGER, total INTEGER,
         submitted INTEGER, seconds INTEGER)""")
-    return db.execute("SELECT * FROM numeric_exams ORDER BY id").fetchall()
+    db.execute("""CREATE TABLE IF NOT EXISTS exam_settings(
+        exam_id INTEGER PRIMARY KEY REFERENCES numeric_exams(id),
+        topics TEXT, minutes INTEGER)""")
+    return db.execute("""SELECT e.*,s.topics,s.minutes FROM numeric_exams e
+        LEFT JOIN exam_settings s ON e.id=s.exam_id ORDER BY e.id""").fetchall()
 
 
 class Sheet:
@@ -120,10 +124,14 @@ class Sheet:
             history(db)
             exams(db)
             mark(db, self.items)
-            db.execute("""INSERT INTO numeric_exams(day,kind,score,total,submitted,seconds)
+            result = db.execute("""INSERT INTO numeric_exams(day,kind,score,total,submitted,seconds)
                           VALUES(?,?,?,?,?,?)""",
                        (str(today), self.kind, self.score, len(self.items),
                         len(self.items)-self.results.count(None), int(sum(self.times))))
+            self.exam_id = result.lastrowid
+            topics = " ".join(sorted(parse(q.id)[0] for q in self.items))
+            db.execute("INSERT INTO exam_settings(exam_id,topics,minutes) VALUES(?,?,?)",
+                       (self.exam_id,topics,self.limit//60))
             for q, status, seconds in zip(self.items, self.results, self.times):
                 if status is not None:
                     insert_attempt(db, q, status, False, seconds, "exam/numeric/"+self.kind, today)
@@ -264,8 +272,10 @@ def trends(rows):
     previous = {}
     result = []
     for r in rows:
-        # Until the composition is known, do not compare unlike custom exams.
-        key = (r["kind"], r["total"], r["id"] if r["kind"]=="custom" else None)
+        key = (r["kind"],r["total"])
+        if r["kind"]=="custom":
+            # Older sessions without settings do not have a safe comparison group.
+            key += (r["topics"] or r["id"],r["minutes"])
         diff = r["score"]-previous[key] if key in previous else None
         result.append((r, diff))
         previous[key] = r["score"]
@@ -275,7 +285,7 @@ def trends(rows):
 def progress(app, kind=None):
     from kit.desktop import button, frame, label, rule, SUB, PURPLE
     box = app.screen("学習記録", "院試ミニ模試の記録", "TIMED PRACTICE")
-    label(box, "同じ種類・問題数の前回結果と比べます。難度は回によって異なります。", 15, SUB)
+    label(box, "同じ種類と問題数で比較。オリジナルはテーマと制限時間が同じ回と比べます。", 15, SUB)
     row = frame(box, pady=10)
     button(row, "すべて", lambda: progress(app))
     for key, (title, _, _) in FORMATS.items():
@@ -294,3 +304,6 @@ def progress(app, kind=None):
         label(box, f"{r['day']}　{title}　{r['score']}/{r['total']} 問正解", 18, bold=True)
         minutes, seconds = divmod(r["seconds"], 60)
         label(box, f"{change}　未提出 {r['total']-r['submitted']}問　{minutes}分{seconds:02}秒", 16, PURPLE)
+        if r["kind"]=="custom" and r["topics"]:
+            names = "、".join(TOPICS[k].title for k in r["topics"].split())
+            label(box, f"制限 {r['minutes']}分　{names}",15,SUB)
