@@ -126,6 +126,8 @@ class Alerts:
         button(row, "10分後", lambda: self.later(test))
         button(row, "今日は休む", self.close_popup)
         button(row, "今日のコーチ", self.coach)
+        if info["deadlines"]:
+            button(frame(body, pady=4), f"直近の手続き　{len(info['deadlines'])}件", self.deadlines)
         window.update_idletasks()
         w, h = max(470, window.winfo_reqwidth()), window.winfo_reqheight()
         window.geometry(f"{w}x{h}+{max(0, window.winfo_screenwidth()-w-32)}+"
@@ -137,6 +139,14 @@ class Alerts:
             with connect() as db:
                 snooze(db, datetime.now())
         self.close_popup()
+
+    def deadlines(self):
+        from kit.exam import applications
+        self.close_popup()
+        self.root.deiconify()
+        self.root.lift()
+        if not self.app.busy:
+            applications.show(self.app, soon=True)
 
     def coach(self):
         from kit.training import coach
