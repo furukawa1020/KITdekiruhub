@@ -20,6 +20,7 @@ FORMATS = {
 
 TITLES = {key:fmt[0] for key,fmt in FORMATS.items()}
 TITLES["custom"] = "オリジナル"
+TITLES["retry"] = "失点の再受験"
 
 
 def views(db):
@@ -87,10 +88,15 @@ def questions(db,exam_id):
 
 
 class Sheet:
-    def __init__(self, db, kind, now=monotonic, *, keys=(), limit=None):
+    def __init__(self, db, kind, now=monotonic, *, keys=(), limit=None, repeat=()):
         self.kind, self.clock = kind, now
         self.title = TITLES[kind]
-        if kind == "custom":
+        if kind == "retry":
+            if not 1 <= len(repeat) <= 8 or len(set(repeat)) != len(repeat):
+                raise ValueError("再受験する問題を確認してください。")
+            self.items = [question(qid) for qid in repeat]
+            minutes = sum(q.mins for q in self.items)
+        elif kind == "custom":
             from .builder import choose, duration
             minutes = duration(keys)
             if limit is not None:
@@ -172,10 +178,10 @@ def menu(app):
 
 
 class Exam:
-    def __init__(self, app, kind, now=monotonic, *, keys=(), limit=None):
+    def __init__(self, app, kind, now=monotonic, *, keys=(), limit=None, repeat=()):
         self.app = app
         with connect() as db:
-            self.sheet = Sheet(db, kind, now, keys=keys, limit=limit)
+            self.sheet = Sheet(db, kind, now, keys=keys, limit=limit, repeat=repeat)
         self.show()
 
     def show(self):
@@ -263,6 +269,7 @@ class Exam:
         row = frame(box, pady=10)
         button(row, "模試一覧へ", lambda: menu(self.app))
         button(row, "模試の成績を見る", lambda: progress(self.app, s.kind))
+        repeat_button(self.app,box,[q.id for q,r in zip(s.items,s.results) if not r])
         for i, (q, passed) in enumerate(zip(s.items, s.results)):
             rule(box)
             verdict = "未提出" if passed is None else "正解" if passed else "誤答"
@@ -287,6 +294,9 @@ def trends(rows):
     result = []
     for r in rows:
         key = (r["kind"],r["total"])
+        if r["kind"]=="retry":
+            # Practice on previously seen questions is excluded from comparisons.
+            key += (r["id"],)
         if r["kind"]=="custom":
             # Older sessions without settings do not have a safe comparison group.
             key += (r["topics"] or r["id"],r["minutes"])
@@ -306,6 +316,7 @@ def progress(app, kind=None):
         button(row, title, lambda k=key: progress(app, k))
     row = frame(box, pady=6)
     button(row, "オリジナル", lambda: progress(app,"custom"))
+    button(row, "失点の再受験", lambda: progress(app,"retry"))
     button(row, "模試一覧へ", lambda: menu(app))
     with connect() as db:
         entries = [r for r in exams(db) if kind is None or kind == r["kind"]]
@@ -315,6 +326,8 @@ def progress(app, kind=None):
         rule(box)
         title = TITLES[r["kind"]]
         change = "初回" if diff is None else f"前回比 {diff:+d}問"
+        if r["kind"]=="retry":
+            change = "比較対象外"
         label(box, f"{r['day']}　{title}　{r['score']}/{r['total']} 問正解", 18, bold=True)
         minutes, seconds = divmod(r["seconds"], 60)
         label(box, f"{change}　未提出 {r['total']-r['submitted']}問　{minutes}分{seconds:02}秒", 16, PURPLE)
@@ -334,6 +347,7 @@ def detail(app,row,kind=None):
         items = questions(db,row["id"])
     if not items:
         label(box,"この回には設問別の記録がありません。",16,SUB)
+    repeat_button(app,box,[v["qid"] for v in items if not v["correct"]])
     for item in items:
         q = question(item["qid"])
         rule(box)
@@ -350,3 +364,12 @@ def timing(q,seconds):
     over = seconds-q.mins*60
     extra = f"　目安を{over}秒超過" if over>0 else ""
     return f"所要 {seconds//60}分{seconds%60:02}秒　目安 {q.mins}分"+extra
+
+
+def repeat_button(app,box,keys):
+    if not keys:
+        return
+    from kit.desktop import frame, button
+    minutes = sum(question(k).mins for k in keys)
+    button(frame(box,pady=6), f"失点だけ再受験　{len(keys)}問・{minutes}分",
+           lambda: Exam(app,"retry",repeat=keys))

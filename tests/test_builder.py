@@ -155,3 +155,23 @@ class Builder(Window):
         self.click("模試の成績を見る")
         self.click("設問別の結果")
         self.assertTrue(any("所要 0分31秒" in x for x in self.labels()))
+
+    def test_repeat(self):
+        view = timed.Exam(self.app,"custom",keys=["power","cache","solve"])
+        view.field.insert(0,view.sheet.items[0].answers[0])
+        view.goto(1)
+        view.field.insert(0,"1/0")
+        view.finish()
+        self.click("模試の成績を見る")
+        self.click("設問別の結果")
+        self.click("失点だけ再受験　2問・6分")
+        self.assertIn(view.sheet.items[1].prompt,self.labels())
+        self.assertEqual(self.entries()[0].get(),"")
+        self.click("次の設問")
+        self.assertIn(view.sheet.items[2].prompt,self.labels())
+        self.click("全問を提出")
+        with connect() as db:
+            self.assertEqual([(r["kind"],r["score"]) for r in timed.exams(db)],
+                             [("custom",1),("retry",0)])
+            retried = timed.questions(db,view.sheet.exam_id+1)
+            self.assertEqual([r["qid"] for r in retried],[q.id for q in view.sheet.items[1:]])
