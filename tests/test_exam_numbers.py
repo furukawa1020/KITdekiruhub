@@ -148,12 +148,15 @@ def reference(key, prompt):
                     if i == F(i*(d-a),d)+F((a+b-i)*b,e))
     if key == "unbiased":
         return F(sum((x-y)**2 for x,y in combinations(nums,2)), len(nums)*(len(nums)-1))
+    if key == "spacing":
+        n,k = nums
+        return sum(all(b-a>1 for a,b in zip(seq,seq[1:])) for seq in combinations(range(n),k))
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 33)
+        self.assertEqual(len(TOPICS), 34)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
