@@ -104,6 +104,10 @@ def show(app, completed=False, school=None, soon=False):
     button(buttons, "未完了を見る" if completed else "完了分を見る",
            lambda: show(app, not completed, school))
     label(box, f"{'完了済み' if completed else '未完了'}　{len(entries)}件", 17, bold=True)
+    if entries and not completed:
+        button(frame(box, pady=6), "表示中の期限をカレンダー用に保存",
+               lambda: export(app, entries))
+        label(box, "未完了の手続き名と日付を保存します。予定は自動で同期されません。", 14, SUB)
     if not entries:
         label(box, "この条件の手続きはありません。", 16, SUB)
     heading = None
@@ -198,3 +202,38 @@ def form(app, item=None, default=None):
     button(row, "手続きを保存", submit)
     button(row, "キャンセル", lambda: show(app))
     name.focus_set()
+
+
+def calendar(entries):
+    from datetime import datetime, timezone
+    from uuid import NAMESPACE_URL, uuid5
+    from kit.commands.calendar import escape, fold
+    lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KIT//Applications//JA"]
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    for task in entries:
+        if task["done"]:
+            continue
+        uid = uuid5(NAMESPACE_URL, f"kit-study/task/{task['id']}")
+        start = task["day"].replace("-","")
+        lines.extend(["BEGIN:VEVENT", f"UID:{uid}@kit.local", f"DTSTAMP:{stamp}",
+                      "DTSTART;VALUE=DATE:"+start, "DURATION:P1D",
+                      "SUMMARY:"+escape(task["title"]), "BEGIN:VALARM", "ACTION:DISPLAY",
+                      "TRIGGER:-P1D", "DESCRIPTION:明日が手続きの期限です",
+                      "END:VALARM", "END:VEVENT"])
+    return "\r\n".join(map(fold,lines))+"\r\n"
+
+
+def export(app, entries):
+    from tkinter import filedialog, messagebox
+    path = filedialog.asksaveasfilename(parent=app.root, defaultextension=".ics",
+                                        initialfile="KIT-deadlines.ics",
+                                        filetypes=[("iCalendar","*.ics")])
+    if path:
+        content = calendar(entries).encode("utf-8")
+        try:
+            with open(path,"xb") as target:
+                target.write(content)
+        except FileExistsError:
+            messagebox.showwarning("KIT","同名ファイルがあります。別の名前で保存してください。",parent=app.root)
+            return
+        messagebox.showinfo("KIT","カレンダーに読み込んで通知設定をご確認ください。",parent=app.root)
