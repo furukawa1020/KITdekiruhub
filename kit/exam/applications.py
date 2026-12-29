@@ -17,7 +17,19 @@ def save(db, title, day):
     return db.execute("INSERT INTO tasks(day,title) VALUES(?,?)", (stamp,title)).lastrowid
 
 
-def show(app):
+def list_tasks(db, completed=False):
+    due(db)
+    return db.execute("SELECT * FROM tasks WHERE done=? ORDER BY day,id",(completed,)).fetchall()
+
+
+def toggle(app, item):
+    with connect() as db:
+        db.execute("UPDATE tasks SET done=? WHERE id=? AND done=?",
+                   (not item["done"], item["id"], item["done"]))
+    show(app, bool(item["done"]))
+
+
+def show(app, completed=False):
     from kit.desktop import frame, button, label, rule, SUB, GREEN, INK
     box = app.screen("志望先と時間", "出願の手続き", "APPLICATIONS")
     label(box, "募集要項で日付を確認し、手続きごとに登録します。", 15, SUB)
@@ -25,12 +37,18 @@ def show(app):
     button(buttons, "期限を登録", lambda: form(app), INK, GREEN)
     button(buttons, "設定に戻る", app.settings)
     with connect() as db:
-        entries = due(db)
+        entries = list_tasks(db, completed)
+    button(buttons, "未完了を見る" if completed else "完了分を見る",
+           lambda: show(app, not completed))
+    label(box, f"{'完了済み' if completed else '未完了'}　{len(entries)}件", 17, bold=True)
     if not entries:
         label(box, "この条件の手続きはありません。", 16, SUB)
     for row in entries:
         rule(box)
         label(box, f"{row['day']}　{row['title']}", 17, bold=True)
+
+        actions = frame(box, pady=5)
+        button(actions, "未完了に戻す" if completed else "完了にする", lambda v=row: toggle(app,v))
 
 
 def form(app):
