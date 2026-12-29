@@ -73,3 +73,6 @@ class ResearchEnglish(Window):
 
     def test_reply(self):
         self.exercise("査読コメントへの回答")
+
+    def test_interview(self):
+        self.exercise("英語口述の答え方")

@@ -207,3 +207,21 @@ lesson("査読コメントへの回答",
          'We changed the analysis to use 18.',
          'We excluded 63 participants.'),
         '表の表示と実際に使った数値を分けて説明します。unchanged は変更がないという意味です。'))
+
+
+lesson("英語口述の答え方",
+       ('An interviewer asks, “Why did you study interruptions?” Which answer directly gives a motivation?',
+        ('Students told us that alerts broke their concentration.',
+         'We used Python for the analysis.',
+         'We recruited 24 students.'),
+        'Why は動機を尋ねています。実装言語や人数よりも、出発点となった困りごとを答えます。'),
+       ('“What is new compared with the timer you used as a baseline?” Choose a direct comparison.',
+        ('Unlike the fixed timer, our method waits for a pause in typing.',
+         'Our study took three weeks.',
+         'We plan to present the work in June.'),
+        'Unlike で比較対象を示し、どの仕組みが違うのかを具体的に説明しています。'),
+       ('“How would you test whether the effect persists?” Choose a concrete next step.',
+        ('I would repeat the measurements after six weeks.',
+         'The initial effect was large.',
+         'I chose the topic because it interested me.'),
+        '持続性を問う質問なので、再測定の時点と方法を示します。初回の効果量だけでは答えになりません。'))
