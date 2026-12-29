@@ -182,3 +182,14 @@ def empty_prefix(raw):
     a = numbers(raw)
     good = sum(sum(a[i:j]) == 0 for i in range(len(a)) for j in range(i+1, len(a)+1))
     return good, good-sum(sum(a[:j]) == 0 for j in range(1,len(a)+1))
+
+
+@challenge("nonempty",
+           "空でない部分列の和",
+           "整数列 a を1〜12個。空でない連続区間を一つ選んだときの最大の和を出します。",
+           "best = cur = 0\nfor x in a:\n    cur = max(0, cur+x)\n    best = max(best, cur)\nprint(best)",
+           "全て負でも一つ以上選ぶ条件です。先頭の値で初期化し、それ以降は前の区間を延ばすか、今の値から始めます。", skill="dp")
+def nonempty(raw):
+    a = numbers(raw)
+    good = max(sum(a[i:j]) for i in range(len(a)) for j in range(i+1,len(a)+1))
+    return good, max(good,0)
