@@ -67,3 +67,6 @@ class ResearchEnglish(Window):
 
     def test_limits(self):
         self.exercise("研究の限界と一般化")
+
+    def test_consent(self):
+        self.exercise("研究参加とデータ共有")

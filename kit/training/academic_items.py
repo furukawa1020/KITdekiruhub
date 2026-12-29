@@ -171,3 +171,21 @@ lesson("研究の限界と一般化",
          'Use a different font in the same quiet room.',
          'Remove all questions from the survey.'),
         '静かな実験室という環境の制約を調べるには、現場の騒音など異なる条件で試します。'))
+
+
+lesson("研究参加とデータ共有",
+       ('The invitation says, “Joining is optional and has no effect on your grade.” What does this mean?',
+        ('Students may decline without a grade penalty.',
+         'Only students with high grades may join.',
+         'All students are required to join.'),
+        'optional は任意という意味です。参加しないことが成績に影響するとは書かれていません。'),
+       ('The study note says, “You may leave at any point during the session.” When may a participant leave?',
+        ('At any time during the session.',
+         'Only before the session begins.',
+         'Only after the final task.'),
+        'at any point は途中のどの時点でも、という意味です。測定開始前だけという制限はありません。'),
+       ('The protocol states, “Only group averages will be shared with supervisors.” What will supervisors receive?',
+        ('Summary statistics for the group.',
+         'Individual responses with names removed.',
+         'The original audio recordings.'),
+        'only が共有範囲を限定しています。名前を消した個票も、集団の平均とは異なります。'))
