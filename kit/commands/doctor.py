@@ -17,6 +17,7 @@ def training_checks():
         "scan": ("-1", "-1"), "hash": ("2 2 2", "3"), "prefix": ("1 1 2", "2"),
         "binary": ("1 1", "0"), "dp": ("4 2 3", "3"), "heap": ("0 1 1 2", "1"),
         "window": ("abba", "2"), "paths": ("4 2 3 3 4 4 2", "0"),
+        "reuse": ("6 3 1", "0"),
     }
     if set(examples) != set(TASKS) or not all(check(k, *v).solved for k, v in examples.items()):
         raise ValueError("反例教材の出力を確認してください。")

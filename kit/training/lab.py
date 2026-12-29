@@ -100,6 +100,7 @@ def related(db, key):
     from kit.bank import bank
     from .blind import pick
     from .skills import skill
+    key = TASKS[key].skill
     q = pick(db, "code", 30, group=key)
     if q:
         return q, "未表示の実装へ"

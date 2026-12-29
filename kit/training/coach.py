@@ -79,7 +79,8 @@ def short_action(db, subject, day, group=None):
     lab.stats(db)
     latest = {r["topic"]: r["solved"] for r in db.execute(
         "SELECT * FROM bug_log WHERE day<=? ORDER BY day,id", (str(day),))}
-    key = group if group in TASKS else min(TASKS, key=lambda k: latest.get(k, .5))
+    options = [k for k,t in TASKS.items() if t.skill == group]
+    key = min(options or TASKS, key=lambda k: latest.get(k, .5))
     return Action(subject, "bug", key, 5, TASKS[key].title,
                   "反例を作って正しい出力を予想します。長い実装は次回に回せます。")
 
