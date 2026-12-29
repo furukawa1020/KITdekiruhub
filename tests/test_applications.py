@@ -104,3 +104,15 @@ class Applications(Window):
             self.assertIn(text,self.labels())
         self.click("完了にする")
         self.assertNotIn("期限超過",self.labels())
+
+    def test_home(self):
+        self.seed("至急",-1)
+        self.seed("今週",7)
+        self.seed("来月",28)
+        self.app.home()
+        self.click("直近の手続き　2件")
+        self.assertNotIn("8日以降",self.labels())
+        self.click("完了にする")
+        self.assertIn("未完了　1件",self.labels())
+        self.click("全期間に戻す")
+        self.assertIn("8日以降",self.labels())

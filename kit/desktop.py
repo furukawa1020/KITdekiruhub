@@ -222,6 +222,10 @@ class Desktop:
             button(row, "通知を設定", lambda: self.alerts.settings())
         else:
             label(box, "  ·  ".join(name for name, _ in schools), 14, SUB, pady=(18, 0))
+        if info["deadlines"]:
+            from kit.exam import applications
+            button(frame(box,pady=6), f"直近の手続き　{len(info['deadlines'])}件",
+                   lambda: applications.show(self,soon=True))
         for day, name in info["deadlines"][:3]:
             label(box, f"{day}   {name}", 15, PURPLE, True, pady=3)
         if info["weak"]:
