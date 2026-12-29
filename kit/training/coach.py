@@ -41,6 +41,8 @@ def activities(db, rows=None):
     lab.stats(db)
     days["code"].update(r[0] for r in db.execute("SELECT DISTINCT day FROM bug_log"))
     days["english"].update(r["day"] for r in readlog.rows(db))
+    from .academic import records
+    days["english"].update(r["day"] for r in records(db))
     return days
 
 
