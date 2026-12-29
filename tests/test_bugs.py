@@ -44,6 +44,9 @@ class Bugs(TestCase):
     def test_reuse(self):
         self.verify("reuse", '6 3 1', 0, 1, '6 3 3', '4')
 
+    def test_empty_prefix(self):
+        self.verify("empty_prefix", '2 -2 0', 3, 1, '2 3 -3', '')
+
 
 from tests.base import Case
 

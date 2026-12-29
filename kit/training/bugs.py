@@ -171,3 +171,14 @@ def reuse(raw):
     k,*a = numbers(raw,2,13)
     good = any(k-x in a[:i] for i,x in enumerate(a))
     return int(good), int(any(k-x in a for x in a))
+
+
+@challenge("empty_prefix",
+           "先頭からの和が0",
+           "整数列 a を1〜12個。合計が0になる空でない連続区間の個数を答えます。",
+           "seen = {}\ns = count = 0\nfor x in a:\n    s += x\n    count += seen.get(s, 0)\n    seen[s] = seen.get(s, 0) + 1\nprint(count)",
+           "走査前にも累積和は0です。最初に seen = {0: 1} として、先頭から始まる区間を拾います。", skill="prefix")
+def empty_prefix(raw):
+    a = numbers(raw)
+    good = sum(sum(a[i:j]) == 0 for i in range(len(a)) for j in range(i+1, len(a)+1))
+    return good, good-sum(sum(a[:j]) == 0 for j in range(1,len(a)+1))
