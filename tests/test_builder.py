@@ -102,3 +102,38 @@ class Builder(Window):
             self.assertEqual([d for _,d in timed.trends(timed.exams(db))],[None,None,None,1])
         timed.progress(self.app,"custom")
         self.assertTrue(any("制限 9分" in s for s in self.labels()))
+
+    def test_detail(self):
+        with connect() as db:
+            sheet = timed.Sheet(db,"math")
+        sheet.edit("1/0")
+        sheet.index = 1
+        sheet.edit(sheet.items[1].answers[0])
+        sheet.finish()
+        with connect() as db:
+            rows = timed.questions(db,sheet.exam_id)
+            self.assertEqual([r["correct"] for r in rows],[0,1,None])
+            self.assertFalse({"answer","raw"} & set(rows[0].keys()))
+        timed.progress(self.app)
+        self.click("設問別の結果")
+        self.assertTrue(any(s.startswith("問3") and "未提出" in s for s in self.labels()))
+        self.click("この設問を解き直す")
+        self.assertEqual(self.app.session.current,sheet.items[0])
+        self.assertEqual(self.app.answer.get(),"")
+        with connect() as db:
+            db.execute("INSERT INTO numeric_exams VALUES(99,'2026-01-01','math',0,3,0,0)")
+            older = timed.exams(db)[-1]
+        timed.detail(self.app,older)
+        self.assertIn("この回には設問別の記録がありません。",self.labels())
+
+    def test_preserve_practice_set(self):
+        from kit.exam import session, plan
+        with connect() as db:
+            run = session.create(db,date.today(),10,plan.propose(db,date.today(),10))
+            before = session.pending(db,date.today())
+            sheet = timed.Sheet(db,"risk")
+        sheet.finish()
+        with connect() as db:
+            self.assertEqual(session.pending(db,date.today()),before)
+            self.assertIn(run,before)
+            self.assertEqual(len(timed.questions(db,sheet.exam_id)),3)
