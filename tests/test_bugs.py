@@ -41,6 +41,9 @@ class Bugs(TestCase):
     def test_graph(self):
         self.verify("paths", "4 2 3 3 4 4 2", 0, 1, "3 1 2 2 3 3 1", "4 1 2 3")
 
+    def test_reuse(self):
+        self.verify("reuse", '6 3 1', 0, 1, '6 3 3', '4')
+
 
 from tests.base import Case
 
@@ -66,7 +69,7 @@ class BugLog(Case):
         with connect() as db:
             for key in TASKS:
                 q, caption = related(db, key)
-                self.assertEqual(skill(q.id, q.subject), key)
+                self.assertEqual(skill(q.id, q.subject), TASKS[key].skill)
                 self.assertIn("未表示", caption)
             for q in bank().values():
                 if q.subject == "code":

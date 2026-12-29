@@ -10,6 +10,7 @@ class Bug:
     snippet: str
     why: str
     compare: Callable[[str], tuple[int, int]]
+    skill: str
 
 
 @dataclass(frozen=True)
@@ -30,9 +31,9 @@ class Result:
 TASKS = {}
 
 
-def challenge(key, title, prompt, snippet, why):
+def challenge(key, title, prompt, snippet, why, skill=None):
     def register(compare):
-        TASKS[key] = Bug(title, prompt, snippet, why, compare)
+        TASKS[key] = Bug(title, prompt, snippet, why, compare, skill or key)
         return compare
     return register
 
@@ -159,3 +160,14 @@ def graph(raw):
                            for u, v in edges if u in vertices and v in vertices)
                        for bits in range(1 << n)))
     return possible(range(1, n+1)), possible(reachable)
+
+
+@challenge("reuse",
+           "同じ要素を二度使う",
+           "目標 k と整数列 a を順に入力。異なる二つの位置の和が k なら1、なければ0。整数列は1〜12個。",
+           "seen = set(a)\nprint(int(any(k-x in seen for x in a)))",
+           "値が k の半分のとき、自分自身と組にしてしまいます。左から一つずつ、過去の値だけを検索します。", skill="hash")
+def reuse(raw):
+    k,*a = numbers(raw,2,13)
+    good = any(k-x in a[:i] for i,x in enumerate(a))
+    return int(good), int(any(k-x in a for x in a))
