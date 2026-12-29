@@ -66,11 +66,11 @@ def schools(db):
                   {r[0] for r in db.execute("SELECT DISTINCT school FROM application_details WHERE school<>''")})
 
 
-def toggle(app, item, school):
+def toggle(app, item, school, soon):
     with connect() as db:
         db.execute("UPDATE tasks SET done=? WHERE id=? AND done=?",
                    (not item["done"], item["id"], item["done"]))
-    show(app, bool(item["done"]), school)
+    show(app, bool(item["done"]), school, soon)
 
 
 def urgency(stamp, today):
@@ -82,7 +82,7 @@ def urgency(stamp, today):
     return ("7日以内" if days<=7 else "8日以降"), f"あと{days}日"
 
 
-def show(app, completed=False, school=None):
+def show(app, completed=False, school=None, soon=False):
     from kit.desktop import frame, button, label, rule, SUB, GREEN, INK
     box = app.screen("志望先と時間", "出願の手続き", "APPLICATIONS")
     label(box, "募集要項で日付を確認し、手続きごとに登録します。", 15, SUB)
@@ -92,12 +92,15 @@ def show(app, completed=False, school=None):
     with connect() as db:
         entries = list_tasks(db, completed, school)
         options = [None,"",*schools(db)]
+    if soon and not completed:
+        entries = [r for r in entries if urgency(r["day"],date.today())[0]!="8日以降"]
+        button(frame(box,pady=4), "全期間に戻す", lambda: show(app,school=school))
     from tkinter import ttk
     combo = ttk.Combobox(box, state="readonly", width=40,
                          values=["すべての手続き","共通",*options[2:]])
     combo.current(options.index(school) if school in options else 0)
     combo.pack(anchor="w", pady=5)
-    combo.bind("<<ComboboxSelected>>", lambda e: show(app,completed,options[combo.current()]))
+    combo.bind("<<ComboboxSelected>>", lambda e: show(app,completed,options[combo.current()],soon))
     button(buttons, "未完了を見る" if completed else "完了分を見る",
            lambda: show(app, not completed, school))
     label(box, f"{'完了済み' if completed else '未完了'}　{len(entries)}件", 17, bold=True)
@@ -121,7 +124,7 @@ def show(app, completed=False, school=None):
         if row["memo"]:
             label(box, row["memo"], 16)
         actions = frame(box, pady=5)
-        button(actions, "未完了に戻す" if completed else "完了にする", lambda v=row: toggle(app,v,school))
+        button(actions, "未完了に戻す" if completed else "完了にする", lambda v=row: toggle(app,v,school,soon))
 
         button(actions, "手続きを編集", lambda v=row: form(app,v))
 
