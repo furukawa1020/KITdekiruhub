@@ -131,3 +131,26 @@ class Applications(Window):
         alerts.deadlines()
         self.assertTrue(self.app.busy)
         self.assertIn("期限を入力",self.labels())
+
+    def test_export(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        self.seed("完了")
+        self.cli("deadline","--done","1")
+        with connect() as db:
+            tasks.save(db,"A,B;"+"申請"*38,"2031-10-01",school="A大学",memo="メモは外に出さない")
+            rows = tasks.list_tasks(db)+tasks.list_tasks(db,True)
+        ics = tasks.calendar(rows)
+        self.assertEqual(ics.count("BEGIN:VEVENT"),1)
+        for text in ("完了","メモ","A大学"):
+            self.assertNotIn(text,ics)
+        for text in ("TRIGGER:-P1D","DTSTART;VALUE=DATE:20311001",r"A\,B\;"):
+            self.assertIn(text,ics)
+        self.assertTrue(all(len(line.encode())<=75 for line in ics.splitlines()))
+        path = Path(self.folder)/"out.ics"
+        with patch("tkinter.filedialog.asksaveasfilename",return_value=path), patch("tkinter.messagebox.showinfo"), patch("tkinter.messagebox.showwarning") as warn:
+            tasks.export(self.app,rows)
+            content = path.read_bytes()
+            tasks.export(self.app,[])
+            self.assertEqual(path.read_bytes(),content)
+            warn.assert_called_once()
