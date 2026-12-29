@@ -28,6 +28,7 @@ def training_checks():
         "discard": ("2 -3 1 2", "3"),
         "hops": ("6 1 2", "3"),
         "overlap": ("aaaa aa", "3"),
+        "duplicate": ("2 1 2 2", "1"),
     }
     if set(examples) != set(TASKS) or not all(check(k, *v).solved for k, v in examples.items()):
         raise ValueError("反例教材の出力を確認してください。")

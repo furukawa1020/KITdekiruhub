@@ -74,6 +74,9 @@ class Bugs(TestCase):
     def test_overlap(self):
         self.verify("overlap", 'aaaa aa', 3, 2, 'abcd bc', 'AB b')
 
+    def test_duplicate(self):
+        self.verify("duplicate", '2 1 2 2', 1, 2, '0 1 2', '2 3 1')
+
 
 from tests.base import Case
 
