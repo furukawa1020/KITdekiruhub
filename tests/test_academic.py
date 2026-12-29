@@ -55,3 +55,6 @@ class ResearchEnglish(Window):
 
     def test_reference(self):
         self.exercise("指示語の参照先")
+
+    def test_links(self):
+        self.exercise("論理をつなぐ表現")

@@ -99,3 +99,21 @@ lesson("指示語の参照先",
          'The researchers shortened the task.',
          'Everyone completed the study.'),
         'This は前文で述べた出来事全体を指し、短縮したことはその結果です。'))
+
+
+lesson("論理をつなぐ表現",
+       ('The new device was cheaper. ___, it required more maintenance.',
+        ('However',
+         'Therefore',
+         'For example'),
+        '低価格という利点と保守が増える欠点を対比しています。逆接の However が合います。'),
+       ('All sessions required a network connection. The network was down. ___, the sessions were postponed.',
+        ('As a result',
+         'In contrast',
+         'For instance'),
+        'ネットワークが使えないため延期された、という原因と結果の流れです。'),
+       ('The survey measured accuracy. ___, it measured completion time.',
+        ('In addition',
+         'Nevertheless',
+         'Instead'),
+        '二つの測定項目を並べる文です。Instead を使うと前の項目を置き換えた意味になります。'))
