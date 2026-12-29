@@ -202,6 +202,8 @@ def sample(key, r):
         return text+"\n"+needle, sum(text[i:i+k] == needle for i in range(n-k+1))
     if key == "hash5":
         return f"{t}\n{line(a)}", sum(x+y==t for x,y in combinations(a,2))
+    if key == "prefix5":
+        return f"{k}\n{line(a)}", sum(sum(part)%k==0 for part in segments)
     raise KeyError(key)
 
 
