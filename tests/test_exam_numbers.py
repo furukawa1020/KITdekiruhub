@@ -169,12 +169,22 @@ def reference(key, prompt):
     if key == "slice":
         *a,hi,lo,step = nums
         return sum(x for i,x in enumerate(a) if lo<i<=hi and (hi-i)%step==0)
+    if key == "spanning":
+        edges = list(zip(["AB","AC","BC","BD","CD"],nums))
+        def spans(choice):
+            seen = {"A"}
+            for _ in range(3):
+                for pair, _ in choice:
+                    if set(pair) & seen:
+                        seen.update(pair)
+            return len(seen)==4
+        return min(sum(w for _,w in s) for s in combinations(edges,3) if spans(s))
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 39)
+        self.assertEqual(len(TOPICS), 40)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
