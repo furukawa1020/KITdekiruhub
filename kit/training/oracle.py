@@ -252,6 +252,13 @@ def sample(key, r):
     if key == "string5":
         choices = [text]+[text[:i]+text[i+1:] for i in range(n)]
         return text, "YES" if any(v==v[::-1] for v in choices) else "NO"
+    if key == "hash6":
+        other = [r.randint(-3,5) for _ in range(k)]
+        left = list(a)
+        for x in other:
+            if x in left:
+                left.remove(x)
+        return line(a)+"\n"+line(other), n-len(left)
     raise KeyError(key)
 
 
