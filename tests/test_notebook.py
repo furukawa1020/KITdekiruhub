@@ -33,3 +33,16 @@ class Notebook(Window):
         self.click("白紙から再挑戦")
         self.assertEqual(self.app.session.current,q)
         self.assertEqual(self.app.answer.get(),"")
+
+    def test_retention(self):
+        self.record(ago=2)
+        self.record(ok=True, ago=2)
+        self.record("cache", ago=1)
+        self.record("cache", True)
+        notes.show(self.app)
+        self.assertTrue(any("仮合格" in x for x in self.labels() if "連立方程式" in x))
+        self.click("定着した問題　1問")
+        self.assertTrue(any("直接マップ" in x for x in self.labels()))
+        self.record("cache", True, True)
+        notes.show(self.app)
+        self.assertIn("対象　2問", self.labels())
