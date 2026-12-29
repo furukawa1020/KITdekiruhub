@@ -158,12 +158,15 @@ def reference(key, prompt):
     if key == "bounded":
         n,cap = nums
         return sum(1 for x in range(cap+1) for y in range(n+1) if n-x-y>=0)
+    if key == "unwind":
+        _,b,a,_,n = nums
+        return b*a**n+sum(i*a**(n-i) for i in range(1,n+1))
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 36)
+        self.assertEqual(len(TOPICS), 37)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):

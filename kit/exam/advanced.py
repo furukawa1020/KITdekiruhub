@@ -156,3 +156,17 @@ def bounded(r):
         f"仕切りを2本入れると全体は C({n+2},2)={total}。違反する組では x から {cap+1} を引けます。",
         f"違反数は C({n-cap+1},2)={bad}。よって {total}−{bad}={total-bad}。",
         ((total, "x が上限を超える場合を差し引きます。"),))
+
+
+@topic("unwind", "trace", "再帰からの戻り値", 3, "再帰の戻り")
+def unwind(r):
+    n, a, b = r.randint(3,6), r.randint(2,4), r.randint(1,7)
+    xs = [b]
+    for i in range(1,n+1):
+        xs.append(a*xs[-1]+i)
+    return Worked(
+        f"f(0)={b}、正の整数 i では f(i)={a}×f(i−1)+i。f({n}) の戻り値は？",
+        xs[-1], "一番深い呼び出しから順に値を埋めます。",
+        f"f(1)={a}×{b}+1={xs[1]}。その後も直前の値に倍率を掛けて添字を足します。",
+        f"f(0) から順に {' → '.join(map(str,xs))}。最後の値が答えです。",
+        ((xs[-1]-n, "外側の呼び出しで最後の添字も足します。"),))
