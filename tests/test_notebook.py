@@ -25,3 +25,11 @@ class Notebook(Window):
         self.click("数値問題の復習ノート")
         self.assertIn("対象　2問", self.labels())
         self.assertFalse(any("直接マップ" in x for x in self.labels()))
+
+    def test_blank(self):
+        q = self.record()
+        notes.show(self.app)
+        self.assertNotIn(q.why,self.labels())
+        self.click("白紙から再挑戦")
+        self.assertEqual(self.app.session.current,q)
+        self.assertEqual(self.app.answer.get(),"")
