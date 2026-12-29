@@ -37,3 +37,18 @@ class Applications(Window):
         self.click("完了分を見る")
         self.click("未完了に戻す")
         self.assertIn("成績証明書",self.cli("deadline"))
+
+    def test_edit(self):
+        key = self.seed()
+        with self.assertRaises(ValueError):
+            self.seed()
+        tasks.show(self.app)
+        self.click("手続きを編集")
+        name,day = self.entries()[:2]
+        self.assertEqual(name.get(),"成績証明書")
+        name.insert("end","を請求")
+        day.delete(0,"end")
+        day.insert(0,"2031-05-10")
+        self.click("手続きを保存")
+        with connect() as db:
+            self.assertEqual(tuple(due(db)[0]),(key,"2031-05-10","成績証明書を請求",0))
