@@ -308,3 +308,16 @@ def overlap(raw):
         raise ValueError("英小文字の本文と検索語を空白で区切ってください。")
     s,t = fields
     return sum(s.startswith(t,i) for i in range(len(s))),s.count(t)
+
+
+@challenge("duplicate",
+           "最初に一致する位置",
+           "検索値 k と昇順の整数列 a（1〜12個）。最初に一致する添字を0始まりで答え、なければ−1。",
+           "from bisect import bisect_right\ni = bisect_right(a, k) - 1\nprint(i if i >= 0 and a[i] == k else -1)",
+           "右端の直前は最後の一致です。最初の一致には bisect_left を使い、範囲内で同じ値か確認します。", skill="binary")
+def duplicate(raw):
+    k,*a = numbers(raw,2,13)
+    if sorted(a)!=a:
+        raise ValueError("検索値以降は昇順です。")
+    positions = [i for i,x in enumerate(a) if x==k]
+    return (positions[0],positions[-1]) if positions else (-1,-1)
