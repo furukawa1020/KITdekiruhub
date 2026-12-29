@@ -90,6 +90,19 @@ def show(app, completed=False, school=None):
         button(actions, "手続きを編集", lambda v=row: form(app,v))
 
 
+def prepare(db, school, days):
+    from kit.commands.targets import targets
+    stamp = dict(targets(db)).get(school)
+    if not stamp:
+        raise ValueError("試験日を登録済みの志望先を選んでください。")
+    if not days.isdecimal() or len(days)>3:
+        raise ValueError("0〜999の整数で入力してください。")
+    try:
+        return date.fromisoformat(stamp)-timedelta(days=int(days))
+    except OverflowError:
+        raise ValueError("計算できる日付の範囲を超えています。") from None
+
+
 def form(app, item=None, default=None):
     from kit.desktop import frame, button, label, entry, SUB, PURPLE
     box = app.screen("志望先と時間", "期限を入力", "APPLICATIONS")
@@ -108,6 +121,22 @@ def form(app, item=None, default=None):
     school = ttk.Combobox(box, state="readonly", values=["共通",*options[1:]], width=40)
     school.current(options.index(item["school"] if item else default or ""))
     school.pack(anchor="w")
+    label(box, "準備日の目安を計算（募集要項の締切とは別です）", 15, SUB, pady=6)
+    calc = frame(box)
+    days = entry(calc, "14", width=5, padx=(0,5))
+
+    def compute():
+        try:
+            with connect() as db:
+                result = prepare(db,options[school.current()],days.get().strip())
+        except ValueError as exc:
+            error.config(text=str(exc))
+            return
+        day.delete(0,"end")
+        day.insert(0,str(result))
+        error.config(text=f"準備日を {result} に設定しました。内容を確認して保存してください。")
+
+    button(calc, "日前を期限欄に入れる", compute)
     error = label(box, "", 15, PURPLE, pady=8)
 
     def submit():
