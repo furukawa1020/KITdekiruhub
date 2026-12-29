@@ -149,3 +149,13 @@ for x in map(int,input().split()):
     ans += count.get(t-x,0)
     count[x] = count.get(x,0)+1
 print(ans)""")
+
+    def test_prefix5(self):
+        self.verify("prefix5", """k = int(input())
+count = {0:1}
+s = ans = 0
+for x in map(int,input().split()):
+    s = (s+x)%k
+    ans += count.get(s,0)
+    count[s] = count.get(s,0)+1
+print(ans)""")
