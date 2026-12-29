@@ -292,3 +292,16 @@ def availability(r):
         f"一周期は稼働と停止の合計なので {up}+{down}={up+down} 時間。",
         f"可用性は {up}/{up+down}={ratio}。停止時間を分子に取ると非稼働率です。",
         ((1-ratio, "分子は停止時間ではなく、利用できる時間です。"),))
+
+
+@topic("net", "risk", "対策の純削減額", 4, "対策費")
+def net(r):
+    high, low = sorted(r.sample(range(1,30),2), reverse=True)
+    cost, damage = r.randint(1,80), r.randint(3,15)*100
+    gross = (high-low)*damage//100
+    return Worked(
+        f"年に高々一度の障害で {damage} 万円の損失が出ます。年間発生確率を {high}％から {low}％に下げる対策に年 {cost} 万円かかります。費用込みの期待損失の年間削減額は何万円？ 増加なら負の値で答えます。",
+        gross-cost, "対策前の期待額から、対策後の期待額と毎年の費用を引きます。",
+        f"発生確率の差は {high-low} ポイント。障害による損失の減少は {damage}×{high-low}/100={gross} 万円。",
+        f"対策費を引くと {gross}−{cost}={gross-cost} 万円。負ならこの仮定では費用が削減分を上回ります。",
+        ((gross, "対策費は障害が発生しない年にも掛かります。"),))

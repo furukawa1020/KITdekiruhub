@@ -203,12 +203,17 @@ def reference(key, prompt):
     if key == "availability":
         up,down = nums
         return 1-F(down,up+down)
+    if key == "net":
+        damage,old,new,cost = nums
+        before = F(old*damage,100)
+        after = cost+F(new*damage,100)
+        return before-after
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 46)
+        self.assertEqual(len(TOPICS), 47)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
