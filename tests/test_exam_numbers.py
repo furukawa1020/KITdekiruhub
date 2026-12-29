@@ -166,12 +166,15 @@ def reference(key, prompt):
         for _ in range(k):
             start = 0 if start+1 == n else start+1
         return start
+    if key == "slice":
+        *a,hi,lo,step = nums
+        return sum(x for i,x in enumerate(a) if lo<i<=hi and (hi-i)%step==0)
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 38)
+        self.assertEqual(len(TOPICS), 39)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):

@@ -184,3 +184,18 @@ def queue(r):
         f"挿入で末尾が {count} 回進み、容量の位置で0に戻ります。",
         f"({start}+{count}) mod {n}={(start+count)%n}。取り出しは先頭にだけ影響します。",
         (((start+count-removed)%n, "取り出した数を末尾から引く必要はありません。"),))
+
+
+@topic("slice", "trace", "逆向きのスライス", 3, "負のステップ")
+def slice(r):
+    a = r.sample(range(1,21),9)
+    left, step = r.randrange(3), r.randint(2,3)
+    right = left + step*r.randint(1,2)
+    idx = list(range(right,left,-step))
+    s = sum(a[right:left:-step])
+    return Worked(
+        f"Python で a={a} のとき sum(a[{right}:{left}:-{step}]) の値は？",
+        s, "負の刻み幅なので大きい添字から小さい添字へ進みます。",
+        f"最初の添字は {right}。{step} ずつ減らし、{left} は含めません。",
+        f"対象の添字は {idx}。対応する値を足して {s}。",
+        ((s+a[left], "スライスの終了位置は、逆順でも含みません。"),))
