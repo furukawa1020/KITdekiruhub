@@ -52,3 +52,6 @@ class ResearchEnglish(Window):
 
     def test_condition(self):
         self.exercise("応募条件と例外")
+
+    def test_reference(self):
+        self.exercise("指示語の参照先")

@@ -81,3 +81,21 @@ lesson("応募条件と例外",
          'A place in the program.',
          'A fee refund.'),
         'if 以下が成立したときの約束は主節にあります。receipt は受領確認で、入学許可ではありません。'))
+
+
+lesson("指示語の参照先",
+       ('The sensors sent readings to a server. It stored them for one hour. What does “them” refer to?',
+        ('The readings.',
+         'The sensors.',
+         'The server.'),
+        'サーバーが受け取って保存した対象は readings です。it は単数の server を指します。'),
+       ('The error rate for A was lower than that for B. What does “that” replace?',
+        ('The error rate.',
+         'The name of method A.',
+         'The number of experiments.'),
+        '比較しているものをそろえると the error rate for B となり、同じ名詞句を that で置き換えています。'),
+       ('No participant completed the final task. This led us to shorten it. What does “This” mean?',
+        ('Nobody finished the final task.',
+         'The researchers shortened the task.',
+         'Everyone completed the study.'),
+        'This は前文で述べた出来事全体を指し、短縮したことはその結果です。'))
