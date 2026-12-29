@@ -80,19 +80,37 @@ def edit(app, qid, back):
     button(row, "編集をやめる", back)
 
 
-def show(app, mastered=False):
+def filter_row(box, title, choices, current, change):
+    from tkinter import ttk
+    from kit.desktop import frame, label
+    row = frame(box, pady=3)
+    label(row, title, 15, side="left", padx=(0,8))
+    labels = [f"{name}（{count}問）" for _,name,count in choices]
+    field = ttk.Combobox(row, state="readonly", values=labels, width=32)
+    field.current(next((i for i,v in enumerate(choices) if v[0]==current),0))
+    field.pack(side="left")
+    field.bind("<<ComboboxSelected>>", lambda e: change(choices[field.current()][0]))
+
+
+def show(app, mastered=False, subject=None):
     from kit.desktop import frame, button, label, rule, SUB, PURPLE
     box = app.screen("学習記録", "数値問題の復習ノート", "REVIEW")
     with connect() as db:
         items = collect(db, date.today())
         info = notes(db)
-    back = lambda: show(app, mastered)
+    back = lambda: show(app, mastered, subject)
     label(box, "誤答とヒントを使った問題を、問題番号ごとにまとめています。", 15, SUB)
     settled = sum(item.status == "定着" for item in items)
     label(box, "同日中の自力正解は仮合格。つまずいた日より後に自力で解けたら定着です。", 15, SUB)
     title = "未定着に戻る" if mastered else f"定着した問題　{settled}問"
     button(frame(box, pady=6), title, lambda: show(app, not mastered))
     items = [item for item in items if (item.status == "定着") == mastered]
+    subjects = list(dict.fromkeys(t.subject for t in TOPICS.values()))
+    options = [(k,SUBJECTS[k],sum(v.topic.subject==k for v in items)) for k in subjects]
+    filter_row(box, "科目", [(None,"全科目",len(items))]+options,
+               subject, lambda key: show(app, mastered, key))
+    if subject:
+        items = [v for v in items if v.topic.subject==subject]
     label(box, f"対象　{len(items)}問", 17, bold=True, pady=8)
     for item in items:
         rule(box)
