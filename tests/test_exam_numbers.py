@@ -161,12 +161,17 @@ def reference(key, prompt):
     if key == "unwind":
         _,b,a,_,n = nums
         return b*a**n+sum(i*a**(n-i) for i in range(1,n+1))
+    if key == "queue":
+        n,start,k,removed,_ = nums
+        for _ in range(k):
+            start = 0 if start+1 == n else start+1
+        return start
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 37)
+        self.assertEqual(len(TOPICS), 38)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):

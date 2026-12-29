@@ -170,3 +170,17 @@ def unwind(r):
         f"f(1)={a}×{b}+1={xs[1]}。その後も直前の値に倍率を掛けて添字を足します。",
         f"f(0) から順に {' → '.join(map(str,xs))}。最後の値が答えです。",
         ((xs[-1]-n, "外側の呼び出しで最後の添字も足します。"),))
+
+
+@topic("queue", "trace", "循環キューの添字", 3, "リングバッファ")
+def queue(r):
+    n = r.randint(5,15)
+    start = r.randrange(2,n)
+    count = r.randint(n-start,n-1)
+    removed = r.randint(1,count)
+    return Worked(
+        f"容量 {n} の空の循環キューで、次の書き込み位置は {start}。{count} 個入れてから {removed} 個取り出します。次の書き込み位置は？ 添字は0始まりで取り出し時に末尾は動きません。",
+        (start+count)%n, "読み出し位置と書き込み位置は別々に動きます。",
+        f"挿入で末尾が {count} 回進み、容量の位置で0に戻ります。",
+        f"({start}+{count}) mod {n}={(start+count)%n}。取り出しは先頭にだけ影響します。",
+        (((start+count-removed)%n, "取り出した数を末尾から引く必要はありません。"),))
