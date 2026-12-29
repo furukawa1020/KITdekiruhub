@@ -211,6 +211,8 @@ def sample(key, r):
         h = r.randint(n,n*3)
         v = next(v for v in range(1,max(b)+1) if sum(1+(x-1)//v for x in b)<=h)
         return f"{h}\n{line(b)}", v
+    if key == "stack5":
+        return line(a), line(max((j+1 for j in range(i) if a[j]<x),default=0) for i,x in enumerate(a))
     raise KeyError(key)
 
 
