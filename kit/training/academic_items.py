@@ -153,3 +153,21 @@ lesson("評価実験の比較対象",
          'Number of participants.',
          'Device weight.'),
         'how quickly には完了までの時間が直接対応します。人数や重さだけでは速さは分かりません。'))
+
+
+lesson("研究の限界と一般化",
+       ('We recruited only experienced developers. Which limitation follows?',
+        ('The results may not extend to beginners.',
+         'The results must hold for all beginners.',
+         'No developers participated.'),
+        'may not extend to は、観測していない集団への一般化に慎重な表現です。'),
+       ('Participants used the prototype for one afternoon. What remains unknown?',
+        ('Whether the effect lasts for months.',
+         'Whether anyone used the prototype.',
+         'Whether the trial lasted less than a year.'),
+        '短期の試行だけでは効果の持続性を判断できません。whether は「〜かどうか」です。'),
+       ('All tests took place in a quiet lab. Which follow-up addresses this specific limitation?',
+        ('Repeat the study in noisy workplaces.',
+         'Use a different font in the same quiet room.',
+         'Remove all questions from the survey.'),
+        '静かな実験室という環境の制約を調べるには、現場の騒音など異なる条件で試します。'))
