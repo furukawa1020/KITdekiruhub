@@ -63,6 +63,8 @@ def show(app, group="english"):
         button(row, "研究の口述", lambda: start(app, "talk", "researchtalk"))
         from . import reader
         button(frame(box, pady=(0, 8)), "根拠付き読解", lambda: reader.show(app), INK, GREEN)
+        from . import academic
+        button(frame(box, pady=(0, 8)), "研究英語の3問", lambda: academic.menu(app))
         label(box, "弱点をひとつ選んで始めよう。音声は通常とゆっくりの2段階。", 15, SUB)
     else:
         button(row, "15分の実装模試", app.code_exam, PURPLE, "white")
