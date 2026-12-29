@@ -81,6 +81,8 @@ def questions(db,exam_id):
     db.execute("""CREATE TABLE IF NOT EXISTS numeric_exam_items(
         exam_id INTEGER REFERENCES numeric_exams(id), idx INTEGER, qid TEXT NOT NULL,
         correct INTEGER, PRIMARY KEY(exam_id,idx))""")
+    if "seconds" not in {r[1] for r in db.execute("PRAGMA table_info(numeric_exam_items)")}:
+        db.execute("ALTER TABLE numeric_exam_items ADD COLUMN seconds INTEGER")
     return db.execute("SELECT * FROM numeric_exam_items WHERE exam_id=? ORDER BY idx",(exam_id,)).fetchall()
 
 
@@ -140,8 +142,8 @@ class Sheet:
             db.execute("INSERT INTO exam_settings(exam_id,topics,minutes) VALUES(?,?,?)",
                        (self.exam_id,topics,self.limit//60))
             questions(db,self.exam_id)
-            db.executemany("INSERT INTO numeric_exam_items(exam_id,idx,qid,correct) VALUES(?,?,?,?)",
-                           [(self.exam_id,i,q.id,status)
+            db.executemany("INSERT INTO numeric_exam_items(exam_id,idx,qid,correct,seconds) VALUES(?,?,?,?,?)",
+                           [(self.exam_id,i,q.id,status,int(self.times[i-1]))
                             for i,(q,status) in enumerate(zip(self.items,self.results),1)])
             for q, status, seconds in zip(self.items, self.results, self.times):
                 if status is not None:
@@ -265,6 +267,7 @@ class Exam:
             rule(box)
             verdict = "未提出" if passed is None else "正解" if passed else "誤答"
             label(box, f"{i+1}　{SUBJECTS[q.subject]}　{verdict}", 17, PURPLE, True)
+            label(box, timing(q,int(s.times[i])), 15, SUB)
             label(box, q.prompt, 16, pady=5)
             if not passed:
                 button(frame(box, pady=6), f"問{i+1}を白紙から解く",
@@ -336,5 +339,14 @@ def detail(app,row,kind=None):
         rule(box)
         verdict = {1:"正解",0:"誤答",None:"未提出"}[item["correct"]]
         label(box,f"問{item['idx']}　{TOPICS[parse(q.id)[0]].title}　{verdict}",17,PURPLE,True)
+        label(box,timing(q,item["seconds"]),15,SUB)
         label(box,q.prompt,16,pady=6)
         button(frame(box,pady=4),"この設問を解き直す",lambda v=q:app.single(v,"模試の記録から"))
+
+
+def timing(q,seconds):
+    if seconds is None:
+        return "時間の記録なし"
+    over = seconds-q.mins*60
+    extra = f"　目安を{over}秒超過" if over>0 else ""
+    return f"所要 {seconds//60}分{seconds%60:02}秒　目安 {q.mins}分"+extra
