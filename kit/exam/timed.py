@@ -18,6 +18,10 @@ FORMATS = {
 }
 
 
+TITLES = {key:fmt[0] for key,fmt in FORMATS.items()}
+TITLES["custom"] = "オリジナル"
+
+
 def views(db):
     db.execute("""CREATE TABLE IF NOT EXISTS numeric_views(
         qid TEXT PRIMARY KEY, day TEXT NOT NULL)""")
@@ -70,11 +74,17 @@ def exams(db):
 
 
 class Sheet:
-    def __init__(self, db, kind, now=monotonic):
+    def __init__(self, db, kind, now=monotonic, *, keys=()):
         self.kind, self.clock = kind, now
-        self.title, minutes, _ = FORMATS[kind]
+        self.title = TITLES[kind]
+        if kind == "custom":
+            from .builder import choose, duration
+            minutes = duration(keys)
+            self.items = choose(db,keys)
+        else:
+            minutes = FORMATS[kind][1]
+            self.items = select(db,kind)
         self.limit = minutes*60
-        self.items = select(db, kind)
         self.answers = [""]*len(self.items)
         self.index = 0
         self.flags = set()
@@ -124,6 +134,8 @@ def menu(app):
     label(box, "練習用の独自問題です。紙と筆記具を用意してから始めます。", 16, SUB)
     label(box, "整数・小数・分数で解答。提出すると全問を一括採点します。空欄は0点です。", 15, SUB, pady=5)
     label(box, "時間切れで自動提出します。途中で別画面に移ると未提出の解答は失われます。", 15, SUB)
+    from .builder import Builder
+    button(frame(box, pady=10), "テーマを選んで模試を作る", lambda: Builder(app))
     for key, (title, minutes, subjects) in FORMATS.items():
         row = frame(box, pady=(15, 3))
         button(row, f"{title}　{minutes}分・{len(subjects)}問", lambda k=key: Exam(app, k), INK, GREEN)
@@ -135,10 +147,10 @@ def menu(app):
 
 
 class Exam:
-    def __init__(self, app, kind, now=monotonic):
+    def __init__(self, app, kind, now=monotonic, *, keys=()):
         self.app = app
         with connect() as db:
-            self.sheet = Sheet(db, kind, now)
+            self.sheet = Sheet(db, kind, now, keys=keys)
         self.show()
 
     def show(self):
@@ -178,8 +190,9 @@ class Exam:
         if i+1 < len(s.items):
             button(row, "次の設問", lambda: self.goto(i+1), INK, GREEN)
         button(row, "全問を提出", self.finish)
-        nav = frame(box, pady=5)
         for index in range(len(s.items)):
+            if index%4 == 0:
+                nav = frame(box, pady=5)
             prefix = "★" if index in s.flags else ""
             button(nav, f"{prefix}問{index+1}", lambda j=index: self.goto(j))
         title = "見直しを解除" if i in s.flags else "見直しに追加"
@@ -247,7 +260,8 @@ def trends(rows):
     previous = {}
     result = []
     for r in rows:
-        key = (r["kind"], r["total"])
+        # Until the composition is known, do not compare unlike custom exams.
+        key = (r["kind"], r["total"], r["id"] if r["kind"]=="custom" else None)
         diff = r["score"]-previous[key] if key in previous else None
         result.append((r, diff))
         previous[key] = r["score"]
@@ -262,14 +276,16 @@ def progress(app, kind=None):
     button(row, "すべて", lambda: progress(app))
     for key, (title, _, _) in FORMATS.items():
         button(row, title, lambda k=key: progress(app, k))
-    button(frame(box, pady=6), "模試一覧へ", lambda: menu(app))
+    row = frame(box, pady=6)
+    button(row, "オリジナル", lambda: progress(app,"custom"))
+    button(row, "模試一覧へ", lambda: menu(app))
     with connect() as db:
         entries = [r for r in exams(db) if kind is None or kind == r["kind"]]
     if not entries:
         label(box, "まだこの条件の記録はありません。", 17, pady=10)
     for r, diff in reversed(trends(entries)):
         rule(box)
-        title = FORMATS[r["kind"]][0]
+        title = TITLES[r["kind"]]
         change = "初回" if diff is None else f"前回比 {diff:+d}問"
         label(box, f"{r['day']}　{title}　{r['score']}/{r['total']} 問正解", 18, bold=True)
         minutes, seconds = divmod(r["seconds"], 60)
