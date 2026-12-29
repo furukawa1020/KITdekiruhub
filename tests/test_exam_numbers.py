@@ -200,12 +200,15 @@ def reference(key, prompt):
     if key == "signed":
         bits = re.search("[01]+",prompt)[0]
         return -2**(len(bits)-1)+int(bits[1:],2)
+    if key == "availability":
+        up,down = nums
+        return 1-F(down,up+down)
     raise AssertionError(key)
 
 
 class Numbers(TestCase):
     def test_reference_answers(self):
-        self.assertEqual(len(TOPICS), 45)
+        self.assertEqual(len(TOPICS), 46)
         for key in TOPICS:
             for seed in range(16):
                 with self.subTest(key=key, seed=seed):
