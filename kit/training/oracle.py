@@ -200,6 +200,8 @@ def sample(key, r):
     if key == "string4":
         needle = text[:k] if r.random() < .6 else "".join(r.choices("abcde", k=k))
         return text+"\n"+needle, sum(text[i:i+k] == needle for i in range(n-k+1))
+    if key == "hash5":
+        return f"{t}\n{line(a)}", sum(x+y==t for x,y in combinations(a,2))
     raise KeyError(key)
 
 
