@@ -45,3 +45,21 @@ lesson("割合と増減",
          'B had 50% more errors than A.',
          'A had twice as many errors as B.'),
         '基準となる B の20件に対して10件多いため、10/20=50％です。twice なら40件になります。'))
+
+
+lesson("研究報告の時制",
+       ('We ___ the pilot last March.',
+        ('completed',
+         'have completed',
+         'will complete'),
+        'last March は完了した過去の時点を指定しています。単純過去形を使います。'),
+       ('We began in May and are still gathering data. We ___ responses since May.',
+        ('have been collecting',
+         'would collect',
+         'will have collected'),
+        'since May が開始点で、今も続く活動なので現在完了進行形が合います。'),
+       ('The next phase starts tomorrow. We ___ the remaining samples next week.',
+        ('will analyze',
+         'analyzed',
+         'had analyzed'),
+        'next week はこれからの予定です。過去の出来事よりさらに前を示す過去完了形は使いません。'))

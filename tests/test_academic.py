@@ -46,3 +46,6 @@ class ResearchEnglish(Window):
 
     def test_rates(self):
         self.exercise("割合と増減")
+
+    def test_tense(self):
+        self.exercise("研究報告の時制")
