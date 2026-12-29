@@ -90,3 +90,16 @@ class Notebook(Window):
         self.assertTrue(any("固有値" in x for x in self.labels()))
         notes.show(self.app, reason="計算ミス")
         self.assertIn("計算ミス　確認",self.labels())
+
+    def test_due(self):
+        self.record(ago=1)
+        self.record(ok=True,ago=1)
+        self.record("power")
+        self.record("cache",ago=3)
+        notes.show(self.app)
+        self.click("今日までの復習　2問")
+        self.assertIn("対象　2問",self.labels())
+        self.assertFalse(any("固有値" in s for s in self.labels()))
+        self.assertIn("次の復習　"+str(date.today()),self.labels())
+        self.click("期限を問わず表示")
+        self.assertIn("対象　3問",self.labels())

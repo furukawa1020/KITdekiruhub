@@ -16,6 +16,14 @@ class Item:
     rows: list
 
     @property
+    def due(self):
+        from datetime import timedelta
+        from kit.commands.review import schedule
+        if self.status == "仮合格":
+            return date.fromisoformat(self.last_miss)+timedelta(days=1)
+        return schedule(self.rows)[self.qid]
+
+    @property
     def key(self):
         return parse(self.qid)[0]
 
@@ -92,23 +100,30 @@ def filter_row(box, title, choices, current, change):
     field.bind("<<ComboboxSelected>>", lambda e: change(choices[field.current()][0]))
 
 
-def show(app, mastered=False, subject=None, reason=None):
+def show(app, mastered=False, subject=None, reason=None, due_only=False):
     from kit.desktop import frame, button, label, rule, SUB, PURPLE
     box = app.screen("学習記録", "数値問題の復習ノート", "REVIEW")
     with connect() as db:
         items = collect(db, date.today())
         info = notes(db)
-    back = lambda: show(app, mastered, subject, reason)
+    back = lambda: show(app, mastered, subject, reason, due_only)
     label(box, "誤答とヒントを使った問題を、問題番号ごとにまとめています。", 15, SUB)
     settled = sum(item.status == "定着" for item in items)
     label(box, "同日中の自力正解は仮合格。つまずいた日より後に自力で解けたら定着です。", 15, SUB)
     title = "未定着に戻る" if mastered else f"定着した問題　{settled}問"
     button(frame(box, pady=6), title, lambda: show(app, not mastered))
     items = [item for item in items if (item.status == "定着") == mastered]
+    if not mastered:
+        items.sort(key=lambda x:(x.due,x.qid))
+        due = [item for item in items if item.due <= date.today()]
+        title = "期限を問わず表示" if due_only else f"今日までの復習　{len(due)}問"
+        button(frame(box, pady=6), title, lambda: show(app, False, subject, reason, not due_only))
+        if due_only:
+            items = due
     subjects = list(dict.fromkeys(t.subject for t in TOPICS.values()))
     options = [(k,SUBJECTS[k],sum(v.topic.subject==k for v in items)) for k in subjects]
     filter_row(box, "科目", [(None,"全科目",len(items))]+options,
-               subject, lambda key: show(app, mastered, key, reason))
+               subject, lambda key: show(app, mastered, key, reason, due_only))
     if subject:
         items = [v for v in items if v.topic.subject==subject]
     def category(v):
@@ -116,7 +131,7 @@ def show(app, mastered=False, subject=None, reason=None):
 
     counts = [(k,k,sum(category(v)==k for v in items)) for k in CAUSES]
     filter_row(box, "原因", [(None,"全原因",len(items))]+counts,
-               reason, lambda key: show(app, mastered, subject, key))
+               reason, lambda key: show(app, mastered, subject, key, due_only))
     if reason:
         items = [v for v in items if category(v)==reason]
     label(box, f"対象　{len(items)}問", 17, bold=True, pady=8)
@@ -125,6 +140,8 @@ def show(app, mastered=False, subject=None, reason=None):
         label(box, f"{SUBJECTS[item.topic.subject]}　{item.topic.title}　{item.status}", 17, PURPLE, True)
         label(box, f"{item.qid}　最終解答 {item.rows[-1]['day']}", 15, SUB)
         label(box, question(item.qid).prompt, 16, pady=5)
+        if not mastered:
+            label(box, f"次の復習　{item.due}", 15, SUB)
         actions = frame(box, pady=5)
         button(actions, "白紙から再挑戦", lambda qid=item.qid: app.single(question(qid), "復習ノートから"))
         button(actions, "原因とメモ", lambda q=item.qid: edit(app, q, back))
