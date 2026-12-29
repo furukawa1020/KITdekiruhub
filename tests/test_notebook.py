@@ -46,3 +46,21 @@ class Notebook(Window):
         self.record("cache", True, True)
         notes.show(self.app)
         self.assertIn("対象　2問", self.labels())
+
+    def test_memo(self):
+        from tkinter.ttk import Combobox
+        from tests.test_daily_coach import widgets
+        q = self.record()
+        notes.show(self.app)
+        self.click("原因とメモ")
+        next(w for w in widgets(self.app.body) if isinstance(w,Combobox)).set("計算ミス")
+        memo = self.entries()[0]
+        memo.insert(0,"あ"*201)
+        self.click("ノートを保存")
+        self.assertIn("メモは200字以内です。",self.labels())
+        memo.delete(0,"end")
+        memo.insert(0,"符号を確認する")
+        self.click("ノートを保存")
+        self.assertIn("計算ミス　符号を確認する",self.labels())
+        with connect() as db:
+            self.assertEqual(notes.notes(db)[q.id],("計算ミス","符号を確認する"))

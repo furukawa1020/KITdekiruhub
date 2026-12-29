@@ -41,11 +41,52 @@ def collect(db, day):
     return [Item(qid, rows) for qid, rows in groups.items() if any(not independent(r) for r in rows)]
 
 
+CAUSES = ("未分類", "公式の選択", "計算ミス", "条件の読み違い", "時間不足", "方針が立たない", "その他")
+
+
+def notes(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS numeric_notes(
+        qid TEXT PRIMARY KEY, cause TEXT NOT NULL, memo TEXT NOT NULL)""")
+    return {r["qid"]:(r["cause"],r["memo"]) for r in db.execute("SELECT * FROM numeric_notes")}
+
+
+def edit(app, qid, back):
+    from tkinter import ttk
+    from kit.desktop import frame, button, label, entry, PURPLE
+    box = app.screen("学習記録", "失点原因を残す", "REVIEW")
+    app.busy = True
+    label(box, question(qid).prompt, 16, pady=8)
+    with connect() as db:
+        cause, value = notes(db).get(qid, (CAUSES[0],""))
+    choice = ttk.Combobox(box, values=CAUSES, state="readonly")
+    choice.set(cause)
+    choice.pack(anchor="w")
+    label(box, "次に試すこと（200字まで）", 16, bold=True, pady=8)
+    field = entry(frame(box), value, expand=True, fill="x")
+    error = label(box, "", 15, PURPLE)
+
+    def save():
+        body = field.get().strip()
+        if len(body)>200:
+            error.configure(text="メモは200字以内です。")
+            return
+        with connect() as db:
+            db.execute("INSERT OR REPLACE INTO numeric_notes(qid,cause,memo) VALUES(?,?,?)",
+                       (qid,choice.get(),body))
+        back()
+
+    row = frame(box, pady=10)
+    button(row, "ノートを保存", save)
+    button(row, "編集をやめる", back)
+
+
 def show(app, mastered=False):
     from kit.desktop import frame, button, label, rule, SUB, PURPLE
     box = app.screen("学習記録", "数値問題の復習ノート", "REVIEW")
     with connect() as db:
         items = collect(db, date.today())
+        info = notes(db)
+    back = lambda: show(app, mastered)
     label(box, "誤答とヒントを使った問題を、問題番号ごとにまとめています。", 15, SUB)
     settled = sum(item.status == "定着" for item in items)
     label(box, "同日中の自力正解は仮合格。つまずいた日より後に自力で解けたら定着です。", 15, SUB)
@@ -60,3 +101,6 @@ def show(app, mastered=False):
         label(box, question(item.qid).prompt, 16, pady=5)
         actions = frame(box, pady=5)
         button(actions, "白紙から再挑戦", lambda qid=item.qid: app.single(question(qid), "復習ノートから"))
+        button(actions, "原因とメモ", lambda q=item.qid: edit(app, q, back))
+        cause,memo = info.get(item.qid, (CAUSES[0],""))
+        label(box, f"{cause}　{memo}", 15, SUB)
