@@ -233,3 +233,23 @@ def rounding(raw):
     if min(k,n) < 1:
         raise ValueError("処理能力と量には正の整数を入力してください。")
     return (n+k-1)//k, n//k
+
+
+@challenge("early",
+           "会議を開始順に選ぶ",
+           "会議の開始と終了を交互に入力（1〜6件）。前の終了と同時に次を始められます。出席できる最大件数を求めます。",
+           "last = -100\ncount = 0\nfor a, b in sorted(meetings):\n    if a >= last:\n        count += 1\n        last = b\nprint(count)",
+           "開始が早い長時間の会議を選ぶと、短い会議を複数逃します。終了の早い順に選びます。", skill="greedy")
+def early(raw):
+    fields = numbers(raw,2)
+    pairs = list(zip(fields[::2],fields[1::2]))
+    if len(fields)%2 or any(a>=b for a,b in pairs):
+        raise ValueError("開始が終了より早い時刻の組を入れてください。")
+
+    def attend(items):
+        count, end = 0, -100
+        for a,b in items:
+            if a>=end:
+                count, end = count+1, b
+        return count
+    return attend(sorted(pairs, key=lambda p:p[1])), attend(sorted(pairs))
