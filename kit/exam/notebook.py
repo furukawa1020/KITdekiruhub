@@ -106,6 +106,8 @@ def show(app, mastered=False, subject=None, reason=None, due_only=False):
     with connect() as db:
         items = collect(db, date.today())
         info = notes(db)
+        from .timed import views
+        seen = history(db)+views(db)
     back = lambda: show(app, mastered, subject, reason, due_only)
     label(box, "誤答とヒントを使った問題を、問題番号ごとにまとめています。", 15, SUB)
     settled = sum(item.status == "定着" for item in items)
@@ -135,6 +137,8 @@ def show(app, mastered=False, subject=None, reason=None, due_only=False):
     if reason:
         items = [v for v in items if category(v)==reason]
     label(box, f"対象　{len(items)}問", 17, bold=True, pady=8)
+    from .plan import fresh
+    alternatives = {}
     for item in items:
         rule(box)
         label(box, f"{SUBJECTS[item.topic.subject]}　{item.topic.title}　{item.status}", 17, PURPLE, True)
@@ -147,3 +151,10 @@ def show(app, mastered=False, subject=None, reason=None, due_only=False):
         button(actions, "原因とメモ", lambda q=item.qid: edit(app, q, back))
         cause,memo = info.get(item.qid, (CAUSES[0],""))
         label(box, f"{cause}　{memo}", 15, SUB)
+        if item.key not in alternatives:
+            alternatives[item.key] = fresh(item.key, seen)
+        other = alternatives[item.key]
+        if other:
+            button(frame(box, pady=3), "同じテーマの別問題", lambda q=other: app.single(q, "復習ノートの類題"))
+        else:
+            label(box, "このテーマには新しい条件の候補がありません。", 15, SUB)
