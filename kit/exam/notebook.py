@@ -25,22 +25,33 @@ class Item:
 
     @property
     def status(self):
+        if independent(self.rows[-1]):
+            return "定着" if self.rows[-1]["day"] > self.last_miss else "仮合格"
         return "支援あり" if self.rows[-1]["ok"] else "誤答"
+
+    @property
+    def last_miss(self):
+        return next(r["day"] for r in reversed(self.rows) if not independent(r))
 
 
 def collect(db, day):
     groups = defaultdict(list)
     for row in attempts(history(db), day):
         groups[row["qid"]].append(row)
-    return [Item(qid, rows) for qid, rows in groups.items() if not independent(rows[-1])]
+    return [Item(qid, rows) for qid, rows in groups.items() if any(not independent(r) for r in rows)]
 
 
-def show(app):
+def show(app, mastered=False):
     from kit.desktop import frame, button, label, rule, SUB, PURPLE
     box = app.screen("学習記録", "数値問題の復習ノート", "REVIEW")
     with connect() as db:
         items = collect(db, date.today())
     label(box, "誤答とヒントを使った問題を、問題番号ごとにまとめています。", 15, SUB)
+    settled = sum(item.status == "定着" for item in items)
+    label(box, "同日中の自力正解は仮合格。つまずいた日より後に自力で解けたら定着です。", 15, SUB)
+    title = "未定着に戻る" if mastered else f"定着した問題　{settled}問"
+    button(frame(box, pady=6), title, lambda: show(app, not mastered))
+    items = [item for item in items if (item.status == "定着") == mastered]
     label(box, f"対象　{len(items)}問", 17, bold=True, pady=8)
     for item in items:
         rule(box)
