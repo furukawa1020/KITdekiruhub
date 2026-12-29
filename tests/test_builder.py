@@ -88,3 +88,17 @@ class Builder(Window):
             timed.mark(db,first)
             second = builder.choose(db,view.keys())
             self.assertTrue(all(a.prompt!=b.prompt for a,b in zip(first,second)))
+
+    def test_composition(self):
+        settings = [(["power","cache"],8),(["power","cache"],9),
+                    (["solve","cache"],8),(["cache","power"],8)]
+        for keys,limit in settings:
+            with connect() as db:
+                sheet = timed.Sheet(db,"custom",keys=keys,limit=limit)
+            if keys[0]=="cache":
+                sheet.edit(sheet.items[0].answers[0])
+            sheet.finish()
+        with connect() as db:
+            self.assertEqual([d for _,d in timed.trends(timed.exams(db))],[None,None,None,1])
+        timed.progress(self.app,"custom")
+        self.assertTrue(any("制限 9分" in s for s in self.labels()))
