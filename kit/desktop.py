@@ -554,6 +554,8 @@ class Desktop:
             inactive = paused(db)
             minutes(db, date.today())
             base = dict(db.execute("SELECT * FROM budget")).get("*", 30)
+        from kit.exam import applications
+        button(frame(box, pady=8), "出願の手続き", lambda: applications.show(self))
         self.tracks = {}
         for key, (name, info, _, _) in TRACKS.items():
             row = frame(box, pady=(18, 0))
