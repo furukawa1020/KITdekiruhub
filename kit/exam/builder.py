@@ -53,6 +53,8 @@ class Builder:
         button(row,"一覧へ戻る",lambda:timed.menu(app))
         quick = frame(box,pady=5)
         button(quick,"苦手から選ぶ",self.recommend)
+        button(quick,"リスク評価をすべて",lambda:self.select(
+            [k for k,t in TOPICS.items() if t.subject=="risk"]))
         for subject in dict.fromkeys(t.subject for t in TOPICS.values()):
             label(box,SUBJECTS[subject],17,bold=True,pady=(12,4))
             grid = frame(box)
