@@ -68,6 +68,9 @@ class Bugs(TestCase):
     def test_discard(self):
         self.verify("discard", '2 -3 1 2', 3, -2, '1 0', '0 2')
 
+    def test_hops(self):
+        self.verify("hops", '6 1 2', 3, 6, '3 1 2', '2 1 -1')
+
 
 from tests.base import Case
 

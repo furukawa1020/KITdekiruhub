@@ -282,3 +282,15 @@ def discard(raw):
         raise ValueError("k は1以上、要素数以下です。")
     a.sort()
     return sum(a[-k:]), sum(a[:k])
+
+
+@challenge("hops",
+           "直行と経由の費用",
+           "直行費用 d、経由の前半 a、後半 b を順に入力。いずれも正の整数です。最小の移動費用を出します。",
+           "routes = [(1, d), (2, a+b)]\nprint(min(routes)[1])",
+           "組は第1要素の辺数が優先されるため直行が常に選ばれます。辺の費用が異なるなら費用合計を比べます。", skill="paths")
+def hops(raw):
+    d,a,b = numbers(raw,3,3)
+    if min(d,a,b)<=0:
+        raise ValueError("費用は正の整数です。")
+    return min(d,a+b), d
