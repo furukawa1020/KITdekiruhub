@@ -261,3 +261,12 @@ print("YES" if l>=r or a==a[::-1] or b==b[::-1] else "NO")""")
 a = Counter(map(int,input().split()))
 b = Counter(map(int,input().split()))
 print(sum((a & b).values()))""")
+
+    def test_dp6(self):
+        self.verify("dp6", """def chain(a):
+    prev = best = 0
+    for x in a:
+        prev,best = best,max(best,prev+x)
+    return best
+a = list(map(int,input().split()))
+print(max(0,a[0]) if len(a)==1 else max(chain(a[1:]),chain(a[:-1])))""")
