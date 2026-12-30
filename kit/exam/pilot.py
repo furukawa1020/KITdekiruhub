@@ -85,11 +85,29 @@ def rest(db, day, enabled=None):
     return "*" in holds(db, day)
 
 
+def blanks(db, day, rows):
+    from datetime import timedelta
+    from .timed import exams, questions
+    from .after_exam import anchors
+    recent = [r for r in exams(db) if str(day-timedelta(days=6)) <= r["day"] <= str(day)]
+    if not recent:
+        return {}
+    last = recent[-1]["id"]
+    anchors(db)
+    mark = db.execute("SELECT final_attempt FROM exam_coaching WHERE exam_id=?", (last,)).fetchone()
+    if not mark:
+        return {}
+    submitted = {r["qid"] for r in rows if r["id"] > mark[0]}
+    return {parse(r["qid"])[0]: r["qid"] for r in questions(db, last)
+            if r["correct"] is None and r["qid"] not in submitted}
+
+
 def plan(db, day, goal=Goal()):
     rows = attempts(history(db), day)
     limit = available(db, day, goal)
     weights = shares(db, day)
     due = reviews(rows, day)
+    missed = blanks(db, day, rows) if goal.kind == "auto" else {}
     seen = rows + [r for r in views(db) if r["day"] <= str(day)]
     practiced = {parse(r["qid"])[0] for r in rows if r["day"] == str(day)}
     known = {parse(r["qid"])[0] for r in seen}
@@ -101,6 +119,9 @@ def plan(db, day, goal=Goal()):
         if key in excluded or topic.minutes > limit or topic.subject not in weights:
             continue
         if goal.subject and topic.subject != goal.subject:
+            continue
+        if key in missed:
+            choices.append(((0,), Pick(missed[key], "直近の模試で未提出")))
             continue
         if due[key] and goal.kind != "new":
             choices.append(min(due[key]))
