@@ -231,9 +231,24 @@ class Route(Single):
         from .timed import mark
         mark(db, [self.problem])
 
+    def advance(self, db):
+        q = super().advance(db)
+        if q:
+            self.helped = self.was_helped(db)
+        return q
+
+    def mark_hint(self, db):
+        db.execute("UPDATE agent_open SET helped=1 WHERE id=?", (self.number,))
+        self.helped = True
+
+    def was_helped(self, db):
+        row = db.execute("SELECT helped FROM agent_open WHERE id=?", (self.number,)).fetchone()
+        return bool(row and row[0])
+
     def finish(self, db, answer=None, *, rating=None, mode=None):
         if date.today() != self.day:
             raise ValueError("日付が変わりました。院試Agentから新しい計画を開いてください。")
+        self.helped = self.helped or self.was_helped(db)
         outcome = super().finish(db, answer, mode="desktop/院試Agent")
         db.execute("DELETE FROM agent_open WHERE id=?", (self.number,))
         return outcome
