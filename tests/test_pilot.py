@@ -45,3 +45,12 @@ class Pilot(Case):
         paused(self.db)
         self.db.execute("INSERT INTO paused VALUES('A')")
         self.assertFalse(self.picks())
+
+    def test_due(self):
+        for success in [False, True]:
+            q = question("v-x-net-4")
+            record(self.db, q, success, success, day=self.yesterday)
+            self.assertEqual(self.picks()[0].qid, q.id)
+            self.assertIn("支援" if success else "誤答", self.picks()[0].reason)
+        record(self.db, q, True, day=self.day)
+        self.assertNotEqual(self.picks()[0].qid, q.id)
