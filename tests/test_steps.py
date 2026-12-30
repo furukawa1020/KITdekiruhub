@@ -231,3 +231,7 @@ class Steps(Case):
     def test_pipeline(self):
         pair = steps("v-x-pipeline-0")
         self.assertEqual(tuple(step.answer for step in pair), (6, 23))
+
+    def test_signed(self):
+        pair = steps("v-x-signed-0")
+        self.assertEqual(tuple(step.answer for step in pair), (235, 256))
