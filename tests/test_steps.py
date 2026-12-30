@@ -67,3 +67,7 @@ class Steps(Case):
     def test_power(self):
         pair = steps("v-x-power-0")
         self.assertEqual(tuple(step.answer for step in pair), (9, 1))
+
+    def test_integral(self):
+        pair = steps("v-x-integral-0")
+        self.assertEqual(tuple(step.answer for step in pair), (4, 20))
