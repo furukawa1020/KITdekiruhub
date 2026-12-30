@@ -63,3 +63,7 @@ class Steps(Case):
     def test_solve(self):
         pair = steps("v-x-solve-0")
         self.assertEqual(tuple(step.answer for step in pair), (28, -9))
+
+    def test_power(self):
+        pair = steps("v-x-power-0")
+        self.assertEqual(tuple(step.answer for step in pair), (9, 1))
