@@ -352,7 +352,11 @@ class Desktop:
                     label(box, "この問題は中断前にヒントを開いています。", 15, SUB)
                 button(row, "中断して保存", lambda: exercises.show(self))
             else:
-                button(row, "保留して次へ", self.next_question)
+                from kit.exam import dashboard
+                if isinstance(s, dashboard.Route):
+                    button(row, "中断して保存", lambda: dashboard.show(self, s.goal))
+                else:
+                    button(row, "保留して次へ", self.next_question)
         button(row, "終了", self.end_session)
 
     def rate(self):

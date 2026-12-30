@@ -191,17 +191,52 @@ def plan(db, day, goal=Goal()):
     return selected
 
 
+def pending(db, day):
+    db.execute("""CREATE TABLE IF NOT EXISTS agent_open(
+        id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT, qid TEXT, reason TEXT,
+        minutes INTEGER, subject TEXT, kind TEXT, helped INTEGER DEFAULT 0,
+        anchor INTEGER, UNIQUE(day,qid))""")
+    history(db)
+    return db.execute("""SELECT o.* FROM agent_open o WHERE day=? AND NOT EXISTS
+        (SELECT 1 FROM attempts a WHERE a.id>o.anchor AND a.qid=o.qid AND a.day=o.day)
+        ORDER BY id DESC""", (str(day),)).fetchall()
+
+
+def resume(db, number):
+    day = date.today()
+    saved = next((r for r in pending(db, day) if r["id"] == number), None)
+    if not saved:
+        raise ValueError("提出済みか、日付が変わりました。計画を更新してください。")
+    goal = Goal(saved["minutes"], saved["subject"], saved["kind"])
+    item = Pick(saved["qid"], saved["reason"])
+    if (item.topic.minutes > available(db, day, goal) or item.topic.subject not in shares(db, day)
+            or rest(db, day) or parse(item.qid)[0] in holds(db, day)):
+        raise ValueError("残り時間、志望先、休止・保留の設定を確認してください。")
+    return Route(db, goal, item)
+
+
 class Route(Single):
     """One scored action. The next one always gets a fresh decision."""
 
     def __init__(self, db, goal, item):
         super().__init__(db, question(item.qid), item.reason)
         self.goal = goal
+        pending(db, self.day)
+        db.execute("""INSERT OR IGNORE INTO agent_open(day,qid,reason,minutes,subject,kind,anchor)
+            VALUES(?,?,?,?,?,?,(SELECT COALESCE(MAX(id),0) FROM attempts))""",
+                   (str(self.day), item.qid, item.reason, goal.minutes, goal.subject, goal.kind))
+        row = db.execute("SELECT id FROM agent_open WHERE day=? AND qid=?",
+                         (str(self.day), item.qid)).fetchone()
+        self.number = row[0]
+        from .timed import mark
+        mark(db, [self.problem])
 
     def finish(self, db, answer=None, *, rating=None, mode=None):
         if date.today() != self.day:
             raise ValueError("日付が変わりました。院試Agentから新しい計画を開いてください。")
-        return super().finish(db, answer, mode="desktop/院試Agent")
+        outcome = super().finish(db, answer, mode="desktop/院試Agent")
+        db.execute("DELETE FROM agent_open WHERE id=?", (self.number,))
+        return outcome
 
     def next_goal(self):
         from dataclasses import replace
