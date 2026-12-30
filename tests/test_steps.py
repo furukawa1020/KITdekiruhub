@@ -123,3 +123,7 @@ class Steps(Case):
     def test_lis(self):
         pair = steps("v-x-lis-0")
         self.assertEqual(tuple(step.answer for step in pair), (2, 1))
+
+    def test_intervals(self):
+        pair = steps("v-x-intervals-0")
+        self.assertEqual(tuple(step.answer for step in pair), (8, 17))
