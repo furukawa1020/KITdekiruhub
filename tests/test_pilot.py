@@ -153,3 +153,9 @@ class Pilot(Case):
         self.assertNotIn(sheet.items[0].id, [p.qid for p in self.picks(kind="new")])
         record(self.db, sheet.items[0], True)
         self.assertNotIn(sheet.items[0].id, [p.qid for p in self.picks()])
+
+    def test_same_day_recovery(self):
+        q = question("v-x-power-3")
+        for ok in (False, True):
+            record(self.db, q, ok, day=self.yesterday)
+        self.assertIn("再確認", self.picks()[0].reason)

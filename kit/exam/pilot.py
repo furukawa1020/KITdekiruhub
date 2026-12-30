@@ -54,6 +54,8 @@ def reviews(rows, day):
         last = group[-1]
         reason = "定期復習" if independent(last) else "支援あり" if last["ok"] else "前回の誤答"
         rank = 2 if independent(last) else 1
+        if independent(last) and any(not independent(r) and r["day"] == last["day"] for r in group):
+            reason, rank = "同日の解き直しを再確認", 1
         result[parse(qid)[0]].append(((rank, due, qid), Pick(qid, f"{reason}　復習日 {due}")))
     return result
 
