@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from math import comb, factorial
 
-from . import Worked, topic
+from . import Step, Worked, topic
 
 
 @topic("singular", "linear", "行列式が0になる条件", 3, "特異行列")
@@ -15,7 +15,14 @@ def singular(r):
         f"行列式は {a}x−{b}×{c}。これが0になるようにします。",
         f"対角方向の積を等しくすると {a}x={b*c} から x={x}。",
         ((b*c, "右上と左下を掛けた後、左上の係数でも割ります。"),
-         (F(a*b, c), "左上と右下を掛け合わせた積が、もう一方の対角の積に等しくなります。")))
+         (F(a*b, c), "左上と右下を掛け合わせた積が、もう一方の対角の積に等しくなります。")),
+        steps=(
+            Step("行列式を x の一次式にしたとき x の係数は？", a,
+                 "左上と右下を掛けた項に x が含まれます。"),
+            Step("同じ式の定数項は符号込みでいくつ？", -b*c,
+                 "右上と左下の積を引くため、負の符号が付きます。"),
+        ),
+    )
 
 
 @topic("orthogonal", "linear", "グラム・シュミット法", 4, "直交化")

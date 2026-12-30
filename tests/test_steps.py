@@ -151,3 +151,7 @@ class Steps(Case):
     def test_redundancy(self):
         pair = steps("v-x-redundancy-0")
         self.assertEqual(tuple(step.answer for step in pair), (F(36, 125), F(8, 125)))
+
+    def test_singular(self):
+        pair = steps("v-x-singular-0")
+        self.assertEqual(tuple(step.answer for step in pair), (8, -22))
