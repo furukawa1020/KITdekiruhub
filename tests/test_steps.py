@@ -155,3 +155,7 @@ class Steps(Case):
     def test_singular(self):
         pair = steps("v-x-singular-0")
         self.assertEqual(tuple(step.answer for step in pair), (8, -22))
+
+    def test_orthogonal(self):
+        pair = steps("v-x-orthogonal-0")
+        self.assertEqual(tuple(step.answer for step in pair), (F(17, 65), F(119, 65)))
