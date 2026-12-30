@@ -107,3 +107,9 @@ class Pilot(Case):
         self.assertEqual({p.topic.subject for p in self.picks(subject="prob")}, {"prob"})
         with self.assertRaises(ValueError):
             self.picks(subject="other")
+
+    def test_reviews_only(self):
+        self.assertFalse(self.picks(kind="review"))
+        q = question("v-x-calls-7")
+        record(self.db, q, False, day=self.yesterday)
+        self.assertEqual([p.qid for p in self.picks(kind="review")], [q.id])
