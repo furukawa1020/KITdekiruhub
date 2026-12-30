@@ -18,7 +18,7 @@ class Goal:
     kind: str = "auto"
 
     def __post_init__(self):
-        if self.kind not in ("auto", "review"):
+        if self.kind not in ("auto", "review", "new"):
             raise ValueError("出題方法を確認してください。")
         if self.subject and self.subject not in {t.subject for t in TOPICS.values()}:
             raise ValueError("数値演習の科目を選んでください。")
@@ -72,7 +72,7 @@ def plan(db, day, goal=Goal()):
             continue
         if goal.subject and topic.subject != goal.subject:
             continue
-        if due[key]:
+        if due[key] and goal.kind != "new":
             choices.append(min(due[key]))
             continue
         if goal.kind == "review" or key in practiced:
