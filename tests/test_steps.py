@@ -187,3 +187,7 @@ class Steps(Case):
     def test_unbiased(self):
         pair = steps("v-x-unbiased-0")
         self.assertEqual(tuple(step.answer for step in pair), (F(13, 2), 75))
+
+    def test_spacing(self):
+        pair = steps("v-x-spacing-0")
+        self.assertEqual(tuple(step.answer for step in pair), (4, 9))
