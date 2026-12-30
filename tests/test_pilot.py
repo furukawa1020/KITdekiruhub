@@ -199,3 +199,17 @@ class Pilot(Case):
         aid = record(self.db, question("v-x-variance-0"), False, day=self.yesterday)
         save(self.db, aid, "自信あり")
         self.assertIn("自信あり", self.picks()[0].reason)
+
+    def test_note_callback(self):
+        from kit.exam import dashboard
+        from kit.exam.pilot import Route
+        from unittest.mock import patch, Mock
+        session = Route(self.db, Goal(), self.picks()[0])
+        session.advance(self.db)
+        session.finish(self.db, "99999")
+        with patch("kit.desktop.frame"), patch("kit.desktop.button") as btn, patch("kit.desktop.label"):
+            dashboard.follow(Mock(), None, session, False)
+            edit = next(a.args[2] for a in btn.call_args_list if a.args[1] == "失点の原因を記録")
+            with patch("kit.exam.notebook.edit") as note:
+                edit()
+                self.assertEqual(note.call_args.args[1], session.problem.id)
