@@ -181,3 +181,8 @@ class Pilot(Case):
         self.assertIn("応用", pick.reason)
         record(self.db, question(pick.qid), True, day=next_day)
         self.assertFalse(followups(history(self.db)))
+
+    def test_speed(self):
+        q = question("v-x-solve-3")
+        record(self.db, q, True, seconds=181, day=self.yesterday)
+        self.assertIn("181秒", self.picks()[0].reason)
