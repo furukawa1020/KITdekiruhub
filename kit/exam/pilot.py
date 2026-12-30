@@ -42,7 +42,7 @@ def shares(db, day):
     return {k: v/total for k, v in weights.items() if k in subjects and v}
 
 
-def reviews(rows, day):
+def reviews(rows, day, confidence=None):
     groups = defaultdict(list)
     for row in rows:
         groups[row["qid"]].append(row)
@@ -59,7 +59,10 @@ def reviews(rows, day):
         days = len({r["day"] for r in group if not independent(r)})
         if rank == 1 and days > 1:
             reason += f"（失点 {days}日）"
-        result[parse(qid)[0]].append(((rank, -days if rank == 1 else 0, due, qid), Pick(qid, f"{reason}　復習日 {due}")))
+        certain = not last["ok"] and confidence and confidence.get(last["id"]) == "自信あり"
+        if certain:
+            reason = "自信ありで誤答　" + reason
+        result[parse(qid)[0]].append(((rank, not certain, -days if rank == 1 else 0, due, qid), Pick(qid, f"{reason}　復習日 {due}")))
     return result
 
 
@@ -130,13 +133,13 @@ def plan(db, day, goal=Goal()):
     rows = attempts(history(db), day)
     limit = available(db, day, goal)
     weights = shares(db, day)
-    due = reviews(rows, day)
+    from kit.training.confidence import ratings
+    confidence = ratings(db)
+    due = reviews(rows, day, confidence)
     missed = blanks(db, day, rows) if goal.kind == "auto" else {}
     seen = rows + [r for r in views(db) if r["day"] <= str(day)]
     practiced = {parse(r["qid"])[0] for r in rows if r["day"] == str(day)}
     known = {parse(r["qid"])[0] for r in seen}
-    from kit.training.confidence import ratings
-    confidence = ratings(db)
     prompts = followups(rows, confidence)
     excluded = holds(db, day)
     if "*" in excluded:

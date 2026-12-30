@@ -192,3 +192,10 @@ class Pilot(Case):
         aid = record(self.db, question("v-x-solve-0"), True, day=self.yesterday)
         save(self.db, aid, "勘")
         self.assertIn("勘", self.picks()[0].reason)
+
+    def test_confident_error(self):
+        from kit.training.confidence import save
+        record(self.db, question("v-x-calls-0"), False, day=self.day-timedelta(days=5))
+        aid = record(self.db, question("v-x-variance-0"), False, day=self.yesterday)
+        save(self.db, aid, "自信あり")
+        self.assertIn("自信あり", self.picks()[0].reason)
