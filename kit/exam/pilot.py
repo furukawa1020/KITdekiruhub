@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from kit.commands.review import schedule
 from kit.history import history, independent
 from . import TOPICS, parse, question
-from .plan import Pick, attempts
+from .plan import Pick, attempts, fresh
+from .timed import views
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,9 @@ def plan(db, day, goal=Goal()):
     limit = available(db, day, goal)
     weights = shares(db, day)
     due = reviews(rows, day)
-    seen = {r["qid"] for r in rows}
+    seen = rows + [r for r in views(db) if r["day"] <= str(day)]
+    practiced = {parse(r["qid"])[0] for r in rows if r["day"] == str(day)}
+    known = {parse(r["qid"])[0] for r in seen}
     choices = []
     for key, topic in TOPICS.items():
         if topic.minutes > limit or topic.subject not in weights:
@@ -59,11 +62,14 @@ def plan(db, day, goal=Goal()):
         if due[key]:
             choices.append(min(due[key]))
             continue
-        q = question(f"v-x-{key}-0")
-        if q.id in seen:
+        if key in practiced:
+            continue
+        q = fresh(key, seen)
+        if not q:
             continue
         weight = weights[topic.subject]
-        item = Pick(q.id, f"未着手のテーマ　数値演習の配分 {weight:.0%}")
-        choices.append(((5, date.max, -weight, topic.minutes), item))
+        reason = "新しい条件" if key in known else "未着手のテーマ"
+        item = Pick(q.id, f"{reason}　数値演習の配分 {weight:.0%}")
+        choices.append(((5, date.max, -weight, key in known, topic.minutes), item))
     choices.sort(key=lambda pair: pair[0])
     return [item for _, item in choices[:1]]
