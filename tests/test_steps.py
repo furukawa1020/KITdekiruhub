@@ -91,3 +91,7 @@ class Steps(Case):
     def test_variance(self):
         pair = steps("v-x-variance-0")
         self.assertEqual(tuple(step.answer for step in pair), (225, 12))
+
+    def test_multiples(self):
+        pair = steps("v-x-multiples-0")
+        self.assertEqual(tuple(step.answer for step in pair), (72, 1))
