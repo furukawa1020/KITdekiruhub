@@ -288,3 +288,10 @@ class Pilot(Case):
         self.assertEqual(sum(r[2] for r in data), 4)
         self.assertAlmostEqual(sum(r[3] for r in data), 0)
         self.assertEqual(data[-1][0], "risk")
+
+    def test_weekly_first(self):
+        from kit.exam.snapshot import first_attempts
+        q = question("v-x-onto-2")
+        for n in (7, 0):
+            record(self.db, q, True, day=self.day-timedelta(days=n))
+        self.assertEqual(first_attempts(self.db, self.day), ["未測定", "1/1"])

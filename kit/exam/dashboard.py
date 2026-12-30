@@ -141,6 +141,9 @@ def report(app, goal):
     box = app.screen("学習記録", "院試Agentの記録", "PROGRESS")
     button(frame(box, pady=8), "計画に戻る", lambda: show(app, goal))
     with connect() as db:
+        now, before = snapshot.first_attempts(db, day)
+        label(box, f"初回の自力正解　直近7日 {now}　前の7日 {before}", 17, bold=True)
+        rule(box)
         label(box, "直近7日の数値演習　目標配分と実績", 18, bold=True)
         for subject, weight, minutes, gap in snapshot.balance(db, day):
             line = f"{SUBJECTS[subject]}　目標 {weight:.0%}　実績 {minutes}分"

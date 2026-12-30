@@ -30,3 +30,17 @@ def balance(db, day):
     total = sum(actual.values())
     return sorted(((s, w, actual[s], total*w-actual[s]) for s, w in weights.items()),
                   key=lambda item: (-item[3], item[0]))
+
+
+def first_attempts(db, day):
+    seen = set()
+    scores = [[], []]
+    for row in attempts(history(db), day):
+        q = question(row["qid"])
+        if q.prompt in seen:
+            continue
+        seen.add(q.prompt)
+        week = (day-date.fromisoformat(row["day"])).days // 7
+        if week < 2:
+            scores[week].append(independent(row))
+    return [f"{sum(group)}/{len(group)}" if group else "未測定" for group in scores]
