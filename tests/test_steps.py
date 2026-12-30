@@ -175,3 +175,7 @@ class Steps(Case):
     def test_taylor(self):
         pair = steps("v-x-taylor-0")
         self.assertEqual(tuple(step.answer for step in pair), (32768, 120))
+
+    def test_waiting(self):
+        pair = steps("v-x-waiting-0")
+        self.assertEqual(tuple(step.answer for step in pair), (F(3, 16), F(3, 13)))
