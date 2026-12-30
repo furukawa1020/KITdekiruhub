@@ -479,4 +479,11 @@ def failover(r):
         ans, "検知の後は二つの作業が並行します。先に終わるのはどちらでしょうか。",
         f"切替完了は停止から {detect+switch} 分後、修復完了は {detect+repair} 分後。",
         f"最初に利用可能になるのは min({detect+switch}, {detect+repair})={ans} 分後です。",
-        ((detect+switch+repair, "検知後の二作業を直列に足さず、早い方を選びます。"),))
+        ((detect+switch+repair, "検知後の二作業を直列に足さず、早い方を選びます。"),),
+        steps=(
+            Step("予備系だけなら停止から何分後に使える？", detect+switch,
+                 "停止から検知までの時間に切替時間を加えます。"),
+            Step("主系だけなら停止から何分後に使える？", detect+repair,
+                 "検知までの時間に修復時間を加えます。切替と修復は同時に始まります。"),
+        ),
+    )
