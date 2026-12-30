@@ -107,6 +107,21 @@ def blanks(db, day, rows):
             if r["correct"] is None and r["qid"] not in submitted}
 
 
+def followups(rows):
+    """Only the most recent attempt per topic can request a transfer."""
+    misses, hints = {}, {}
+    for row in rows:
+        qid = row["qid"]
+        key = parse(qid)[0]
+        hints.pop(key, None)
+        if not independent(row):
+            misses[qid] = row["day"]
+        elif qid in misses and misses[qid] < row["day"]:
+            hints[key] = "別の日に解き直し成功。新しい条件で応用"
+            del misses[qid]
+    return hints
+
+
 def plan(db, day, goal=Goal()):
     rows = attempts(history(db), day)
     limit = available(db, day, goal)
@@ -116,6 +131,7 @@ def plan(db, day, goal=Goal()):
     seen = rows + [r for r in views(db) if r["day"] <= str(day)]
     practiced = {parse(r["qid"])[0] for r in rows if r["day"] == str(day)}
     known = {parse(r["qid"])[0] for r in seen}
+    prompts = followups(rows)
     excluded = holds(db, day)
     if "*" in excluded:
         return []
@@ -138,8 +154,10 @@ def plan(db, day, goal=Goal()):
             continue
         weight = weights[topic.subject]
         reason = "新しい条件" if key in known else "未着手のテーマ"
+        if key in prompts:
+            reason = prompts[key]
         item = Pick(q.id, f"{reason}　数値演習の配分 {weight:.0%}")
-        choices.append(((5, date.max, -weight, key in known, topic.minutes), item))
+        choices.append(((3 if key in prompts else 5, date.max, -weight, key in known, topic.minutes), item))
     selected = []
     for _, item in sorted(choices, key=lambda pair: pair[0]):
         if item.topic.minutes <= limit:
