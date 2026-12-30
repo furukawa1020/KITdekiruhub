@@ -71,3 +71,21 @@ def untried(db, day, goal):
         if q:
             picks.append(Pick(q.id, "未提出のテーマから選択"))
     return picks
+
+
+def forecast(db, day):
+    from kit.commands.budget import minutes
+    from kit.commands.review import schedule
+    from .pilot import available, Goal, rest
+    dates = schedule(attempts(history(db), day))
+    output = []
+    for i in range(7):
+        stamp = day + timedelta(days=i)
+        weights = shares(db, stamp)
+        items = [question(k) for k, due in dates.items() if max(day, due) == stamp
+                 and question(k).subject in weights]
+        capacity = minutes(db, stamp) if i else available(db, day, Goal(1440))
+        if rest(db, stamp):
+            capacity = 0
+        output.append((stamp, len(items), sum(q.mins for q in items), capacity))
+    return output

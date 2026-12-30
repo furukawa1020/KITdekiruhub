@@ -319,3 +319,15 @@ class Pilot(Case):
         self.assertTrue(all(p.topic.minutes == 3 and p.topic.subject == "risk" for p in candidates))
         record(self.db, question(candidates[0].qid), False, day=self.yesterday)
         self.assertNotIn(candidates[0], untried(self.db, self.day, goal))
+
+    def test_forecast(self):
+        from kit.exam.snapshot import forecast
+        from kit.commands.budget import set_time
+        set_time(self.db, 0)
+        q = question("v-x-net-2")
+        record(self.db, q, False, day=self.day-timedelta(days=4))
+        record(self.db, question("v-x-solve-2"), True, day=self.day)
+        week = forecast(self.db, self.day)
+        self.assertEqual(len(week), 7)
+        self.assertEqual(week[0][1:], (1, q.mins, 0))
+        self.assertEqual(week[2][1], 1)
