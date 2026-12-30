@@ -50,7 +50,39 @@ def unfinished(db):
     return [qid for qid, count in rows if count < len(steps(qid))]
 
 
-def show(app, qid):
+def transfer(db, qid, day, minutes=10):
+    from kit.history import history
+    from . import TOPICS, parse
+    from .pilot import Goal, available, holds, shares
+    from .plan import fresh, Pick, attempts
+    from .timed import views
+    key = parse(qid)[0]
+    topic = TOPICS[key]
+    if (progress(db, qid)[0] != len(steps(qid)) or holds(db, day) & {"*", key}
+            or topic.subject not in shares(db, day) or not minutes
+            or topic.minutes > available(db, day, Goal(minutes))):
+        return None
+    seen = attempts(history(db), day) + list(views(db)) + [{"qid": qid}]
+    other = fresh(key, seen)
+    return Pick(other.id, "途中式の補習後に別の条件で自力確認") if other else None
+
+
+def practice(app, qid, expected, minutes):
+    from .pilot import Goal, Route
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        item = transfer(db, qid, date.today(), minutes)
+        if item and item == expected:
+            app.session = Route(db, Goal(item.topic.minutes), item)
+        else:
+            item = None
+    if item:
+        app.next_question()
+    else:
+        show(app, qid, minutes)
+
+
+def show(app, qid, minutes=10):
     from kit.desktop import frame, button, entry, label, INK, GREEN, PURPLE, SUB
     from .dashboard import show as back
     tasks = steps(qid)
@@ -65,10 +97,10 @@ def show(app, qid):
         label(box, "手順を確認できました。", 19, bold=True)
         label(box, worked(qid).explanation, 16, SUB, pady=8)
         with connect() as db:
-            other = transfer(db, qid, date.today())
+            other = transfer(db, qid, date.today(), minutes)
         if other:
             button(frame(box, pady=5), f"別の条件で自力確認　約{other.topic.minutes}分",
-                   lambda: practice(app, qid, other), INK, GREEN)
+                   lambda: practice(app, qid, other, minutes), INK, GREEN)
         else:
             label(box, "時間や出題条件に合う別の問題はありません。", 15, SUB)
     else:
@@ -94,7 +126,7 @@ def show(app, qid):
                 submit.configure(state="disabled")
                 note.configure(text=f"正解　{step.answer}　{step.method}")
                 button(actions, "次の手順へ" if index+1 < len(tasks) else "補習を終える",
-                       lambda: show(app, qid), INK, GREEN)
+                       lambda: show(app, qid, minutes), INK, GREEN)
             else:
                 note.configure(text="もう一度　" + step.method)
                 field.selection_range(0, "end")
