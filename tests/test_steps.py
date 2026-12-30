@@ -163,3 +163,7 @@ class Steps(Case):
     def test_fit(self):
         pair = steps("v-x-fit-0")
         self.assertEqual(tuple(step.answer for step in pair), (14, 34))
+
+    def test_chain(self):
+        pair = steps("v-x-chain-0")
+        self.assertEqual(tuple(step.answer for step in pair), (25, 50))
