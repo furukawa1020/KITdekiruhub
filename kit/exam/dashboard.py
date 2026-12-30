@@ -33,6 +33,20 @@ def show(app, goal=Goal()):
     for kind, title in (("auto", "自動"), ("review", "復習だけ"), ("new", "初見だけ")):
         button(controls, title, lambda k=kind: show(app, replace(goal, kind=k)),
                GREEN if goal.kind == kind else "#E8E3F9")
+    from .pilot import pending, resume
+
+    def reopen(number):
+        with connect() as db:
+            app.session = resume(db, number)
+        app.next_question()
+
+    with connect() as db:
+        saved = pending(db, day)
+    from . import parse, TOPICS
+    for r in saved:
+        topic = TOPICS[parse(r["qid"])[0]]
+        button(frame(box, pady=4), f"続きから　{topic.title}（約{topic.minutes}分）",
+               lambda number=r["id"]: reopen(number))
     if picks:
         first = picks[0]
         total = sum(p.topic.minutes for p in picks)
@@ -54,7 +68,6 @@ def show(app, goal=Goal()):
             label(box, item.reason, 15, SUB)
     else:
         label(box, "今の条件に合う問題はありません。", 16, SUB)
-    from . import TOPICS
     from .pilot import holds, restore
 
     def undo(key):
@@ -80,11 +93,13 @@ def show(app, goal=Goal()):
 
 def start(app, day, goal, item):
     with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
         current = plan(db, date.today(), goal)
-    if day != date.today() or not current or current[0] != item:
+        valid = day == date.today() and current and current[0] == item
+        if valid:
+            app.session = Route(db, goal, item)
+    if not valid:
         return show(app, goal)
-    with connect() as db:
-        app.session = Route(db, goal, item)
     app.next_question()
 
 

@@ -223,3 +223,17 @@ class Pilot(Case):
         reason = self.picks()[0].reason
         self.assertIn("符号", reason)
         self.assertNotIn("private", reason)
+
+    def test_resume(self):
+        from kit.exam.pilot import Route, resume, pending
+        goal = Goal(5, "risk", "new")
+        s = Route(self.db, goal, plan(self.db, self.day, goal)[0])
+        q = s.advance(self.db)
+        self.db.commit()
+        with connect() as db:
+            again = resume(db, s.number)
+            self.assertEqual(again.goal, goal)
+            self.assertEqual(again.advance(db), q)
+            self.assertFalse(pending(db, self.day + timedelta(days=1)))
+            again.finish(db, q.answers[0])
+        self.assertFalse(pending(self.db, self.day))
