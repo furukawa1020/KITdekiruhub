@@ -143,3 +143,7 @@ class Steps(Case):
     def test_loss(self):
         pair = steps("v-x-loss-0")
         self.assertEqual(tuple(step.answer for step in pair), (48, 54))
+
+    def test_recovery(self):
+        pair = steps("v-x-recovery-0")
+        self.assertEqual(tuple(step.answer for step in pair), (F(21, 5), F(3, 10)))
