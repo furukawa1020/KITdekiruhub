@@ -59,3 +59,7 @@ class Steps(Case):
     def test_project(self):
         pair = steps("v-x-project-0")
         self.assertEqual(tuple(step.answer for step in pair), (65, 65))
+
+    def test_solve(self):
+        pair = steps("v-x-solve-0")
+        self.assertEqual(tuple(step.answer for step in pair), (28, -9))
