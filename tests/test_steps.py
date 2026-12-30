@@ -227,3 +227,7 @@ class Steps(Case):
     def test_offset(self):
         pair = steps("v-x-offset-0")
         self.assertEqual(tuple(step.answer for step in pair), (8, 8192))
+
+    def test_pipeline(self):
+        pair = steps("v-x-pipeline-0")
+        self.assertEqual(tuple(step.answer for step in pair), (6, 23))
