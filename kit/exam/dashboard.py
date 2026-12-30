@@ -141,6 +141,8 @@ def report(app, goal):
     box = app.screen("学習記録", "院試Agentの記録", "PROGRESS")
     button(frame(box, pady=8), "計画に戻る", lambda: show(app, goal))
     with connect() as db:
+        fixed, open_count = snapshot.recoveries(db, day)
+        label(box, f"累計　後日自力で回復 {fixed}問　現在の未解消 {open_count}問", 17, bold=True)
         now, before = snapshot.first_attempts(db, day)
         label(box, f"初回の自力正解　直近7日 {now}　前の7日 {before}", 17, bold=True)
         rule(box)
