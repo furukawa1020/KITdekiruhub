@@ -79,3 +79,7 @@ class Steps(Case):
     def test_series(self):
         pair = steps("v-x-series-0")
         self.assertEqual(tuple(step.answer for step in pair), (F(2, 9), F(7, 2)))
+
+    def test_bayes(self):
+        pair = steps("v-x-bayes-0")
+        self.assertEqual(tuple(step.answer for step in pair), (F(14, 100), F(602, 10000)))
