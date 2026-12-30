@@ -105,3 +105,9 @@ def calendar(db, day):
                           "END:VEVENT"])
     lines.append("END:VCALENDAR")
     return "\r\n".join(map(fold, lines)) + "\r\n"
+
+
+def today(db, day):
+    rows = [r for r in history(db) if r["day"] == str(day) and r["mode"] == "desktop/院試Agent"]
+    return (sum(map(independent, rows)), sum(bool(r["ok"] and r["helped"]) for r in rows),
+            sum(not r["ok"] for r in rows), sum(r["seconds"] for r in rows))

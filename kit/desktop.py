@@ -172,7 +172,7 @@ class Desktop:
         label(box, f"残りの目安 {info['left']} 分      定期復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
               15, SUB)
         from kit.exam import dashboard
-        button(frame(box, pady=(12, 0)), "院試Agent", lambda: dashboard.show(self), INK, GREEN)
+        dashboard.shortcut(self, box, day)
         row = frame(box, pady=(18, 0))
         button(row, "院試の数値演習", lambda: exercises.show(self), INK, GREEN)
         button(row, "今日のコーチ", lambda: coach.show(self), PURPLE, "white")
@@ -281,6 +281,9 @@ class Desktop:
         self.next_question()
 
     def end_session(self):
+        from kit.exam import dashboard
+        if isinstance(self.session, dashboard.Route):
+            return dashboard.summary(self)
         from kit.training.wrap import show
         if isinstance(self.session, Practice):
             return exercises.recap(self)

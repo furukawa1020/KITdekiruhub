@@ -158,12 +158,19 @@ def plan(db, day, goal=Goal()):
     if "*" in excluded:
         return []
     choices = []
-    # Allocate fresh work against time already used, so the first subject in
-    # registration order cannot fill every slot when two weights are equal.
+    # Carry the week across sessions. Otherwise the same high-weight
+    # subjects consume every short day, particularly with multiple schools.
+    from datetime import timedelta
+    since = str(day - timedelta(days=6))
+    recent = [r for r in rows if r["day"] >= since and r["subject"] in weights]
     spent = defaultdict(int)
-    for r in rows:
-        if r["day"] == str(day):
-            spent[r["subject"]] += max(1, (r["seconds"]+59)//60)
+    for r in recent:
+        spent[r["subject"]] += max(1, (r["seconds"]+59)//60)
+    # Reserve at most the first slot for an unvisited subject after two days
+    # of practice. Exam blanks and due mistakes still take precedence.
+    from kit.commands.targets import active
+    catch_up = (bool(active(db)) and len({r["day"] for r in recent}) >= 2
+                and not any(r["day"] == str(day) for r in recent))
     for key, topic in TOPICS.items():
         if key in excluded or topic.minutes > limit or topic.subject not in weights:
             continue
@@ -188,6 +195,8 @@ def plan(db, day, goal=Goal()):
         reason = "新しい条件" if key in known else "未着手のテーマ"
         if key in prompts:
             reason = prompts[key]
+        if catch_up and not spent[topic.subject] and goal.kind == "auto":
+            reason = "直近7日間に練習のない科目"
         item = Pick(q.id, f"{reason}　数値演習の配分 {weight:.0%}")
         choices.append(((3 if key in prompts else 5, key in known, topic.minutes), item))
 
@@ -196,7 +205,10 @@ def plan(db, day, goal=Goal()):
         subject = pick.topic.subject
         if order[0] < 3:
             return order
-        return (order[0], (spent[subject] + 1) / weights[subject], *order[1:])
+        rank = order[0]
+        if catch_up and not selected and not spent[subject] and goal.kind == "auto":
+            rank = 1.5
+        return (rank, (spent[subject] + 1) / weights[subject], *order[1:])
 
     selected = []
     while choices:

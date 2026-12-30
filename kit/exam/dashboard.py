@@ -8,6 +8,23 @@ from . import TOPICS, parse
 from .pilot import Goal, Route, available, plan
 
 
+def shortcut(app, box, day):
+    from kit.desktop import button, frame, label, INK, GREEN, SUB
+    from .pilot import rest
+    with connect() as db:
+        picks = plan(db, day)
+        resting = rest(db, day)
+    row = frame(box, pady=(12, 0))
+    button(row, "院試Agent", lambda: show(app), INK, GREEN)
+    if picks:
+        first = picks[0]
+        button(row, f"1問開始　{first.topic.title}（約{first.topic.minutes}分）",
+               lambda: start(app, day, Goal(), first))
+        label(box, first.reason, 15, SUB, pady=3)
+    elif resting:
+        label(box, "今日は院試Agentを休止しています。", 15, SUB)
+
+
 def show(app, goal=Goal()):
     from kit.desktop import button, frame, label, INK, GREEN, SUB, PALE
     day = date.today()
@@ -95,6 +112,7 @@ def show(app, goal=Goal()):
         for name, when in countdown(db, day):
             label(box, f"{name}　{when}", 15, SUB, pady=3)
     button(frame(box, pady=6), "学習の偏りと復習予定", lambda: report(app, goal))
+    button(frame(box, pady=6), "今日の院試Agentの結果", lambda: summary(app))
     button(frame(box, pady=12), "ホームに戻る", app.home)
 
 
@@ -131,7 +149,7 @@ def follow(app, box, session, ok):
         button(frame(box, pady=6), "失点の原因を記録",
                lambda: notebook.edit(app, session.problem.id,
                                      lambda: show(app, goal) if goal else app.home()))
-    button(frame(box, pady=8), "ここで終了", app.home)
+    button(frame(box, pady=8), "ここで終了", lambda: summary(app))
 
 
 def report(app, goal):
@@ -188,3 +206,16 @@ def export(app):
         except OSError as exc:
             return messagebox.showerror("保存できません", str(exc), parent=app.root)
         messagebox.showinfo("院試Agent", "保存しました。予定は自動更新されません。", parent=app.root)
+
+
+def summary(app):
+    from kit.desktop import button, frame, label, SUB
+    from .snapshot import today
+    with connect() as db:
+        passed, helped, failed, seconds = today(db, date.today())
+    box = app.screen("学習記録", "今日の院試Agent", "RECAP")
+    label(box, f"自力正解 {passed}問　支援あり {helped}問　誤答 {failed}問", 19, bold=True)
+    label(box, f"採点した問題の合計　{seconds//60}分{seconds%60}秒", 16, SUB, pady=9)
+    row = frame(box, pady=10)
+    button(row, "学習の偏りと復習予定", lambda: report(app, Goal()))
+    button(row, "ホームに戻る", app.home)
