@@ -159,3 +159,12 @@ class Pilot(Case):
         for ok in (False, True):
             record(self.db, q, ok, day=self.yesterday)
         self.assertIn("再確認", self.picks()[0].reason)
+
+    def test_repeat_days(self):
+        a, b = question("v-x-calls-1"), question("v-x-net-1")
+        for n in (4, 4, 4):
+            record(self.db, a, False, day=self.day-timedelta(days=n))
+        for n in (2, 1):
+            record(self.db, b, False, day=self.day-timedelta(days=n))
+        self.assertEqual(self.picks()[0].qid, b.id)
+        self.assertIn("2日", self.picks()[0].reason)
