@@ -131,3 +131,7 @@ class Steps(Case):
     def test_cache(self):
         pair = steps("v-x-cache-0")
         self.assertEqual(tuple(step.answer for step in pair), (2, 4))
+
+    def test_lru(self):
+        pair = steps("v-x-lru-0")
+        self.assertEqual(tuple(step.answer for step in pair), (1, 1))
