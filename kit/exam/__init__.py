@@ -11,6 +11,13 @@ from kit.grading import correct
 
 
 @dataclass(frozen=True)
+class Step:
+    prompt: str
+    answer: int | Fraction
+    method: str
+
+
+@dataclass(frozen=True)
 class Worked:
     prompt: str
     answer: int | Fraction
@@ -18,6 +25,7 @@ class Worked:
     equation: str
     explanation: str
     traps: tuple = ()
+    steps: tuple[Step, ...] = ()
 
     def feedback(self, raw):
         if not raw or correct(raw, (str(self.answer),)):
