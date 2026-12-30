@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from math import comb, lcm
 
-from . import Worked, topic
+from . import Step, Worked, topic
 
 
 @topic("project", "linear", "直交射影", 4, "正射影", "射影")
@@ -16,7 +16,14 @@ def projection(r):
         square, "p を直線方向と直交方向に分けます。",
         f"p・u={dot}、u・u={norm}。射影は (p・u)/(u・u) 倍の u です。",
         f"直交成分の長さの二乗は ‖p‖²−(p・u)²/(u・u)={length}−{dot}²/{norm}={square}。",
-        ((F(dot**2, norm), "求めるのは直線に垂直な成分です。射影の長さの二乗を元の長さの二乗から引きます。"),))
+        ((F(dot**2, norm), "求めるのは直線に垂直な成分です。射影の長さの二乗を元の長さの二乗から引きます。"),),
+        steps=(
+            Step("p と u の内積は？", dot,
+                 "対応する成分の積を足します。"),
+            Step("u の長さの二乗は？", norm,
+                 "u と u の内積です。平方根は取りません。"),
+        ),
+    )
 
 
 @topic("solve", "linear", "連立方程式", 3, "逆行列", "消去法")
