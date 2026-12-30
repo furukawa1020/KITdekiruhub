@@ -54,3 +54,16 @@ class Pilot(Case):
             self.assertIn("支援" if success else "誤答", self.picks()[0].reason)
         record(self.db, q, True, day=self.day)
         self.assertNotEqual(self.picks()[0].qid, q.id)
+
+    def test_unseen(self):
+        from kit.exam.timed import mark
+        from kit.exam.plan import fresh
+        picks = self.picks()
+        first = question(picks[0].qid)
+        mark(self.db, [first])
+        self.assertNotEqual(question(self.picks()[0].qid).prompt, first.prompt)
+        rows = []
+        while other := fresh("onto", rows):
+            rows.append({"qid": other.id})
+        mark(self.db, [question(r["qid"]) for r in rows])
+        self.assertNotIn("onto", [parse(p.qid)[0] for p in self.picks()])
