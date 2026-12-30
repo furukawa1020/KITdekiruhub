@@ -237,3 +237,14 @@ class Pilot(Case):
             self.assertFalse(pending(db, self.day + timedelta(days=1)))
             again.finish(db, q.answers[0])
         self.assertFalse(pending(self.db, self.day))
+
+    def test_hint(self):
+        from kit.exam.pilot import Route, resume
+        s = Route(self.db, Goal(), self.picks()[0])
+        q = s.advance(self.db)
+        s.mark_hint(self.db)
+        again = resume(self.db, s.number)
+        again.advance(self.db)
+        self.assertTrue(again.helped)
+        again.finish(self.db, q.answers[0])
+        self.assertTrue(history(self.db)[0]["helped"])
