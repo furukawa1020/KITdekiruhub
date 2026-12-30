@@ -135,3 +135,7 @@ class Steps(Case):
     def test_lru(self):
         pair = steps("v-x-lru-0")
         self.assertEqual(tuple(step.answer for step in pair), (1, 1))
+
+    def test_fcfs(self):
+        pair = steps("v-x-fcfs-0")
+        self.assertEqual(tuple(step.answer for step in pair), (4, 1))
