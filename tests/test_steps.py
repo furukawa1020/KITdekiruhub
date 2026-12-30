@@ -39,3 +39,19 @@ class Steps(Case):
                     submit_step(db, qid, i, str(step.answer))
             self.assertFalse(unfinished(db))
             self.assertFalse(history(db))
+
+    def test_transfer(self):
+        from datetime import date
+        from kit.exam.lessons import submit_step, transfer
+        from kit.commands.budget import set_time
+        qid = "v-x-onto-2"
+        with connect() as db:
+            self.assertIsNone(transfer(db, qid, date.today()))
+            for i, step in enumerate(steps(qid)):
+                submit_step(db, qid, i, str(step.answer))
+            self.assertIsNone(transfer(db, qid, date.today(), 1))
+            other = transfer(db, qid, date.today())
+            self.assertNotEqual(worked(other.qid).prompt, worked(qid).prompt)
+            set_time(db, 0)
+            self.assertIsNone(transfer(db, qid, date.today()))
+            self.assertFalse(history(db))

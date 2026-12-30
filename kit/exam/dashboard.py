@@ -154,7 +154,7 @@ def follow(app, box, session, ok):
         from . import notebook
         from . import lessons
         button(frame(box, pady=6), "途中式を確かめる",
-               lambda: lessons.show(app, session.problem.id))
+               lambda: lessons.show(app, session.problem.id, goal.minutes if goal else 0))
         button(frame(box, pady=6), "失点の原因を記録",
                lambda: notebook.edit(app, session.problem.id,
                                      lambda: show(app, goal) if goal else app.home()))
