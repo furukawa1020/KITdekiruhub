@@ -119,6 +119,8 @@ def followups(rows):
         elif qid in misses and misses[qid] < row["day"]:
             hints[key] = "別の日に解き直し成功。新しい条件で応用"
             del misses[qid]
+        elif row["seconds"] > 60 * question(qid).mins:
+            hints[key] = f"前回は自力で{row['seconds']}秒。別の条件で時間を短縮"
     return hints
 
 
