@@ -331,3 +331,14 @@ class Pilot(Case):
         self.assertEqual(len(week), 7)
         self.assertEqual(week[0][1:], (1, q.mins, 0))
         self.assertEqual(week[2][1], 1)
+
+    def test_calendar(self):
+        from kit.exam.snapshot import calendar
+        from kit.commands.targets import save
+        save(self.db, "private")
+        record(self.db, question("v-x-bayes-0"), False, day=self.day)
+        text = calendar(self.db, self.day)
+        self.assertEqual(text.count("BEGIN:VEVENT"), 1)
+        self.assertNotIn("private", text)
+        self.assertNotIn("bayes", text)
+        self.assertIn(f"DATE:{self.day+timedelta(days=1):%Y%m%d}", text)

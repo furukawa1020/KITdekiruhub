@@ -146,6 +146,7 @@ def report(app, goal):
         now, before = snapshot.first_attempts(db, day)
         label(box, f"初回の自力正解　直近7日 {now}　前の7日 {before}", 17, bold=True)
         rule(box)
+        button(frame(box, pady=6), "復習予定をカレンダーに保存", lambda: export(app))
         label(box, "今後7日の復習　期限超過は今日に集計", 18, bold=True)
         for stamp, count, cost, capacity in snapshot.forecast(db, day):
             state = "休止・空きなし" if not capacity else f"使える時間 {capacity}分"
@@ -168,3 +169,22 @@ def report(app, goal):
             title = f"{SUBJECTS[item.topic.subject]}　{item.topic.title}　約{item.topic.minutes}分"
             button(frame(box, pady=3), title,
                    lambda p=item: start(app, day, fresh_goal, p, manual=True))
+
+
+def export(app):
+    from tkinter import filedialog, messagebox
+    from pathlib import Path
+    from .snapshot import calendar
+    with connect() as db:
+        content = calendar(db, date.today())
+    if "BEGIN:VEVENT" not in content:
+        return messagebox.showinfo("院試Agent", "7日以内の復習予定はありません。", parent=app.root)
+    path = filedialog.asksaveasfilename(parent=app.root, defaultextension=".ics",
+                                        initialfile="KIT-reviews.ics")
+    if path:
+        try:
+            with Path(path).open("xb") as out:
+                out.write(content.encode("utf-8"))
+        except OSError as exc:
+            return messagebox.showerror("保存できません", str(exc), parent=app.root)
+        messagebox.showinfo("院試Agent", "保存しました。予定は自動更新されません。", parent=app.root)
