@@ -58,6 +58,19 @@ def reviews(rows, day):
     return result
 
 
+def holds(db, day):
+    db.execute("""CREATE TABLE IF NOT EXISTS agent_holds(
+        day TEXT, topic TEXT, PRIMARY KEY(day,topic))""")
+    return {r[0] for r in db.execute("SELECT topic FROM agent_holds WHERE day=?", (str(day),))}
+
+
+def defer(db, day, key):
+    if key not in TOPICS:
+        raise ValueError("テーマを確認してください。")
+    holds(db, day)
+    db.execute("INSERT OR IGNORE INTO agent_holds VALUES(?,?)", (str(day), key))
+
+
 def plan(db, day, goal=Goal()):
     rows = attempts(history(db), day)
     limit = available(db, day, goal)
@@ -66,9 +79,10 @@ def plan(db, day, goal=Goal()):
     seen = rows + [r for r in views(db) if r["day"] <= str(day)]
     practiced = {parse(r["qid"])[0] for r in rows if r["day"] == str(day)}
     known = {parse(r["qid"])[0] for r in seen}
+    excluded = holds(db, day)
     choices = []
     for key, topic in TOPICS.items():
-        if topic.minutes > limit or topic.subject not in weights:
+        if key in excluded or topic.minutes > limit or topic.subject not in weights:
             continue
         if goal.subject and topic.subject != goal.subject:
             continue

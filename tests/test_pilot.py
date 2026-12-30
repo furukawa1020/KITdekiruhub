@@ -120,3 +120,11 @@ class Pilot(Case):
         picks = self.picks(kind="new", subject="linear", minutes=30)
         self.assertTrue(picks)
         self.assertNotIn(q.prompt, [question(p.qid).prompt for p in picks])
+
+    def test_defer(self):
+        from kit.exam.pilot import defer
+        first = self.picks()[0]
+        defer(self.db, self.day, parse(first.qid)[0])
+        self.assertNotIn(first, self.picks())
+        self.assertIn(first, plan(self.db, self.day + timedelta(days=1)))
+        self.assertFalse(history(self.db))
