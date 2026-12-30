@@ -102,3 +102,8 @@ class Pilot(Case):
         self.assertEqual(s.next_goal().minutes, 10 - q.mins)
         s.elapsed = 601
         self.assertIsNone(s.next_goal())
+
+    def test_subject(self):
+        self.assertEqual({p.topic.subject for p in self.picks(subject="prob")}, {"prob"})
+        with self.assertRaises(ValueError):
+            self.picks(subject="other")

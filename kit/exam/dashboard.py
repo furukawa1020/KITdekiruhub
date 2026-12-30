@@ -14,11 +14,22 @@ def show(app, goal=Goal()):
     with connect() as db:
         picks = plan(db, day, goal)
         limit = available(db, day, goal)
+        from .pilot import shares
+        subjects = shares(db, day)
     box = app.screen("今日の提案", "院試Agent", "NEXT")
     label(box, f"空き時間 {goal.minutes}分　今回使える時間 {limit}分", 16, SUB)
     times = frame(box, pady=6)
     for minutes in (5, 10, 20, 30):
         button(times, f"{minutes}分", lambda n=minutes: show(app, replace(goal, minutes=n)))
+    from tkinter import ttk
+    options = [""] + [key for key in SUBJECTS if key in subjects or key == goal.subject]
+    controls = frame(box, pady=6)
+    select = ttk.Combobox(controls, state="readonly", width=18,
+                          values=[SUBJECTS.get(k, "全科目") for k in options])
+    select.current(options.index(goal.subject))
+    select.pack(side="left", padx=(0, 10))
+    select.bind("<<ComboboxSelected>>",
+                lambda event: show(app, replace(goal, subject=options[select.current()])))
     if picks:
         first = picks[0]
         total = sum(p.topic.minutes for p in picks)
