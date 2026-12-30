@@ -95,3 +95,7 @@ class Steps(Case):
     def test_multiples(self):
         pair = steps("v-x-multiples-0")
         self.assertEqual(tuple(step.answer for step in pair), (72, 1))
+
+    def test_onto(self):
+        pair = steps("v-x-onto-0")
+        self.assertEqual(tuple(step.answer for step in pair), (19683, 512))
