@@ -211,3 +211,7 @@ class Steps(Case):
     def test_slice(self):
         pair = steps("v-x-slice-0")
         self.assertEqual(tuple(step.answer for step in pair), (1, 3))
+
+    def test_spanning(self):
+        pair = steps("v-x-spanning-0")
+        self.assertEqual(tuple(step.answer for step in pair), (1, 8))
