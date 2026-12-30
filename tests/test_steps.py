@@ -243,3 +243,7 @@ class Steps(Case):
     def test_net(self):
         pair = steps("v-x-net-0")
         self.assertEqual(tuple(step.answer for step in pair), (84, 93))
+
+    def test_failover(self):
+        pair = steps("v-x-failover-0")
+        self.assertEqual(tuple(step.answer for step in pair), (23, 11))
