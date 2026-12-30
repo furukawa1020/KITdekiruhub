@@ -21,6 +21,8 @@ def show(app, goal=Goal()):
         button(times, f"{minutes}分", lambda n=minutes: show(app, replace(goal, minutes=n)))
     if picks:
         first = picks[0]
+        total = sum(p.topic.minutes for p in picks)
+        label(box, f"予定 {len(picks)}問　合計約{total}分", 18, bold=True, pady=6)
         button(frame(box, pady=10), "この1問を始める",
                lambda: start(app, day, goal, first), INK, GREEN)
         for item in picks:
