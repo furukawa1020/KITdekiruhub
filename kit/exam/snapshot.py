@@ -89,3 +89,19 @@ def forecast(db, day):
             capacity = 0
         output.append((stamp, len(items), sum(q.mins for q in items), capacity))
     return output
+
+
+def calendar(db, day):
+    from datetime import datetime, timezone
+    from kit.commands.calendar import fold
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KIT//Exam Agent//JA"]
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    for due, count, cost, capacity in forecast(db, day):
+        if count:
+            lines.extend(["BEGIN:VEVENT", f"UID:kit-review-{due}@kit.local", f"DTSTAMP:{stamp}",
+                          f"DTSTART;VALUE=DATE:{due:%Y%m%d}",
+                          f"DTEND;VALUE=DATE:{due+timedelta(days=1):%Y%m%d}",
+                          f"SUMMARY:院試の復習 {count}問（約{cost}分）", "TRANSP:TRANSPARENT",
+                          "END:VEVENT"])
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(map(fold, lines)) + "\r\n"
