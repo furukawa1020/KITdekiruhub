@@ -5,7 +5,7 @@ from datetime import date
 from kit.commands.subjects import SUBJECTS
 from kit.db import connect
 from . import question
-from .pilot import Goal, available, plan
+from .pilot import Goal, Route, available, plan
 
 
 def show(app, goal=Goal()):
@@ -40,4 +40,24 @@ def start(app, day, goal, item):
         current = plan(db, date.today(), goal)
     if day != date.today() or not current or current[0] != item:
         return show(app, goal)
-    app.single(question(item.qid), item.reason)
+    with connect() as db:
+        app.session = Route(db, goal, item)
+    app.next_question()
+
+
+def follow(app, box, session):
+    from kit.desktop import button, frame, label, INK, GREEN, SUB
+    goal = session.next_goal()
+    day = date.today()
+    with connect() as db:
+        picks = plan(db, day, goal) if goal and session.day == day else []
+    row = frame(box, pady=8)
+    if picks:
+        first = picks[0]
+        button(row, f"次へ　{first.topic.title}（約{first.topic.minutes}分）",
+               lambda: start(app, day, goal, first), INK, GREEN)
+        button(row, "再計画を見る", lambda: show(app, goal))
+        label(box, first.reason, 15, SUB)
+    else:
+        label(box, "今回の枠で解ける問題はここまでです。", 16, SUB)
+    button(frame(box, pady=8), "ここで終了", app.home)

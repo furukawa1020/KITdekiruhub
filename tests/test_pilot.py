@@ -92,3 +92,13 @@ class Pilot(Case):
             dashboard.start(app, self.day, Goal(), first)
             update.assert_called_once()
         app.single.assert_not_called()
+
+    def test_replan(self):
+        from kit.exam.pilot import Route
+        s = Route(self.db, Goal(), self.picks()[0])
+        q = s.advance(self.db)
+        s.finish(self.db, q.answers[0])
+        self.assertNotEqual(plan(self.db, self.day, s.next_goal())[0].qid, q.id)
+        self.assertEqual(s.next_goal().minutes, 10 - q.mins)
+        s.elapsed = 601
+        self.assertIsNone(s.next_goal())
