@@ -451,6 +451,9 @@ class Desktop:
             label(box, tip, 16, PURPLE, True, pady=10)
         rule(box)
         label(box, f"次の復習は {when.month}月{when.day}日。今回の自力正解は {s.passed}/{s.total} 問です。")
+        from kit.exam import dashboard
+        if isinstance(s, dashboard.Route):
+            return dashboard.follow(self, box, s)
         row = frame(box, pady=20)
         if isinstance(s, Practice):
             if s.total < len(s.items):

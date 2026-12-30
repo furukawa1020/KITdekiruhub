@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import date
 from dataclasses import dataclass
 
+from kit.training.session import Single
 from kit.commands.review import schedule
 from kit.history import history, independent
 from . import TOPICS, parse, question
@@ -81,3 +82,22 @@ def plan(db, day, goal=Goal()):
             selected.append(item)
             limit -= item.topic.minutes
     return selected
+
+
+class Route(Single):
+    """One scored action. The next one always gets a fresh decision."""
+
+    def __init__(self, db, goal, item):
+        super().__init__(db, question(item.qid), item.reason)
+        self.goal = goal
+
+    def finish(self, db, answer=None, *, rating=None, mode=None):
+        if date.today() != self.day:
+            raise ValueError("日付が変わりました。院試Agentから新しい計画を開いてください。")
+        return super().finish(db, answer, mode="desktop/院試Agent")
+
+    def next_goal(self):
+        from dataclasses import replace
+        from math import ceil
+        left = self.goal.minutes - max(self.problem.mins, ceil(self.elapsed / 60))
+        return replace(self.goal, minutes=left) if left > 0 else None
