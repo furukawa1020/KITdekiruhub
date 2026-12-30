@@ -24,3 +24,18 @@ class Steps(Case):
                     self.assertTrue(task.prompt and task.method)
                     self.assertTrue(check(task, str(task.answer)))
                     self.assertFalse(check(task, str(task.answer + 1)))
+
+    def test_step_resume(self):
+        from kit.exam.lessons import progress, submit_step, unfinished
+        qid = "v-x-project-9"
+        with connect() as db:
+            self.assertFalse(submit_step(db, qid, 0, "-999"))
+            self.assertEqual(unfinished(db), [qid])
+        with connect() as db:
+            self.assertEqual(progress(db, qid), (0, 1))
+            for i, step in enumerate(steps(qid)):
+                self.assertTrue(submit_step(db, qid, i, str(step.answer)))
+                with self.assertRaises(ValueError):
+                    submit_step(db, qid, i, str(step.answer))
+            self.assertFalse(unfinished(db))
+            self.assertFalse(history(db))

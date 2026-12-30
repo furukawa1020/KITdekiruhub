@@ -63,6 +63,12 @@ def show(app, goal=Goal()):
         topic = TOPICS[parse(r["qid"])[0]]
         button(frame(box, pady=4), f"続きから　{topic.title}（約{topic.minutes}分）",
                lambda number=r["id"]: reopen(number))
+    from . import lessons
+    with connect() as db:
+        incomplete = lessons.unfinished(db)
+    for qid in incomplete:
+        title = TOPICS[parse(qid)[0]].title
+        button(frame(box, pady=4), f"途中式の続き　{title}　{qid}", lambda k=qid: lessons.show(app, k))
     if picks:
         first = picks[0]
         total = sum(p.topic.minutes for p in picks)

@@ -18,17 +18,59 @@ def check(step, raw):
     return correct(raw, (str(step.answer),))
 
 
-def show(app, qid, index=0):
+def tables(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS agent_steps(
+        qid TEXT, position INTEGER, mistakes INTEGER, passed INTEGER, day TEXT,
+        PRIMARY KEY(qid,position))""")
+
+
+def progress(db, qid):
+    tables(db)
+    rows = db.execute("SELECT * FROM agent_steps WHERE qid=? ORDER BY position", (qid,)).fetchall()
+    return sum(r["passed"] for r in rows), sum(r["mistakes"] for r in rows)
+
+
+def submit_step(db, qid, index, raw):
+    if not db.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
+    if index != progress(db, qid)[0] or not 0 <= index < len(steps(qid)):
+        raise ValueError("別の画面で進みました。院試Agentから開き直してください。")
+    ok = check(steps(qid)[index], raw)
+    db.execute("""INSERT INTO agent_steps VALUES(?,?,?,?,?)
+                  ON CONFLICT(qid,position) DO UPDATE SET
+                  mistakes=mistakes+excluded.mistakes, passed=excluded.passed, day=excluded.day""",
+               (qid, index, int(not ok), int(ok), str(date.today())))
+    return ok
+
+
+def unfinished(db):
+    tables(db)
+    rows = db.execute("""SELECT qid, SUM(passed) FROM agent_steps
+                         GROUP BY qid ORDER BY MAX(day) DESC, qid""")
+    return [qid for qid, count in rows if count < len(steps(qid))]
+
+
+def show(app, qid):
     from kit.desktop import frame, button, entry, label, INK, GREEN, PURPLE, SUB
     from .dashboard import show as back
     tasks = steps(qid)
+    with connect() as db:
+        index, misses = progress(db, qid)
     box = app.screen("学習記録", "途中式を確かめる", "STEPS")
     app.busy = True
     label(box, "補習は元の成績や復習日を変えません。", 15, SUB)
+    label(box, f"確認済み {index}段階　途中式の誤答 {misses}回", 15, SUB)
     label(box, worked(qid).prompt, 17, pady=10)
     if index == len(tasks):
         label(box, "手順を確認できました。", 19, bold=True)
         label(box, worked(qid).explanation, 16, SUB, pady=8)
+        with connect() as db:
+            other = transfer(db, qid, date.today())
+        if other:
+            button(frame(box, pady=5), f"別の条件で自力確認　約{other.topic.minutes}分",
+                   lambda: practice(app, qid, other), INK, GREEN)
+        else:
+            label(box, "時間や出題条件に合う別の問題はありません。", 15, SUB)
     else:
         step = tasks[index]
         label(box, f"手順 {index+1}/{len(tasks)}　{step.prompt}", 19, bold=True, pady=8)
@@ -42,7 +84,8 @@ def show(app, qid, index=0):
             if field["state"] == "disabled":
                 return
             try:
-                ok = check(step, field.get())
+                with connect() as db:
+                    ok = submit_step(db, qid, index, field.get())
             except ValueError as exc:
                 note.configure(text=str(exc))
                 return
@@ -51,7 +94,7 @@ def show(app, qid, index=0):
                 submit.configure(state="disabled")
                 note.configure(text=f"正解　{step.answer}　{step.method}")
                 button(actions, "次の手順へ" if index+1 < len(tasks) else "補習を終える",
-                       lambda: show(app, qid, index+1), INK, GREEN)
+                       lambda: show(app, qid), INK, GREEN)
             else:
                 note.configure(text="もう一度　" + step.method)
                 field.selection_range(0, "end")
