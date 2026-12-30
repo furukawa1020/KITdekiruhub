@@ -95,6 +95,7 @@ def show(app, goal=Goal()):
     with connect() as db:
         for name, when in countdown(db, day):
             label(box, f"{name}　{when}", 15, SUB, pady=3)
+    button(frame(box, pady=6), "学習の偏りと復習予定", lambda: report(app, goal))
     button(frame(box, pady=12), "ホームに戻る", app.home)
 
 
@@ -131,3 +132,18 @@ def follow(app, box, session, ok):
                lambda: notebook.edit(app, session.problem.id,
                                      lambda: show(app, goal) if goal else app.home()))
     button(frame(box, pady=8), "ここで終了", app.home)
+
+
+def report(app, goal):
+    from kit.desktop import button, frame, label, rule, SUB
+    from . import snapshot
+    day = date.today()
+    box = app.screen("学習記録", "院試Agentの記録", "PROGRESS")
+    button(frame(box, pady=8), "計画に戻る", lambda: show(app, goal))
+    with connect() as db:
+        label(box, "直近7日の数値演習　目標配分と実績", 18, bold=True)
+        for subject, weight, minutes, gap in snapshot.balance(db, day):
+            line = f"{SUBJECTS[subject]}　目標 {weight:.0%}　実績 {minutes}分"
+            if gap > 0:
+                line += f"　不足 {gap:.1f}分"
+            label(box, line, 16, SUB, pady=3)

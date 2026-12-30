@@ -278,3 +278,13 @@ class Pilot(Case):
         save(self.db, "B", str(self.day))
         save(self.db, "C")
         self.assertEqual(countdown(self.db, self.day), [("B", "本日"), ("C", "日程未定")])
+
+    def test_balance(self):
+        from kit.exam.snapshot import balance
+        for n in (0, 6, 7):
+            record(self.db, question("v-x-loss-0"), True, seconds=120,
+                   day=self.day - timedelta(days=n))
+        data = balance(self.db, self.day)
+        self.assertEqual(sum(r[2] for r in data), 4)
+        self.assertAlmostEqual(sum(r[3] for r in data), 0)
+        self.assertEqual(data[-1][0], "risk")
