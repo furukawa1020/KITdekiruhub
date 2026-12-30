@@ -33,3 +33,15 @@ class Pilot(Case):
         set_time(self.db, 5)
         record(self.db, question("v-x-calls-1"), True, seconds=180, day=self.day)
         self.assertFalse(self.picks())
+
+    def test_target(self):
+        from kit.commands.targets import save, paused
+        from kit.commands.subjects import replace
+        save(self.db, "A")
+        replace(self.db, "A", {"risk": 7, "prob": 1})
+        self.assertEqual(self.picks()[0].topic.subject, "risk")
+        save(self.db, "A", str(self.yesterday))
+        self.assertFalse(self.picks())
+        paused(self.db)
+        self.db.execute("INSERT INTO paused VALUES('A')")
+        self.assertFalse(self.picks())
