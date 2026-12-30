@@ -265,3 +265,8 @@ class Pilot(Case):
             one.finish(self.db, q.answers[0])
         self.assertEqual(len(history(self.db)), 1)
         self.assertTrue(history(self.db)[0]["helped"])
+
+    def test_reason_for_stop(self):
+        from kit.exam.pilot import explain_stop
+        self.assertIn("最低", explain_stop(self.db, self.day, Goal(1)))
+        self.assertIn("期日", explain_stop(self.db, self.day, Goal(kind="review")))
