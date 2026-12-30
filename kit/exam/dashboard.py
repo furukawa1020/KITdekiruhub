@@ -64,6 +64,15 @@ def show(app, goal=Goal()):
 
     with connect() as db:
         deferred = holds(db, day)
+    resting = "*" in deferred
+
+    def toggle():
+        from .pilot import rest
+        with connect() as db:
+            rest(db, day, not resting)
+        show(app, goal)
+
+    button(frame(box, pady=6), "今日の休止を解除" if resting else "今日は院試を休む", toggle)
     for key in sorted(deferred & TOPICS.keys()):
         button(frame(box, pady=3), f"保留を解除　{TOPICS[key].title}", lambda k=key: undo(k))
     button(frame(box, pady=12), "ホームに戻る", app.home)

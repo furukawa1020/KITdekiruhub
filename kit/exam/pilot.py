@@ -76,6 +76,15 @@ def restore(db, day, key):
     db.execute("DELETE FROM agent_holds WHERE day=? AND topic=?", (str(day), key))
 
 
+def rest(db, day, enabled=None):
+    if enabled is True:
+        holds(db, day)
+        db.execute("INSERT OR IGNORE INTO agent_holds VALUES(?, '*')", (str(day),))
+    elif enabled is False:
+        restore(db, day, "*")
+    return "*" in holds(db, day)
+
+
 def plan(db, day, goal=Goal()):
     rows = attempts(history(db), day)
     limit = available(db, day, goal)
@@ -85,6 +94,8 @@ def plan(db, day, goal=Goal()):
     practiced = {parse(r["qid"])[0] for r in rows if r["day"] == str(day)}
     known = {parse(r["qid"])[0] for r in seen}
     excluded = holds(db, day)
+    if "*" in excluded:
+        return []
     choices = []
     for key, topic in TOPICS.items():
         if key in excluded or topic.minutes > limit or topic.subject not in weights:

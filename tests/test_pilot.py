@@ -135,3 +135,11 @@ class Pilot(Case):
             defer(self.db, self.day, key)
         restore(self.db, self.day, "solve")
         self.assertEqual(holds(self.db, self.day), {"taylor"})
+
+    def test_day_off(self):
+        from kit.exam.pilot import rest
+        rest(self.db, self.day, True)
+        self.assertFalse(self.picks())
+        self.assertTrue(plan(self.db, self.day + timedelta(days=1)))
+        rest(self.db, self.day, False)
+        self.assertTrue(self.picks())
