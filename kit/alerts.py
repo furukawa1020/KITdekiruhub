@@ -6,6 +6,7 @@ from tkinter import filedialog, messagebox
 
 from kit.agent import Request, overview
 from kit.db import connect
+from kit.reminders import exam_only
 from kit.reminders import alarm_calendar, claim, configure, preferences, snooze, targeted, suggestion
 
 
@@ -48,6 +49,7 @@ class Alerts:
         with connect() as db:
             pref = preferences(db)
             self.focused = tk.BooleanVar(self.root, value=targeted(db))
+            self.exam_focus = tk.BooleanVar(self.root, value=exam_only(db))
         state = "オン" if pref["enabled"] else "オフ"
         label(box, f"アプリの通知は現在 {state} です。時刻は端末の現地時間です。", 16, SUB)
         from kit.desktop import face, PAPER
@@ -55,12 +57,15 @@ class Alerts:
                        variable=self.focused, bg=PAPER, fg=INK, activebackground=PAPER,
                        font=face(16, True)).pack(anchor="w", pady=(15, 0))
         label(box, "配分が0％の科目は対象外。下の「この時刻に通知」で保存します。", 14, SUB)
+        tk.Checkbutton(box, text="院試Agentの10分枠に候補がある日だけ通知（上の指定より優先）",
+                       variable=self.exam_focus, bg=PAPER, fg=INK, activebackground=PAPER,
+                       font=face(15, True)).pack(anchor="w", pady=(10, 0))
         row = frame(box, pady=18)
         self.clock = entry(row, pref["at"], width=7, padx=(0, 10))
         button(row, "この時刻に通知", lambda: self.save(True), INK, GREEN)
         button(row, "オフにする", lambda: self.save(False))
         label(box, "アプリの起動中に、学習のある日のみ1回お知らせします。"
-              "最小化していても届きます。終了中と休養日は通知しません。上のチェックがない場合は、1問でも解くとその日の通知を止めます。", 16)
+              "最小化していても届きます。終了中と休養日は通知しません。両方とも未選択の場合、1問でも解くとその日の通知を止めます。", 16)
         button(frame(box, pady=16), "テスト通知を表示", lambda: self.show(test=True))
         rule(box)
         label(box, "アプリを閉じている時間にも知らせる", 19, bold=True)
@@ -74,6 +79,7 @@ class Alerts:
             value = self.clock.get() if enabled else preferences(db)["at"]
             configure(db, enabled, value)
             targeted(db, self.focused.get())
+            exam_only(db, self.exam_focus.get())
         if not enabled:
             self.close_popup()
         self.refresh()
@@ -103,7 +109,11 @@ class Alerts:
         with connect() as db:
             day = datetime.now().date()
             info = overview(db, day)
-            self.pick = suggestion(db, day) if targeted(db) else None
+            self.exam_mode = exam_only(db)
+            self.pick = suggestion(db, day) if not self.exam_mode and targeted(db) else None
+            if self.exam_mode:
+                from kit.exam.pilot import plan
+                items = plan(db, day)
         window = self.popup = tk.Toplevel(self.root, bg=PAPER, highlightbackground=PURPLE, highlightthickness=2)
         window.title("KIT ｜ 今日の1問")
         window.attributes("-topmost", True)
@@ -112,6 +122,10 @@ class Alerts:
         label(body, "KIT    /    テスト通知" if test else "KIT    /    今日の1問", 14, PURPLE, True)
         title = "5分だけ、一緒に解こう。"
         line = f"復習の候補が {info['reviews']} 問あります。" if info["reviews"] else "今の配分から次の1問を選びます。"
+        if self.exam_mode:
+            title = "院試Agentの提案"
+            line = (f"{items[0].topic.title}　約{items[0].topic.minutes}分　{items[0].reason}"
+                    if items else "今は提案できる問題がありません。")
         if self.pick:
             from kit.commands.subjects import SUBJECTS
             q, reason = self.pick
@@ -166,6 +180,8 @@ class Alerts:
             coach.show(self.app)
 
     def start(self):
+        if getattr(self, "exam_mode", False):
+            return self.exam_plan()
         self.close_popup()
         self.root.deiconify()
         self.root.lift()
