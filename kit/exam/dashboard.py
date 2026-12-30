@@ -30,6 +30,9 @@ def show(app, goal=Goal()):
     select.pack(side="left", padx=(0, 10))
     select.bind("<<ComboboxSelected>>",
                 lambda event: show(app, replace(goal, subject=options[select.current()])))
+    for kind, title in (("auto", "自動"), ("review", "復習だけ")):
+        button(controls, title, lambda k=kind: show(app, replace(goal, kind=k)),
+               GREEN if goal.kind == kind else "#E8E3F9")
     if picks:
         first = picks[0]
         total = sum(p.topic.minutes for p in picks)

@@ -15,8 +15,11 @@ from .timed import views
 class Goal:
     minutes: int = 10
     subject: str = ""
+    kind: str = "auto"
 
     def __post_init__(self):
+        if self.kind not in ("auto", "review"):
+            raise ValueError("出題方法を確認してください。")
         if self.subject and self.subject not in {t.subject for t in TOPICS.values()}:
             raise ValueError("数値演習の科目を選んでください。")
         if type(self.minutes) is not int or not 1 <= self.minutes <= 1440:
@@ -72,7 +75,7 @@ def plan(db, day, goal=Goal()):
         if due[key]:
             choices.append(min(due[key]))
             continue
-        if key in practiced:
+        if goal.kind == "review" or key in practiced:
             continue
         q = fresh(key, seen)
         if not q:
