@@ -139,3 +139,7 @@ class Steps(Case):
     def test_fcfs(self):
         pair = steps("v-x-fcfs-0")
         self.assertEqual(tuple(step.answer for step in pair), (4, 1))
+
+    def test_loss(self):
+        pair = steps("v-x-loss-0")
+        self.assertEqual(tuple(step.answer for step in pair), (48, 54))
