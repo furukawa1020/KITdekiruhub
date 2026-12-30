@@ -186,3 +186,9 @@ class Pilot(Case):
         q = question("v-x-solve-3")
         record(self.db, q, True, seconds=181, day=self.yesterday)
         self.assertIn("181秒", self.picks()[0].reason)
+
+    def test_guess(self):
+        from kit.training.confidence import save
+        aid = record(self.db, question("v-x-solve-0"), True, day=self.yesterday)
+        save(self.db, aid, "勘")
+        self.assertIn("勘", self.picks()[0].reason)

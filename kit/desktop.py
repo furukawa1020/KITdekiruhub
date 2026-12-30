@@ -318,7 +318,7 @@ class Desktop:
         label(box, q.prompt, 22, bold=True, pady=(14, 18))
         if q.id.startswith("v-x-"):
             label(box, "整数・小数・分数で正確に入力します。例　−3　0.5　2/7", 15, SUB, pady=(0, 10))
-        if q.id in CASES or (q.subject == "english" and q.answers[0] != "@self"):
+        if q.id in CASES or q.id.startswith("v-x-") or (q.subject == "english" and q.answers[0] != "@self"):
             confidence = frame(box, pady=(0, 9))
             self.certainty = tk.StringVar(self.root)
             for value in ("自信あり", "迷った", "勘"):

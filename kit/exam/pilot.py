@@ -107,7 +107,7 @@ def blanks(db, day, rows):
             if r["correct"] is None and r["qid"] not in submitted}
 
 
-def followups(rows):
+def followups(rows, confidence=None):
     """Only the most recent attempt per topic can request a transfer."""
     misses, hints = {}, {}
     for row in rows:
@@ -116,6 +116,8 @@ def followups(rows):
         hints.pop(key, None)
         if not independent(row):
             misses[qid] = row["day"]
+        elif confidence and confidence.get(row["id"]) == "勘":
+            hints[key] = "前回は勘で正解。別の条件で根拠を確認"
         elif qid in misses and misses[qid] < row["day"]:
             hints[key] = "別の日に解き直し成功。新しい条件で応用"
             del misses[qid]
@@ -133,7 +135,9 @@ def plan(db, day, goal=Goal()):
     seen = rows + [r for r in views(db) if r["day"] <= str(day)]
     practiced = {parse(r["qid"])[0] for r in rows if r["day"] == str(day)}
     known = {parse(r["qid"])[0] for r in seen}
-    prompts = followups(rows)
+    from kit.training.confidence import ratings
+    confidence = ratings(db)
+    prompts = followups(rows, confidence)
     excluded = holds(db, day)
     if "*" in excluded:
         return []
