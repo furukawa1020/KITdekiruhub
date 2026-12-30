@@ -270,3 +270,11 @@ class Pilot(Case):
         from kit.exam.pilot import explain_stop
         self.assertIn("最低", explain_stop(self.db, self.day, Goal(1)))
         self.assertIn("期日", explain_stop(self.db, self.day, Goal(kind="review")))
+
+    def test_countdown(self):
+        from kit.exam.snapshot import countdown
+        from kit.commands.targets import save
+        save(self.db, "A", str(self.yesterday))
+        save(self.db, "B", str(self.day))
+        save(self.db, "C")
+        self.assertEqual(countdown(self.db, self.day), [("B", "本日"), ("C", "日程未定")])
