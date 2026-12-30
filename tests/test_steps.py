@@ -203,3 +203,7 @@ class Steps(Case):
     def test_unwind(self):
         pair = steps("v-x-unwind-0")
         self.assertEqual(tuple(step.answer for step in pair), (4, 14))
+
+    def test_queue(self):
+        pair = steps("v-x-queue-0")
+        self.assertEqual(tuple(step.answer for step in pair), (11, 1))
