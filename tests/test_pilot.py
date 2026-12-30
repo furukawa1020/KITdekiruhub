@@ -342,3 +342,15 @@ class Pilot(Case):
         self.assertNotIn("private", text)
         self.assertNotIn("bayes", text)
         self.assertIn(f"DATE:{self.day+timedelta(days=1):%Y%m%d}", text)
+
+    def test_popup(self):
+        from kit.alerts import Alerts
+        from unittest.mock import Mock, patch
+        popup = Mock()
+        with patch("kit.exam.dashboard.show") as show:
+            popup.app.busy = True
+            Alerts.exam_plan(popup)
+            show.assert_not_called()
+            popup.app.busy = False
+            Alerts.exam_plan(popup)
+            show.assert_called_once_with(popup.app)
