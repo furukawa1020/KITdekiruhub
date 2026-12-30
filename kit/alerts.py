@@ -126,6 +126,7 @@ class Alerts:
         button(row, "10分後", lambda: self.later(test))
         button(row, "今日は休む", self.close_popup)
         button(row, "今日のコーチ", self.coach)
+        button(frame(body, pady=4), "院試Agentで計画を見る", self.exam_plan)
         if info["deadlines"]:
             button(frame(body, pady=4), f"直近の手続き　{len(info['deadlines'])}件", self.deadlines)
         window.update_idletasks()
@@ -147,6 +148,14 @@ class Alerts:
         self.root.lift()
         if not self.app.busy:
             applications.show(self.app, soon=True)
+
+    def exam_plan(self):
+        from kit.exam import dashboard
+        self.close_popup()
+        self.root.deiconify()
+        self.root.lift()
+        if not self.app.busy:
+            dashboard.show(self.app)
 
     def coach(self):
         from kit.training import coach
