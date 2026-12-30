@@ -67,7 +67,10 @@ def show(app, goal=Goal()):
                   18, bold=True, pady=(8, 2))
             label(box, item.reason, 15, SUB)
     else:
-        label(box, "今の条件に合う問題はありません。", 16, SUB)
+        from .pilot import explain_stop
+        with connect() as db:
+            label(box, explain_stop(db, day, goal), 16, SUB)
+        button(frame(box, pady=5), "志望先と時間を確認", app.settings)
     from .pilot import holds, restore
 
     def undo(key):

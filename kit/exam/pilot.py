@@ -262,3 +262,24 @@ class Route(Single):
         from math import ceil
         left = self.goal.minutes - max(self.problem.mins, ceil(self.elapsed / 60))
         return replace(self.goal, minutes=left) if left > 0 else None
+
+
+def explain_stop(db, day, goal):
+    if rest(db, day):
+        return "今日は休止中です。再開するときは下のボタンで解除できます。"
+    weights = shares(db, day)
+    if not weights or (goal.subject and goal.subject not in weights):
+        return "対象科目がありません。志望先の休止、試験日と科目配分を確認してください。"
+    limit = available(db, day, goal)
+    if not limit:
+        return "今日は休養日か予定時間を使い切りました。"
+    eligible = [t.minutes for k, t in TOPICS.items()
+                if t.subject in weights and (not goal.subject or goal.subject == t.subject)
+                and k not in holds(db, day)]
+    if not eligible:
+        return "すべて保留中です。取り組めるテーマだけ解除できます。"
+    if min(eligible) > limit:
+        return f"この科目には最低{min(eligible)}分必要です。残りは{limit}分です。"
+    if goal.kind == "review":
+        return "時間内に復習できる期日到来の問題はありません。"
+    return "この枠の候補は練習済みか保留中です。対象科目や空き時間を変更できます。"
