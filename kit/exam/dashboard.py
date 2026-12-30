@@ -36,4 +36,8 @@ def show(app, goal=Goal()):
 
 
 def start(app, day, goal, item):
+    with connect() as db:
+        current = plan(db, date.today(), goal)
+    if day != date.today() or not current or current[0] != item:
+        return show(app, goal)
     app.single(question(item.qid), item.reason)

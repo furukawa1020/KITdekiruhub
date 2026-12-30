@@ -81,3 +81,14 @@ class Pilot(Case):
         self.assertLessEqual(sum(p.topic.minutes for p in items), 20)
         self.assertEqual(len(items), len({parse(p.qid)[0] for p in items}))
         self.assertTrue(all(p.reason for p in items))
+
+    def test_changed_preview(self):
+        from unittest.mock import Mock, patch
+        from kit.exam import dashboard
+        first = self.picks()[0]
+        record(self.db, question(first.qid), True, day=self.day)
+        app = Mock()
+        with patch.object(dashboard, "show") as update:
+            dashboard.start(app, self.day, Goal(), first)
+            update.assert_called_once()
+        app.single.assert_not_called()
