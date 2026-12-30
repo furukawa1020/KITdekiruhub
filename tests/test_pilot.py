@@ -143,3 +143,13 @@ class Pilot(Case):
         self.assertTrue(plan(self.db, self.day + timedelta(days=1)))
         rest(self.db, self.day, False)
         self.assertTrue(self.picks())
+
+    def test_unanswered(self):
+        from kit.exam.timed import Sheet
+        sheet = Sheet(self.db, "custom", keys=["bayes"])
+        sheet.finish()
+        self.assertEqual(self.picks()[0].qid, sheet.items[0].id)
+        self.assertIn("未提出", self.picks()[0].reason)
+        self.assertNotIn(sheet.items[0].id, [p.qid for p in self.picks(kind="new")])
+        record(self.db, sheet.items[0], True)
+        self.assertNotIn(sheet.items[0].id, [p.qid for p in self.picks()])
