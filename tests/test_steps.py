@@ -55,3 +55,7 @@ class Steps(Case):
             set_time(db, 0)
             self.assertIsNone(transfer(db, qid, date.today()))
             self.assertFalse(history(db))
+
+    def test_project(self):
+        pair = steps("v-x-project-0")
+        self.assertEqual(tuple(step.answer for step in pair), (65, 65))
