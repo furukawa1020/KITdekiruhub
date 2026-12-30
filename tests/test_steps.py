@@ -1,0 +1,26 @@
+from fractions import Fraction as F
+
+from kit.db import connect
+from kit.exam import Step, TOPICS, worked
+from kit.exam.lessons import check, steps
+from kit.history import history
+from tests.base import Case
+
+
+class Steps(Case):
+    def test_fraction(self):
+        step = Step("確率", F(1, 2), "分母を確かめる")
+        self.assertTrue(check(step, "０．５"))
+        self.assertFalse(check(step, "2/3"))
+        for bad in ("", "1/0", "one", "1+2"):
+            with self.assertRaises(ValueError):
+                check(step, bad)
+
+    def test_all_topics(self):
+        for key in TOPICS:
+            for seed in (0, 1, 7, 12, 70, 999999999):
+                qid = f"v-x-{key}-{seed}"
+                for task in steps(qid):
+                    self.assertTrue(task.prompt and task.method)
+                    self.assertTrue(check(task, str(task.answer)))
+                    self.assertFalse(check(task, str(task.answer + 1)))
