@@ -25,3 +25,11 @@ class Pilot(Case):
         self.assertFalse(history(self.db))
         record(self.db, question(pick.qid), True, day=self.day)
         self.assertNotEqual(self.picks()[0].qid, pick.qid)
+
+    def test_rest(self):
+        from kit.commands.budget import set_time
+        set_time(self.db, 0)
+        self.assertFalse(self.picks())
+        set_time(self.db, 5)
+        record(self.db, question("v-x-calls-1"), True, seconds=180, day=self.day)
+        self.assertFalse(self.picks())

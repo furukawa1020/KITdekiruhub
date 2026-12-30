@@ -11,11 +11,19 @@ class Goal:
     minutes: int = 10
 
 
+def available(db, day, goal):
+    from kit.agent import overview
+    return min(overview(db, day)["left"], goal.minutes)
+
+
 def plan(db, day, goal=Goal()):
     rows = attempts(history(db), day)
+    limit = available(db, day, goal)
     seen = {r["qid"] for r in rows}
     choices = []
     for key, topic in TOPICS.items():
+        if topic.minutes > limit:
+            continue
         q = question(f"v-x-{key}-0")
         if q.id in seen:
             continue
