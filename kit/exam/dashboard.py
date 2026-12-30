@@ -91,6 +91,10 @@ def show(app, goal=Goal()):
     button(frame(box, pady=6), "今日の休止を解除" if resting else "今日は院試を休む", toggle)
     for key in sorted(deferred & TOPICS.keys()):
         button(frame(box, pady=3), f"保留を解除　{TOPICS[key].title}", lambda k=key: undo(k))
+    from .snapshot import countdown
+    with connect() as db:
+        for name, when in countdown(db, day):
+            label(box, f"{name}　{when}", 15, SUB, pady=3)
     button(frame(box, pady=12), "ホームに戻る", app.home)
 
 
