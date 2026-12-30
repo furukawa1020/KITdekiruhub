@@ -74,3 +74,10 @@ class Pilot(Case):
                 self.picks(minutes=n)
         self.assertFalse(self.picks(minutes=2))
         self.assertTrue(self.picks(minutes=3))
+
+    def test_preview(self):
+        items = self.picks(minutes=20)
+        self.assertGreater(len(items), 1)
+        self.assertLessEqual(sum(p.topic.minutes for p in items), 20)
+        self.assertEqual(len(items), len({parse(p.qid)[0] for p in items}))
+        self.assertTrue(all(p.reason for p in items))

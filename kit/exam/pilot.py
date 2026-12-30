@@ -75,5 +75,9 @@ def plan(db, day, goal=Goal()):
         reason = "新しい条件" if key in known else "未着手のテーマ"
         item = Pick(q.id, f"{reason}　数値演習の配分 {weight:.0%}")
         choices.append(((5, date.max, -weight, key in known, topic.minutes), item))
-    choices.sort(key=lambda pair: pair[0])
-    return [item for _, item in choices[:1]]
+    selected = []
+    for _, item in sorted(choices, key=lambda pair: pair[0]):
+        if item.topic.minutes <= limit:
+            selected.append(item)
+            limit -= item.topic.minutes
+    return selected
