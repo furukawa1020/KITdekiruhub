@@ -171,3 +171,7 @@ class Steps(Case):
     def test_triangle(self):
         pair = steps("v-x-triangle-0")
         self.assertEqual(tuple(step.answer for step in pair), (2, F(32, 3)))
+
+    def test_taylor(self):
+        pair = steps("v-x-taylor-0")
+        self.assertEqual(tuple(step.answer for step in pair), (32768, 120))
