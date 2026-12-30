@@ -191,3 +191,7 @@ class Steps(Case):
     def test_spacing(self):
         pair = steps("v-x-spacing-0")
         self.assertEqual(tuple(step.answer for step in pair), (4, 9))
+
+    def test_cycles(self):
+        pair = steps("v-x-cycles-0")
+        self.assertEqual(tuple(step.answer for step in pair), (28, 28))
