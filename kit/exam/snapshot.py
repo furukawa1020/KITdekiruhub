@@ -44,3 +44,9 @@ def first_attempts(db, day):
         if week < 2:
             scores[week].append(independent(row))
     return [f"{sum(group)}/{len(group)}" if group else "未測定" for group in scores]
+
+
+def recoveries(db, day):
+    from .plan import report
+    items = report(history(db), day).values()
+    return sum(item.recovered for item in items), sum(item.unresolved for item in items)

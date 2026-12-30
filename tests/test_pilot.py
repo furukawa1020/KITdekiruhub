@@ -295,3 +295,12 @@ class Pilot(Case):
         for n in (7, 0):
             record(self.db, q, True, day=self.day-timedelta(days=n))
         self.assertEqual(first_attempts(self.db, self.day), ["未測定", "1/1"])
+
+    def test_recovery(self):
+        from kit.exam.snapshot import recoveries
+        q = question("v-x-net-1")
+        for ok in (False, True):
+            record(self.db, q, ok, day=self.yesterday)
+        self.assertEqual(recoveries(self.db, self.day), (0, 1))
+        record(self.db, q, True, day=self.day)
+        self.assertEqual(recoveries(self.db, self.day), (1, 0))
