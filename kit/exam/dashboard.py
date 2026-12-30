@@ -39,6 +39,14 @@ def show(app, goal=Goal()):
         label(box, f"予定 {len(picks)}問　合計約{total}分", 18, bold=True, pady=6)
         button(frame(box, pady=10), "この1問を始める",
                lambda: start(app, day, goal, first), INK, GREEN)
+        def skip():
+            from . import parse
+            from .pilot import defer
+            with connect() as db:
+                defer(db, day, parse(first.qid)[0])
+            show(app, goal)
+
+        button(frame(box), "先頭のテーマを今日は保留", skip)
         for item in picks:
             topic = item.topic
             label(box, f"{SUBJECTS[topic.subject]}　{topic.title}　約{topic.minutes}分",
