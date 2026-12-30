@@ -183,3 +183,7 @@ class Steps(Case):
     def test_stationary(self):
         pair = steps("v-x-stationary-0")
         self.assertEqual(tuple(step.answer for step in pair), (F(3, 10), F(9, 7)))
+
+    def test_unbiased(self):
+        pair = steps("v-x-unbiased-0")
+        self.assertEqual(tuple(step.answer for step in pair), (F(13, 2), 75))
