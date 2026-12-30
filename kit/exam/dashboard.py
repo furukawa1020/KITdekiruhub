@@ -1,0 +1,32 @@
+"""Desktop controls for the local entrance-exam agent."""
+from dataclasses import replace
+from datetime import date
+
+from kit.commands.subjects import SUBJECTS
+from kit.db import connect
+from . import question
+from .pilot import Goal, plan
+
+
+def show(app, goal=Goal()):
+    from kit.desktop import button, frame, label, INK, GREEN, SUB
+    day = date.today()
+    with connect() as db:
+        picks = plan(db, day, goal)
+    box = app.screen("今日の提案", "院試Agent", "NEXT")
+    if picks:
+        first = picks[0]
+        button(frame(box, pady=10), "この1問を始める",
+               lambda: start(app, day, goal, first), INK, GREEN)
+        for item in picks:
+            topic = item.topic
+            label(box, f"{SUBJECTS[topic.subject]}　{topic.title}　約{topic.minutes}分",
+                  18, bold=True, pady=(8, 2))
+            label(box, item.reason, 15, SUB)
+    else:
+        label(box, "今の条件に合う問題はありません。", 16, SUB)
+    button(frame(box, pady=12), "ホームに戻る", app.home)
+
+
+def start(app, day, goal, item):
+    app.single(question(item.qid), item.reason)

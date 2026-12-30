@@ -171,6 +171,8 @@ class Desktop:
         box = self.screen("今日の提案", title, f"{day:%Y  /  %m  /  %d}     TODAY")
         label(box, f"残りの目安 {info['left']} 分      定期復習 {info['reviews']} 問      自力正解 {info['passed']} 問",
               15, SUB)
+        from kit.exam import dashboard
+        button(frame(box, pady=(12, 0)), "院試Agent", lambda: dashboard.show(self), INK, GREEN)
         row = frame(box, pady=(18, 0))
         button(row, "院試の数値演習", lambda: exercises.show(self), INK, GREEN)
         button(row, "今日のコーチ", lambda: coach.show(self), PURPLE, "white")
