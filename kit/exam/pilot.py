@@ -14,8 +14,11 @@ from .timed import views
 @dataclass(frozen=True)
 class Goal:
     minutes: int = 10
+    subject: str = ""
 
     def __post_init__(self):
+        if self.subject and self.subject not in {t.subject for t in TOPICS.values()}:
+            raise ValueError("数値演習の科目を選んでください。")
         if type(self.minutes) is not int or not 1 <= self.minutes <= 1440:
             raise ValueError("空き時間は1〜1440分で指定してください。")
 
@@ -63,6 +66,8 @@ def plan(db, day, goal=Goal()):
     choices = []
     for key, topic in TOPICS.items():
         if topic.minutes > limit or topic.subject not in weights:
+            continue
+        if goal.subject and topic.subject != goal.subject:
             continue
         if due[key]:
             choices.append(min(due[key]))
