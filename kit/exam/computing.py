@@ -72,7 +72,14 @@ def shortest(r):
         min(costs), "B に到達する方法を二通り比べます。",
         f"B への距離は min({b}, {a}+{c})。T には A、B または S から入ります。",
         f"SAT、SBT、SABT、ST の順に経路長は {costs} です。最短は {min(costs)}。",
-        ((f, "直接の辺より、中継を経る経路が短くなることもあります。"),))
+        ((f, "直接の辺より、中継を経る経路が短くなることもあります。"),),
+        steps=(
+            Step("S から B への最短距離は？", min(b, a+c),
+                 "直接進む費用と A 経由の費用を比較します。"),
+            Step("B を経由して S から T に行く最小費用は？", min(b, a+c)+e,
+                 "B までの最小費用に B→T の重みを加えます。"),
+        ),
+    )
 
 
 def lengths(values, allow_equal=False):
