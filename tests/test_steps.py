@@ -71,3 +71,7 @@ class Steps(Case):
     def test_integral(self):
         pair = steps("v-x-integral-0")
         self.assertEqual(tuple(step.answer for step in pair), (4, 20))
+
+    def test_minimum(self):
+        pair = steps("v-x-minimum-0")
+        self.assertEqual(tuple(step.answer for step in pair), (39, 35))
