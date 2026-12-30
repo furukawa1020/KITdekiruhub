@@ -146,6 +146,12 @@ def report(app, goal):
         now, before = snapshot.first_attempts(db, day)
         label(box, f"初回の自力正解　直近7日 {now}　前の7日 {before}", 17, bold=True)
         rule(box)
+        label(box, "今後7日の復習　期限超過は今日に集計", 18, bold=True)
+        for stamp, count, cost, capacity in snapshot.forecast(db, day):
+            state = "休止・空きなし" if not capacity else f"使える時間 {capacity}分"
+            over = f"　{cost-capacity}分超過" if cost > capacity else ""
+            label(box, f"{stamp}　{count}問・約{cost}分　{state}{over}", 15, SUB)
+        rule(box)
         label(box, "直近7日の数値演習　目標配分と実績", 18, bold=True)
         for subject, weight, minutes, gap in snapshot.balance(db, day):
             line = f"{SUBJECTS[subject]}　目標 {weight:.0%}　実績 {minutes}分"
