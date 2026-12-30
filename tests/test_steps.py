@@ -103,3 +103,7 @@ class Steps(Case):
     def test_leaves(self):
         pair = steps("v-x-leaves-0")
         self.assertEqual(tuple(step.answer for step in pair), (15, 39))
+
+    def test_calls(self):
+        pair = steps("v-x-calls-0")
+        self.assertEqual(tuple(step.answer for step in pair), (109, 67))

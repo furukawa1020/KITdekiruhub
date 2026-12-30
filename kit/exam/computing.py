@@ -1,7 +1,7 @@
 """Trace code and data structures on small, hand-checkable examples."""
 from fractions import Fraction as F
 
-from . import Worked, topic
+from . import Step, Worked, topic
 
 
 @topic("calls", "trace", "再帰の呼び出し回数", 3, "再帰の回数", "再帰木")
@@ -15,7 +15,14 @@ def calls(r):
         counts[-1], "戻り値と呼び出し回数を区別します。再帰木の各頂点が1回です。",
         "C(0)=C(1)=1、C(n)=1+C(n−1)+C(n−2)。先頭の1は自分自身です。",
         f"n=0 から順に {counts}。最後の {counts[-1]} 回が答えです。",
-        ((counts[-1]-1, "最初の呼び出しも1回です。"),))
+        ((counts[-1]-1, "最初の呼び出しも1回です。"),),
+        steps=(
+            Step("最初の左の再帰呼び出しから始まる部分木の呼び出し数は？", counts[-2],
+                 "引数を1減らした木です。基底の回数は各1、それ以外は自分と左右の合計です。"),
+            Step("右の再帰呼び出しから始まる部分木の呼び出し数は？", counts[-3],
+                 "元の引数から2を引き、その呼び出し自身を含めます。"),
+        ),
+    )
 
 
 @topic("loops", "trace", "二重ループ", 3, "ループ回数", "入れ子")
