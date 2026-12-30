@@ -213,3 +213,13 @@ class Pilot(Case):
             with patch("kit.exam.notebook.edit") as note:
                 edit()
                 self.assertEqual(note.call_args.args[1], session.problem.id)
+
+    def test_cause(self):
+        from kit.exam.notebook import notes
+        notes(self.db)
+        q = question("v-x-variance-0")
+        record(self.db, q, False, day=self.yesterday)
+        self.db.execute("INSERT INTO numeric_notes VALUES(?,?,?)", (q.id, "計算ミス", "private"))
+        reason = self.picks()[0].reason
+        self.assertIn("符号", reason)
+        self.assertNotIn("private", reason)
