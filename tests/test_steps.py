@@ -119,3 +119,7 @@ class Steps(Case):
     def test_shortest(self):
         pair = steps("v-x-shortest-0")
         self.assertEqual(tuple(step.answer for step in pair), (7, 16))
+
+    def test_lis(self):
+        pair = steps("v-x-lis-0")
+        self.assertEqual(tuple(step.answer for step in pair), (2, 1))
