@@ -199,3 +199,7 @@ class Steps(Case):
     def test_bounded(self):
         pair = steps("v-x-bounded-0")
         self.assertEqual(tuple(step.answer for step in pair), (190, 15))
+
+    def test_unwind(self):
+        pair = steps("v-x-unwind-0")
+        self.assertEqual(tuple(step.answer for step in pair), (4, 14))
