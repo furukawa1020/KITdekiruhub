@@ -215,7 +215,7 @@ class Desktop:
         button(row, "リスクの面接", lambda: self.begin(interpret("リスクの面接")))
         rule(box)
         label(box, "今の気分や、やりたいことは？", 18, bold=True)
-        label(box, "例　英語を10分　／　固有値　／　復旧曲線　／　今日は疲れた", 14, SUB, pady=(4, 10))
+        label(box, "例　院試の確率を10分　／　英語を10分　／　固有値　／　今日は疲れた", 14, SUB, pady=(4, 10))
         row = frame(box)
         self.message = entry(row, expand=True, fill="x", padx=(0, 8))
         button(row, "これで始める", self.request, PURPLE, "white")
@@ -243,6 +243,11 @@ class Desktop:
     def request(self):
         from kit.exam.plan import match_topic
         message = self.message.get()
+        from kit.exam import dashboard
+        from kit.exam.pilot import interpret_goal
+        goal = interpret_goal(message)
+        if goal:
+            return dashboard.show(self, goal)
         key = match_topic(message)
         if key:
             return exercises.direct(self, key)

@@ -369,3 +369,13 @@ class Pilot(Case):
         rest(self.db, self.day, False)
         self.assertTrue(claim(self.db, now))
         self.assertFalse(claim(self.db, now))
+
+    def test_message(self):
+        from kit.exam.pilot import interpret_goal
+        self.assertEqual(interpret_goal("院試の確率を１０分復習"), Goal(10, "prob", "review"))
+        self.assertIsNone(interpret_goal("ベイズ"))
+        self.assertIsNone(interpret_goal("院試のベイズ"))
+        self.assertIsNone(interpret_goal("院試の面接"))
+        for bad in ("院試 復習と初見", "院試 -1分", "院試 1.5分", "院試 確率と線形"):
+            with self.assertRaises(ValueError):
+                interpret_goal(bad)
