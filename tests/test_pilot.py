@@ -248,3 +248,20 @@ class Pilot(Case):
         self.assertTrue(again.helped)
         again.finish(self.db, q.answers[0])
         self.assertTrue(history(self.db)[0]["helped"])
+
+    def test_concurrent(self):
+        from kit.exam.pilot import Route, resume
+        one = Route(self.db, Goal(), self.picks()[0])
+        q = one.advance(self.db)
+        self.db.commit()
+        with connect() as db:
+            two = resume(db, one.number)
+            two.advance(db)
+            db.commit()
+            one.mark_hint(self.db)
+            self.db.commit()
+            two.finish(db, q.answers[0])
+        with self.assertRaises(ValueError):
+            one.finish(self.db, q.answers[0])
+        self.assertEqual(len(history(self.db)), 1)
+        self.assertTrue(history(self.db)[0]["helped"])

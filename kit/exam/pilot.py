@@ -248,6 +248,10 @@ class Route(Single):
     def finish(self, db, answer=None, *, rating=None, mode=None):
         if date.today() != self.day:
             raise ValueError("日付が変わりました。院試Agentから新しい計画を開いてください。")
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
+        if not any(row["id"] == self.number for row in pending(db, self.day)):
+            raise ValueError("この問題は提出済みです。院試Agentに戻ってください。")
         self.helped = self.helped or self.was_helped(db)
         outcome = super().finish(db, answer, mode="desktop/院試Agent")
         db.execute("DELETE FROM agent_open WHERE id=?", (self.number,))
