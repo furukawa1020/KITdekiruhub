@@ -88,7 +88,7 @@ def start(app, day, goal, item):
     app.next_question()
 
 
-def follow(app, box, session):
+def follow(app, box, session, ok):
     from kit.desktop import button, frame, label, INK, GREEN, SUB
     goal = session.next_goal()
     day = date.today()
@@ -103,4 +103,9 @@ def follow(app, box, session):
         label(box, first.reason, 15, SUB)
     else:
         label(box, "今回の枠で解ける問題はここまでです。", 16, SUB)
+    if not ok or session.helped:
+        from . import notebook
+        button(frame(box, pady=6), "失点の原因を記録",
+               lambda: notebook.edit(app, session.problem.id,
+                                     lambda: show(app, goal) if goal else app.home()))
     button(frame(box, pady=8), "ここで終了", app.home)
