@@ -168,3 +168,16 @@ class Pilot(Case):
             record(self.db, b, False, day=self.day-timedelta(days=n))
         self.assertEqual(self.picks()[0].qid, b.id)
         self.assertIn("2日", self.picks()[0].reason)
+
+    def test_transfer(self):
+        q = question("v-x-project-3")
+        record(self.db, q, False, day=self.yesterday)
+        record(self.db, q, True, day=self.day)
+        from kit.exam.pilot import followups
+        self.assertIn("応用", followups(history(self.db))["project"])
+        next_day = self.day + timedelta(days=1)
+        pick = plan(self.db, next_day)[0]
+        self.assertNotEqual(question(pick.qid).prompt, q.prompt)
+        self.assertIn("応用", pick.reason)
+        record(self.db, question(pick.qid), True, day=next_day)
+        self.assertFalse(followups(history(self.db)))
