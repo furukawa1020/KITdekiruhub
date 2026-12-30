@@ -215,3 +215,7 @@ class Steps(Case):
     def test_spanning(self):
         pair = steps("v-x-spanning-0")
         self.assertEqual(tuple(step.answer for step in pair), (1, 8))
+
+    def test_coins(self):
+        pair = steps("v-x-coins-0")
+        self.assertEqual(tuple(step.answer for step in pair), (8, 80))
