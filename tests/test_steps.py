@@ -75,3 +75,7 @@ class Steps(Case):
     def test_minimum(self):
         pair = steps("v-x-minimum-0")
         self.assertEqual(tuple(step.answer for step in pair), (39, 35))
+
+    def test_series(self):
+        pair = steps("v-x-series-0")
+        self.assertEqual(tuple(step.answer for step in pair), (F(2, 9), F(7, 2)))
