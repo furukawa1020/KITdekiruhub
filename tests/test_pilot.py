@@ -113,3 +113,10 @@ class Pilot(Case):
         q = question("v-x-calls-7")
         record(self.db, q, False, day=self.yesterday)
         self.assertEqual([p.qid for p in self.picks(kind="review")], [q.id])
+
+    def test_new_only(self):
+        q = question("v-x-solve-0")
+        record(self.db, q, False, day=self.yesterday)
+        picks = self.picks(kind="new", subject="linear", minutes=30)
+        self.assertTrue(picks)
+        self.assertNotIn(q.prompt, [question(p.qid).prompt for p in picks])
