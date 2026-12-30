@@ -67,3 +67,10 @@ class Pilot(Case):
             rows.append({"qid": other.id})
         mark(self.db, [question(r["qid"]) for r in rows])
         self.assertNotIn("onto", [parse(p.qid)[0] for p in self.picks()])
+
+    def test_time(self):
+        for n in (0, -1, 1441, False):
+            with self.assertRaises(ValueError):
+                self.picks(minutes=n)
+        self.assertFalse(self.picks(minutes=2))
+        self.assertTrue(self.picks(minutes=3))

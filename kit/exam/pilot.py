@@ -14,6 +14,10 @@ from .timed import views
 class Goal:
     minutes: int = 10
 
+    def __post_init__(self):
+        if type(self.minutes) is not int or not 1 <= self.minutes <= 1440:
+            raise ValueError("空き時間は1〜1440分で指定してください。")
+
 
 def available(db, day, goal):
     from kit.agent import overview

@@ -5,7 +5,7 @@ from datetime import date
 from kit.commands.subjects import SUBJECTS
 from kit.db import connect
 from . import question
-from .pilot import Goal, plan
+from .pilot import Goal, available, plan
 
 
 def show(app, goal=Goal()):
@@ -13,7 +13,12 @@ def show(app, goal=Goal()):
     day = date.today()
     with connect() as db:
         picks = plan(db, day, goal)
+        limit = available(db, day, goal)
     box = app.screen("今日の提案", "院試Agent", "NEXT")
+    label(box, f"空き時間 {goal.minutes}分　今回使える時間 {limit}分", 16, SUB)
+    times = frame(box, pady=6)
+    for minutes in (5, 10, 20, 30):
+        button(times, f"{minutes}分", lambda n=minutes: show(app, replace(goal, minutes=n)))
     if picks:
         first = picks[0]
         button(frame(box, pady=10), "この1問を始める",
