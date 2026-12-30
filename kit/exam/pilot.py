@@ -302,3 +302,27 @@ def explain_stop(db, day, goal):
     if goal.kind == "review":
         return "時間内に復習できる期日到来の問題はありません。"
     return "この枠の候補は練習済みか保留中です。対象科目や空き時間を変更できます。"
+
+
+def interpret_goal(message):
+    import re
+    from kit.grading import normalize
+    from kit.agent import ALIASES
+    text = normalize(message)
+    if "院試" not in text:
+        return None
+    numbers = re.findall(r"([+-]?[0-9.]+)\s*分", text)
+    if len(numbers) > 1 or (numbers and (not numbers[0].isdigit() or len(numbers[0]) > 4)):
+        raise ValueError("時間は整数で一つだけ選んでください。")
+    review = any(w in text for w in ("復習", "解き直し"))
+    new = any(w in text for w in ("初見", "新問"))
+    from .plan import match_topic
+    if match_topic(text):
+        return None  # Preserve direct topic requests such as 院試のベイズ.
+    fields = {key for key, names in ALIASES.items() if any(word in text for word in names)}
+    if fields & {"english", "oral", "code"}:
+        return None
+    if len(fields) > 1 or (review and new):
+        raise ValueError("科目と出題方法は一つずつ指定してください。")
+    return Goal(int(numbers[0]) if numbers else 10, next(iter(fields), ""),
+                "review" if review else "new" if new else "auto")
