@@ -1,7 +1,6 @@
 """Read-only reports for the local agent."""
 from datetime import date, timedelta
 
-
 from kit.history import history, independent
 from . import parse, question
 from .plan import attempts
@@ -50,3 +49,25 @@ def recoveries(db, day):
     from .plan import report
     items = report(history(db), day).values()
     return sum(item.recovered for item in items), sum(item.unresolved for item in items)
+
+
+def untried(db, day, goal):
+    from . import TOPICS
+    from .pilot import available, holds
+    from .plan import fresh, Pick
+    from .timed import views
+    rows = attempts(history(db), day)
+    seen = rows + [r for r in views(db) if r["day"] <= str(day)]
+    excluded = holds(db, day) | {parse(r["qid"])[0] for r in rows}
+    limit, weights = available(db, day, goal), shares(db, day)
+    if "*" in excluded:
+        return []
+    picks = []
+    for key, topic in TOPICS.items():
+        if (key in excluded or topic.subject not in weights or topic.minutes > limit
+                or goal.subject and goal.subject != topic.subject):
+            continue
+        q = fresh(key, seen)
+        if q:
+            picks.append(Pick(q.id, "未提出のテーマから選択"))
+    return picks

@@ -4,12 +4,12 @@ from datetime import date
 
 from kit.commands.subjects import SUBJECTS
 from kit.db import connect
-from . import question
+from . import TOPICS, parse
 from .pilot import Goal, Route, available, plan
 
 
 def show(app, goal=Goal()):
-    from kit.desktop import button, frame, label, INK, GREEN, SUB
+    from kit.desktop import button, frame, label, INK, GREEN, SUB, PALE
     day = date.today()
     with connect() as db:
         picks = plan(db, day, goal)
@@ -32,7 +32,7 @@ def show(app, goal=Goal()):
                 lambda event: show(app, replace(goal, subject=options[select.current()])))
     for kind, title in (("auto", "自動"), ("review", "復習だけ"), ("new", "初見だけ")):
         button(controls, title, lambda k=kind: show(app, replace(goal, kind=k)),
-               GREEN if goal.kind == kind else "#E8E3F9")
+               GREEN if goal.kind == kind else PALE)
     from .pilot import pending, resume
 
     def reopen(number):
@@ -42,7 +42,6 @@ def show(app, goal=Goal()):
 
     with connect() as db:
         saved = pending(db, day)
-    from . import parse, TOPICS
     for r in saved:
         topic = TOPICS[parse(r["qid"])[0]]
         button(frame(box, pady=4), f"続きから　{topic.title}（約{topic.minutes}分）",
@@ -53,8 +52,8 @@ def show(app, goal=Goal()):
         label(box, f"予定 {len(picks)}問　合計約{total}分", 18, bold=True, pady=6)
         button(frame(box, pady=10), "この1問を始める",
                lambda: start(app, day, goal, first), INK, GREEN)
+
         def skip():
-            from . import parse
             from .pilot import defer
             with connect() as db:
                 defer(db, day, parse(first.qid)[0])
@@ -99,11 +98,12 @@ def show(app, goal=Goal()):
     button(frame(box, pady=12), "ホームに戻る", app.home)
 
 
-def start(app, day, goal, item):
+def start(app, day, goal, item, *, manual=False):
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
-        current = plan(db, date.today(), goal)
-        valid = day == date.today() and current and current[0] == item
+        from .snapshot import untried
+        current = untried(db, date.today(), goal) if manual else plan(db, date.today(), goal)[:1]
+        valid = day == date.today() and item in current
         if valid:
             app.session = Route(db, goal, item)
     if not valid:
@@ -149,6 +149,16 @@ def report(app, goal):
         label(box, "直近7日の数値演習　目標配分と実績", 18, bold=True)
         for subject, weight, minutes, gap in snapshot.balance(db, day):
             line = f"{SUBJECTS[subject]}　目標 {weight:.0%}　実績 {minutes}分"
-            if gap > 0:
+            if gap >= 0.05:
                 line += f"　不足 {gap:.1f}分"
             label(box, line, 16, SUB, pady=3)
+        rule(box)
+        label(box, "時間内に始められる未提出テーマ", 18, bold=True)
+        fresh_goal = replace(goal, kind="new")
+        options = snapshot.untried(db, day, fresh_goal)
+        if not options:
+            label(box, "この条件で始められる未提出テーマはありません。", 15, SUB)
+        for item in options:
+            title = f"{SUBJECTS[item.topic.subject]}　{item.topic.title}　約{item.topic.minutes}分"
+            button(frame(box, pady=3), title,
+                   lambda p=item: start(app, day, fresh_goal, p, manual=True))

@@ -304,3 +304,18 @@ class Pilot(Case):
         self.assertEqual(recoveries(self.db, self.day), (0, 1))
         record(self.db, q, True, day=self.day)
         self.assertEqual(recoveries(self.db, self.day), (1, 0))
+
+    def test_daily_balance(self):
+        options = self.picks(minutes=10)
+        self.assertEqual(len({p.topic.subject for p in options}), len(options))
+        record(self.db, question(options[0].qid), True, seconds=180, day=self.day)
+        self.assertNotEqual(self.picks()[0].topic.subject, options[0].topic.subject)
+
+    def test_untried(self):
+        from kit.exam.snapshot import untried
+        goal = Goal(3, "risk")
+        candidates = untried(self.db, self.day, goal)
+        self.assertTrue(candidates)
+        self.assertTrue(all(p.topic.minutes == 3 and p.topic.subject == "risk" for p in candidates))
+        record(self.db, question(candidates[0].qid), False, day=self.yesterday)
+        self.assertNotIn(candidates[0], untried(self.db, self.day, goal))

@@ -62,7 +62,8 @@ def reviews(rows, day, confidence=None):
         certain = not last["ok"] and confidence and confidence.get(last["id"]) == "自信あり"
         if certain:
             reason = "自信ありで誤答　" + reason
-        result[parse(qid)[0]].append(((rank, not certain, -days if rank == 1 else 0, due, qid), Pick(qid, f"{reason}　復習日 {due}")))
+        order = (rank, not certain, -days if rank == 1 else 0, due, qid)
+        result[parse(qid)[0]].append((order, Pick(qid, f"{reason}　復習日 {due}")))
     return result
 
 
@@ -157,6 +158,12 @@ def plan(db, day, goal=Goal()):
     if "*" in excluded:
         return []
     choices = []
+    # Allocate fresh work against time already used, so the first subject in
+    # registration order cannot fill every slot when two weights are equal.
+    spent = defaultdict(int)
+    for r in rows:
+        if r["day"] == str(day):
+            spent[r["subject"]] += max(1, (r["seconds"]+59)//60)
     for key, topic in TOPICS.items():
         if key in excluded or topic.minutes > limit or topic.subject not in weights:
             continue
@@ -182,11 +189,23 @@ def plan(db, day, goal=Goal()):
         if key in prompts:
             reason = prompts[key]
         item = Pick(q.id, f"{reason}　数値演習の配分 {weight:.0%}")
-        choices.append(((3 if key in prompts else 5, date.max, -weight, key in known, topic.minutes), item))
+        choices.append(((3 if key in prompts else 5, key in known, topic.minutes), item))
+
+    def priority(pair):
+        order, pick = pair
+        subject = pick.topic.subject
+        if order[0] < 3:
+            return order
+        return (order[0], (spent[subject] + 1) / weights[subject], *order[1:])
+
     selected = []
-    for _, item in sorted(choices, key=lambda pair: pair[0]):
+    while choices:
+        candidate = min(choices, key=priority)
+        choices.remove(candidate)
+        item = candidate[1]
         if item.topic.minutes <= limit:
             selected.append(item)
+            spent[item.topic.subject] += item.topic.minutes
             limit -= item.topic.minutes
     return selected
 
