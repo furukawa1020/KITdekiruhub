@@ -129,6 +129,16 @@ def followups(rows, confidence=None):
     return hints
 
 
+COACHING = {
+    "公式の選択": "使う公式の前提を先に書こう",
+    "計算ミス": "最後に符号と分母を確かめよう",
+    "条件の読み違い": "求める量と条件に印を付けよう",
+    "時間不足": "途中式ごとに時間を区切ろう",
+    "方針が立たない": "分かっている量を図にしよう",
+    "その他": "前回と異なる手順を一つ試そう",
+}
+
+
 def plan(db, day, goal=Goal()):
     rows = attempts(history(db), day)
     limit = available(db, day, goal)
@@ -136,6 +146,8 @@ def plan(db, day, goal=Goal()):
     from kit.training.confidence import ratings
     confidence = ratings(db)
     due = reviews(rows, day, confidence)
+    from .notebook import notes
+    causes = notes(db)
     missed = blanks(db, day, rows) if goal.kind == "auto" else {}
     seen = rows + [r for r in views(db) if r["day"] <= str(day)]
     practiced = {parse(r["qid"])[0] for r in rows if r["day"] == str(day)}
@@ -154,7 +166,11 @@ def plan(db, day, goal=Goal()):
             choices.append(((0,), Pick(missed[key], "直近の模試で未提出")))
             continue
         if due[key] and goal.kind != "new":
-            choices.append(min(due[key]))
+            order, pick = min(due[key])
+            cause = causes.get(pick.qid, ("", ""))[0]
+            if cause in COACHING:
+                pick = Pick(pick.qid, f"{pick.reason}　{cause}対策　{COACHING[cause]}")
+            choices.append((order, pick))
             continue
         if goal.kind == "review" or key in practiced:
             continue
