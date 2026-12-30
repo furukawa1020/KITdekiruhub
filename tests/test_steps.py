@@ -239,3 +239,7 @@ class Steps(Case):
     def test_availability(self):
         pair = steps("v-x-availability-0")
         self.assertEqual(tuple(step.answer for step in pair), (77, F(13, 77)))
+
+    def test_net(self):
+        pair = steps("v-x-net-0")
+        self.assertEqual(tuple(step.answer for step in pair), (84, 93))
