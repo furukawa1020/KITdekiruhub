@@ -379,3 +379,27 @@ class Pilot(Case):
         for bad in ("院試 復習と初見", "院試 -1分", "院試 1.5分", "院試 確率と線形"):
             with self.assertRaises(ValueError):
                 interpret_goal(bad)
+
+    def test_combined_tracks_cover_all_subjects(self):
+        from kit.commands.profiles import apply
+        from kit.exam.pilot import shares
+        for profile in ("tsukuba", "tokyo", "risk"):
+            apply(self.db, profile)
+        seen = set()
+        for i in range(10):
+            today = self.day + timedelta(days=i)
+            remaining = 20
+            while remaining >= 3 and (items := plan(self.db, today, Goal(remaining))):
+                q = question(items[0].qid)
+                seen.add(q.subject)
+                record(self.db, q, True, seconds=q.mins*60, day=today)
+                remaining -= q.mins
+        self.assertEqual(seen, set(shares(self.db, self.day)))
+
+    def test_summary(self):
+        from kit.exam.snapshot import today
+        q = question("v-x-fit-1")
+        for ok, helped in ((True, True), (True, False), (False, True)):
+            record(self.db, q, ok, helped, 12, "desktop/院試Agent", self.day)
+        record(self.db, q, True, day=self.day)
+        self.assertEqual(today(self.db, self.day), (1, 1, 1, 36))
