@@ -55,7 +55,11 @@ def claim(db, now):
         return False
     from kit.history import history
     from kit.training.coach import activities
-    if targeted(db):
+    if exam_only(db):
+        from kit.exam.pilot import plan
+        if not plan(db, day):
+            return False
+    elif targeted(db):
         if not suggestion(db, day):
             return False
     elif (any(row["day"] == str(day) for row in history(db)) or
@@ -113,3 +117,11 @@ def suggestion(db, day):
     share = plan.percent/100 if len(wanted) == 2 else float("code" in wanted)
     choices = daily(db, day, max(15, plan.minutes), coding_share=share)
     return choices[0] if choices else None
+
+
+def exam_only(db, enabled=None):
+    db.execute("CREATE TABLE IF NOT EXISTS exam_notification(id INTEGER PRIMARY KEY, active INTEGER)")
+    if enabled is not None:
+        db.execute("INSERT OR REPLACE INTO exam_notification VALUES(1, ?)", (bool(enabled),))
+    row = db.execute("SELECT active FROM exam_notification WHERE id=1").fetchone()
+    return bool(row and row[0])

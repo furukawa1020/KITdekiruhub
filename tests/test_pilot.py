@@ -354,3 +354,18 @@ class Pilot(Case):
             popup.app.busy = False
             Alerts.exam_plan(popup)
             show.assert_called_once_with(popup.app)
+
+    def test_agent_notification(self):
+        from kit.reminders import configure, exam_only, claim
+        from kit.exam.pilot import rest
+        from datetime import datetime, time
+        configure(self.db, True, "19:00")
+        record(self.db, question("v-x-loss-1"), True, day=self.day)
+        now = datetime.combine(self.day, time(19))
+        self.assertFalse(claim(self.db, now))
+        exam_only(self.db, True)
+        rest(self.db, self.day, True)
+        self.assertFalse(claim(self.db, now))
+        rest(self.db, self.day, False)
+        self.assertTrue(claim(self.db, now))
+        self.assertFalse(claim(self.db, now))
