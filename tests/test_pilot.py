@@ -128,3 +128,10 @@ class Pilot(Case):
         self.assertNotIn(first, self.picks())
         self.assertIn(first, plan(self.db, self.day + timedelta(days=1)))
         self.assertFalse(history(self.db))
+
+    def test_restore(self):
+        from kit.exam.pilot import defer, holds, restore
+        for key in ("solve", "taylor"):
+            defer(self.db, self.day, key)
+        restore(self.db, self.day, "solve")
+        self.assertEqual(holds(self.db, self.day), {"taylor"})

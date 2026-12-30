@@ -71,6 +71,11 @@ def defer(db, day, key):
     db.execute("INSERT OR IGNORE INTO agent_holds VALUES(?,?)", (str(day), key))
 
 
+def restore(db, day, key):
+    holds(db, day)
+    db.execute("DELETE FROM agent_holds WHERE day=? AND topic=?", (str(day), key))
+
+
 def plan(db, day, goal=Goal()):
     rows = attempts(history(db), day)
     limit = available(db, day, goal)

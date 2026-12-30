@@ -54,6 +54,18 @@ def show(app, goal=Goal()):
             label(box, item.reason, 15, SUB)
     else:
         label(box, "今の条件に合う問題はありません。", 16, SUB)
+    from . import TOPICS
+    from .pilot import holds, restore
+
+    def undo(key):
+        with connect() as db:
+            restore(db, day, key)
+        show(app, goal)
+
+    with connect() as db:
+        deferred = holds(db, day)
+    for key in sorted(deferred & TOPICS.keys()):
+        button(frame(box, pady=3), f"保留を解除　{TOPICS[key].title}", lambda k=key: undo(k))
     button(frame(box, pady=12), "ホームに戻る", app.home)
 
 
