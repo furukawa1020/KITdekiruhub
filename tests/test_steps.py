@@ -99,3 +99,7 @@ class Steps(Case):
     def test_onto(self):
         pair = steps("v-x-onto-0")
         self.assertEqual(tuple(step.answer for step in pair), (19683, 512))
+
+    def test_leaves(self):
+        pair = steps("v-x-leaves-0")
+        self.assertEqual(tuple(step.answer for step in pair), (15, 39))
