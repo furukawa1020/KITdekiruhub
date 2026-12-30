@@ -207,3 +207,7 @@ class Steps(Case):
     def test_queue(self):
         pair = steps("v-x-queue-0")
         self.assertEqual(tuple(step.answer for step in pair), (11, 1))
+
+    def test_slice(self):
+        pair = steps("v-x-slice-0")
+        self.assertEqual(tuple(step.answer for step in pair), (1, 3))
