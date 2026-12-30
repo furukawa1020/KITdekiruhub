@@ -1,7 +1,7 @@
 """Loss, recovery and redundancy in hypothetical systems."""
 from fractions import Fraction as F
 
-from . import Worked, topic
+from . import Step, Worked, topic
 
 
 @topic("loss", "risk", "誤警報と見逃しの損失", 3, "総損失", "誤警報", "見逃し")
@@ -16,7 +16,14 @@ def loss(r):
         delta, "件数の変化に、それぞれの損失単価を掛けます。",
         f"B は A より見逃しが {fewer} 件減り、誤警報が {more} 件増えました。",
         f"差は −{fewer}×{cost}+{more}×{alarm}={delta}。負の値なら B が低損失です。",
-        ((-delta, "差の順番は B から A を引きます。"),))
+        ((-delta, "差の順番は B から A を引きます。"),),
+        steps=(
+            Step("方式 A の総損失は？", fn*cost+fp*alarm,
+                 "見逃しと誤警報で別々に件数と単価を掛け、足します。"),
+            Step("方式 B の総損失は？", (fn-fewer)*cost+(fp+more)*alarm,
+                 "B の件数を使って同じ単価で求めます。差を取るのは最後です。"),
+        ),
+    )
 
 
 @topic("recovery", "risk", "復旧曲線", 3, "復旧時間", "停止相当")
