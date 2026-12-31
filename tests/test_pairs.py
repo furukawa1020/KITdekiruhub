@@ -207,3 +207,6 @@ class Pairs(Case):
 
     def test_rotate_answers(self):
         self.check("rotate", (19, 26))
+
+    def test_prefix_answers(self):
+        self.check("prefix", (4, 1))
