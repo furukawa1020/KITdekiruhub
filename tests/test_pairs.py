@@ -279,3 +279,6 @@ class Pairs(Case):
 
     def test_test_answers(self):
         self.check("test", (Fraction(7, 10), Fraction(7, 12)))
+
+    def test_complete_answers(self):
+        self.check("complete", (21, 15))
