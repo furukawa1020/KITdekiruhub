@@ -163,3 +163,6 @@ class Pairs(Case):
 
     def test_range_answers(self):
         self.check("range", (10, 2))
+
+    def test_stack_answers(self):
+        self.check("stack", (5, 8))

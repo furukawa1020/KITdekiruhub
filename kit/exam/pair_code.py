@@ -98,3 +98,17 @@ def make_range(r):
         Step(f"range({end}, 0, -{a}) の末尾は？", backward[-1],
              f"負の刻みでは0より大きい間だけ続く。列は {backward}。"),
     )
+
+
+@topic("stack", "code", "stack", "スタック　括弧列の未対応数と必要な補完数")
+def make_stack(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    text = ")"*c + "("*b + ")"*(b-a if b > a else 1)
+    left = min(a, b-1)
+    return Pair(
+        f"括弧列 {text} を左から読む。対応する開き括弧がない閉じ括弧は読み飛ばす。",
+        Step("最後にスタックに残る開き括弧はいくつ？", left,
+             f"冒頭の閉じ括弧を除き、開き {b} 個から閉じ {b-left} 個を引く。"),
+        Step("読み飛ばさず、挿入だけで正しい列にする最少挿入数は？", left+c,
+             f"冒頭には開きが {c} 個、末尾には閉じが {left} 個必要。"),
+    )
