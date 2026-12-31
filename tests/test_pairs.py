@@ -121,3 +121,24 @@ class Pairs(Case):
             pair_ui.start(app, "pooled", 0, Plan(2))
         app.screen.assert_not_called()
         self.assertFalse(pairs.seen(self.db))
+
+    def test_alternation_after_pair(self):
+        from kit.exam import cross
+        from kit.bank import lookup
+        from kit.history import record
+        plan = cross.Plan(alternate=True)
+        self.log((True, True))
+        self.assertFalse(any(p.q.subject == "prob" for p in cross.candidates(self.db, self.day, plan)))
+        record(self.db, lookup("oral1"), True, day=self.day)
+        opts = cross.candidates(self.db, self.day, plan)
+        self.assertIn("prob", {p.q.subject for p in opts})
+        self.assertNotIn("oral", {p.q.subject for p in opts})
+
+    def test_opened_oral_is_not_new(self):
+        from kit.exam import cross, rounds
+        from kit.bank import lookup
+        run = rounds.Run(self.db, cross.Plan(), cross.Option(lookup("oral1"), "口述", 4))
+        self.assertNotIn("oral1", {p.q.id for p in cross.candidates(self.db, self.day)})
+        rounds.cancel(self.db, run.number)
+        self.assertNotIn("oral1", {p.q.id for p in cross.candidates(
+            self.db, self.day, cross.Plan(mode="new"))})

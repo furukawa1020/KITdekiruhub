@@ -69,8 +69,13 @@ def save(db, day, key, seed, scores, elapsed):
     records(db, day)
     if key not in TOPICS or len(scores) != 2 or not all(type(v) is bool for v in scores):
         raise ValueError("出題と採点の結果を確認してください。")
-    db.execute("INSERT INTO pair_log VALUES(NULL,?,?,?,?,?,?)",
-               (str(day), key, seed, *scores, max(0, ceil(elapsed))))
+    ident = db.execute("INSERT INTO pair_log VALUES(NULL,?,?,?,?,?,?)",
+                       (str(day), key, seed, *scores, max(0, ceil(elapsed)))).lastrowid
+    from kit.history import history
+    history(db)
+    db.execute("CREATE TABLE IF NOT EXISTS pair_anchor(id INTEGER PRIMARY KEY, attempt INTEGER)")
+    db.execute("INSERT OR REPLACE INTO pair_anchor SELECT ?, COALESCE(MAX(id),0) FROM attempts",
+               (ident,))
 
 
 def latest(rows):
@@ -88,14 +93,14 @@ def due(row):
     return date.fromisoformat(row["day"]) + timedelta(days=4 if row["first"] and row["second"] else 1)
 
 
-def next_seed(key, rows, day):
-    row = latest(rows).get(key)
+def next_seed(key, rows, day, *, opened=(), last=None):
+    row = (latest(rows) if last is None else last).get(key)
     if not row:
         return 0
     if due(row) > day:
         return None
     if row["first"] and row["second"]:
-        return fresh(key, rows)
+        return fresh(key, [*rows, *opened])
     return row["seed"]
 
 
@@ -109,7 +114,7 @@ def fresh(key, rows):
 
 
 def changed(rows):
-    last = {r["topic"]: r for r in rows}
+    last = {r["topic"]: r for r in rows if r["topic"] in TOPICS}
     return {key: r["seed"] for key, r in last.items() if r["first"] and not r["second"]}
 
 
@@ -154,7 +159,7 @@ def suggest(db, day, plan, rows, limit):
         prior = last.get(key)
         if not prior and plan.mode == "review":
             continue
-        seed = next_seed(key, rows, day)
+        seed = next_seed(key, rows, day, opened=opened, last=last)
         if seed is None:
             continue
         if plan.mode == "new":
