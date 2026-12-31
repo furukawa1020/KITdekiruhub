@@ -115,3 +115,7 @@ class Cross(Case):
         self.assertTrue(all(p.q.mins <= 3 for p in self.options()))
         set_time(self.db, 0)
         self.assertFalse(self.options())
+
+    def test_light(self):
+        opts = self.options(light=True)
+        self.assertTrue(opts and all(p.q.mins <= 3 and p.q.level <= 2 for p in opts))

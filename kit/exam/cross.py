@@ -16,6 +16,7 @@ class Plan:
     school: str = ""
     quiet: bool = False
     mode: str = "auto"
+    light: bool = False
 
     def __post_init__(self):
         pilot.Goal(self.minutes, kind=self.mode)
@@ -125,6 +126,8 @@ def candidates(db, day, plan=Plan()):
         from .interview import rows as log
         seen.update(r["qid"] for r in log(db) if r["day"] <= str(day))
         choices = [p for p in choices if p.q.id not in seen]
+    if plan.light:
+        choices = [p for p in choices if p.q.mins <= 3 and p.q.level <= 2]
     if plan.quiet:
         from kit.training.listening import transcript
         choices = [p for p in choices if p.q.subject not in ("oral", "code") and not transcript(p.q)]
