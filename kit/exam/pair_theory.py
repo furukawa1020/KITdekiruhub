@@ -62,3 +62,15 @@ def make_conditional(r):
         Step("戻さずに引くとき、同色になる確率は？", Fraction(a*(a-1)+b*(b-1), (a+b)*(a+b-1)),
              f"2回目には同色の玉も全体も1個減る。分子は {a}×{a-1}+{b}×{b-1}。"),
     )
+
+
+@topic("test", "prob", "bayes", "確率・検査　感度と陽性的中率の分母")
+def make_test(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    return Pair(
+        f"製品検査で不良品 {b+c} 個のうち {b} 個を陽性と判定し、良品からも {a} 個を陽性と判定した。",
+        Step("不良品のうち陽性になった割合（感度）は？", Fraction(b, b+c),
+             f"実際の不良品全体 {b+c} 個を分母にする。"),
+        Step("陽性のうち不良品だった割合（陽性的中率）は？", Fraction(b, b+a),
+             f"判定が陽性の製品は {b}+{a} 個。分母を入れ替える。"),
+    )
