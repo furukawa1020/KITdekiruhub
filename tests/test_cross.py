@@ -49,3 +49,10 @@ class Cross(Case):
         paused(self.db)
         self.db.execute("INSERT INTO paused VALUES(?)", (TRACKS["tokyo"][0],))
         self.assertFalse(self.options())
+
+    def test_load(self):
+        first = self.options()[0].q
+        record(self.db, first, True, seconds=1000, day=self.day-timedelta(days=6))
+        self.assertNotEqual(self.options()[0].q.subject, first.subject)
+        record(self.db, first, False, day=self.day+timedelta(days=1))
+        self.assertNotIn(first.id, [p.q.id for p in self.options() if p.rank == 0])
