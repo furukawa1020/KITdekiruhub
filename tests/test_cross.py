@@ -63,3 +63,12 @@ class Cross(Case):
         self.assertEqual(self.options()[0].q, q)
         record(self.db, q, True, day=self.day)
         self.assertNotIn(q, [p.q for p in self.options()])
+
+    def test_interview(self):
+        from kit.exam.interview import rows
+        rows(self.db)
+        self.db.execute("INSERT INTO interview_log VALUES(NULL,?,?,?,?,?,?,?,?)",
+                        (str(self.old), "research", "oral1", 1, 0, 1, 2, 3))
+        self.assertEqual(self.options()[0].q.id, "oral1")
+        record(self.db, lookup("oral1"), True, day=self.day)
+        self.assertNotIn("oral1", {p.q.id for p in self.options()})
