@@ -49,8 +49,13 @@ def candidates(db, day, plan=Plan()):
     rows = [r for r in history(db) if r["day"] <= str(day)]
     dates = schedule(rows)
     items = bank()
+    from kit.training.priority import review_queue
+    urgent = review_queue(db, rows, day, items)
     choices = []
     for q in items.values():
+        if q.mins <= limit and q.id in urgent:
+            choices.append(Option(q, urgent[q.id], 0))
+            continue
         if q.mins > limit or dates.get(q.id, day) > day:
             continue
         if q.subject == "english" and q.answers[0] != "@self":
