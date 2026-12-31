@@ -157,3 +157,6 @@ class Pairs(Case):
 
     def test_freq_answers(self):
         self.check("freq", (13, 5))
+
+    def test_mutable_answers(self):
+        self.check("mutable", (12, 5))
