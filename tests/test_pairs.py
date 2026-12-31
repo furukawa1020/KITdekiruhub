@@ -282,3 +282,6 @@ class Pairs(Case):
 
     def test_complete_answers(self):
         self.check("complete", (21, 15))
+
+    def test_arrange_answers(self):
+        self.check("arrange", (42, 21))
