@@ -231,3 +231,6 @@ class Pairs(Case):
 
     def test_balance_answers(self):
         self.check("balance", (35, 30))
+
+    def test_negative_answers(self):
+        self.check("negative", (32, 35))
