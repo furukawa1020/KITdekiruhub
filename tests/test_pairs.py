@@ -264,3 +264,6 @@ class Pairs(Case):
 
     def test_rank_answers(self):
         self.check("rank", (1, 2))
+
+    def test_basis_answers(self):
+        self.check("basis", (5, 7))
