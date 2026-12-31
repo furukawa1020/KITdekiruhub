@@ -17,6 +17,7 @@ class Plan:
     quiet: bool = False
     mode: str = "auto"
     light: bool = False
+    alternate: bool = False
 
     def __post_init__(self):
         pilot.Goal(self.minutes, kind=self.mode)
@@ -136,6 +137,9 @@ def candidates(db, day, plan=Plan()):
     for r in rows:
         if r["day"] >= str(day-timedelta(days=6)):
             used[r["subject"]] += max(1, (r["seconds"]+59)//60)
+
+    if plan.alternate and rows and rows[-1]["day"] == str(day):
+        choices = [p for p in choices if p.q.subject != rows[-1]["subject"]] or choices
 
     def order(item):
         return item.rank, (used[item.q.subject]+1)/shares[item.q.subject], item.q.level, item.q.mins
