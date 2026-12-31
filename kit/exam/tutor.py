@@ -71,6 +71,8 @@ def show(app, plan=None):
             offer(app, box, day, plan, item, index)
     else:
         label(box, "現在の時間・志望先・休止設定で出せる問題はありません。", 16, SUB)
+    from . import pair_ui
+    button(frame(box), "二段階演習", lambda: pair_ui.start(app, "pooled", 0))
     button(frame(box, pady=8), "総合練習を振り返る", lambda: summary(app))
     button(frame(box, pady=10), "ホームに戻る", app.home)
 
