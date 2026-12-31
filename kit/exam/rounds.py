@@ -38,3 +38,25 @@ class Run(Single):
     def remaining_plan(self):
         left = self.plan.minutes - max(self.problem.mins, ceil(self.elapsed / 60))
         return replace(self.plan, minutes=left) if left > 0 else None
+
+
+def pending(db, day):
+    setup(db)
+    return db.execute("SELECT * FROM cross_run WHERE day=? AND attempt IS NULL ORDER BY id DESC",
+                      (str(day),)).fetchall()
+
+
+def resume(db, number):
+    day = date.today()
+    row = next((r for r in pending(db, day) if r["id"] == number), None)
+    if not row:
+        raise ValueError("当日の未提出の問題を選んでください。")
+    data = json.loads(row["settings"])
+    data["skip"] = tuple(data["skip"])
+    plan = Plan(**data)
+    q = lookup(row["qid"])
+    if (pilot.rest(db, day) or q.mins > pilot.available(db, day, pilot.Goal(plan.minutes))
+            or not weights(db, day, plan).get(q.subject)
+            or q.id.startswith("v-x-") and q.id.split("-")[2] in pilot.holds(db, day)):
+        raise ValueError("残り時間、休止設定、志望先を確認してください。")
+    return Run(db, plan, Option(q, row["reason"], 0), number)

@@ -361,7 +361,11 @@ class Desktop:
                 button(row, "中断して保存", lambda: exercises.show(self))
             else:
                 from kit.exam import dashboard
-                if isinstance(s, dashboard.Route):
+                from kit.exam.rounds import Run
+                if isinstance(s, Run):
+                    from kit.exam import tutor
+                    button(row, "中断して保存", lambda: tutor.show(self, s.plan))
+                elif isinstance(s, dashboard.Route):
                     if s.helped:
                         label(box, "中断前のヒント利用を引き継ぎました。", 15, SUB)
                     button(row, "中断して保存", lambda: dashboard.show(self, s.goal))

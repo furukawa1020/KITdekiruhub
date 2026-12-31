@@ -22,6 +22,12 @@ def show(app, plan=None):
         plan = plan or defaults(db)
         options = candidates(db, day, plan)
     box = app.screen("今日の提案", "総合おまかせ", "院試Agent")
+    from .rounds import pending
+    with connect() as db:
+        unfinished = pending(db, day)
+    for r in unfinished:
+        row = frame(box, pady=4)
+        button(row, "再開　" + r["qid"], lambda n=r["id"]: resume(app, n))
     from kit.desktop import entry
     from .cross import duration
     row = frame(box, pady=6)
@@ -97,3 +103,10 @@ def follow(app, box, plan):
     else:
         label(box, "この条件での練習はここまでです。")
     button(frame(box, pady=8), "ホームへ", app.home, INK, GREEN)
+
+
+def resume(app, number):
+    from .rounds import resume as restore
+    with connect() as db:
+        app.session = restore(db, number)
+    app.next_question()
