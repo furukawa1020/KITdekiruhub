@@ -134,6 +134,10 @@ class Editor:
             self.code.delete("1.0", "end")
             self.code.insert("1.0", source)
             self.session.helped = True
+            from kit.exam.rounds import Run
+            if isinstance(self.session, Run):
+                with connect() as db:
+                    self.session.mark_hint(db)
             self.result.config(text="復元しました。自動実行はしません。")
 
     def save(self):
@@ -212,6 +216,10 @@ class Editor:
                 from kit.desktop import button
                 self.capture = button(self.tools, "失敗例を入力欄へ", self.copy_example)
                 self.session.helped = True
+                from kit.exam.rounds import Run
+                if isinstance(self.session, Run):
+                    with connect() as db:
+                        self.session.mark_hint(db)
             self.result.config(text=message)
             return
         if self.action in ("custom", "batch"):
@@ -238,6 +246,10 @@ class Editor:
                     save(db, self.failure_id, s.confidence)
                     s.started = monotonic()
             self.session.helped = True
+            from kit.exam.rounds import Run
+            if isinstance(self.session, Run):
+                with connect() as db:
+                    self.session.mark_hint(db)
             if not hasattr(self, "retry"):
                 from kit.desktop import button, frame
                 self.retry = button(frame(self.box), "復習に回す", lambda: self.finish(False))
