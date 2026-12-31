@@ -49,6 +49,10 @@ def candidates(db, day, plan=Plan()):
             choices.append(Option(q, "英語の復習" if q.id in dates else "新しい英文", 4))
         if q.id in CASES:
             choices.append(Option(q, "Pythonで実装してテストに提出", 4))
+        if q.subject == "oral" and q.answers[0] == "@self":
+            from .interview import TRACKS
+            track = "リスク口述" if q.id in TRACKS["risk"][1] else "研究口述"
+            choices.append(Option(q, track + "を声に出して自己評価", 4))
     for pick in pilot.plan(db, day, pilot.Goal(limit), pool=True):
         q = question(pick.qid)
         choices.append(Option(q, pick.reason, 2 if q.id in dates else 4))
