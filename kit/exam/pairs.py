@@ -111,3 +111,60 @@ def fresh(key, rows):
 def changed(rows):
     last = {r["topic"]: r for r in rows}
     return {key: r["seed"] for key, r in last.items() if r["first"] and not r["second"]}
+
+
+@dataclass(frozen=True)
+class Task:
+    key: str
+    seed: int
+    mins = 3
+    level = 2
+
+    @property
+    def id(self):
+        return f"duo-{self.key}-{self.seed}"
+
+    @property
+    def subject(self):
+        return TOPICS[self.key].subject
+
+
+def seen(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS pair_seen(topic TEXT, seed INTEGER,
+               PRIMARY KEY(topic,seed))""")
+    return db.execute("SELECT * FROM pair_seen").fetchall()
+
+
+def open_case(db, key, seed):
+    seen(db)
+    db.execute("INSERT OR IGNORE INTO pair_seen VALUES(?,?)", (key, seed))
+
+
+def suggest(db, day, plan, rows, limit):
+    from .cross import Option
+    from .pilot import holds
+    if limit < Task.mins:
+        return
+    excluded = holds(db, day)
+    last = latest(rows)
+    opened = seen(db)
+    for key, topic in TOPICS.items():
+        if topic.group in excluded:
+            continue
+        prior = last.get(key)
+        if not prior and plan.mode == "review":
+            continue
+        seed = next_seed(key, rows, day)
+        if seed is None:
+            continue
+        if plan.mode == "new":
+            seed = fresh(key, rows+opened)
+            if seed is None:
+                continue
+            prior = None
+        if prior:
+            failed = not prior["first"] or not prior["second"]
+            reason = "同じ条件で解き直す" if failed else "別の数値で定着を確認"
+            yield Option(Task(key, seed), "二段階演習　"+reason, 1 if failed else 2)
+        else:
+            yield Option(Task(key, seed), "二段階演習　条件を変えて比較", 4)

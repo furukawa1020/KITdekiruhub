@@ -57,7 +57,7 @@ class Run(Single):
 
     def remaining_plan(self):
         left = self.plan.minutes - max(self.problem.mins, ceil(self.elapsed / 60))
-        return replace(self.plan, minutes=left) if left > 0 else None
+        return replace(self.plan, minutes=left, last_subject=self.problem.subject) if left > 0 else None
 
 
 def pending(db, day):
