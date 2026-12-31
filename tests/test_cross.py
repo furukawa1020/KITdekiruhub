@@ -185,3 +185,13 @@ class Cross(Case):
         self.assertEqual(again.plan, run.plan)
         self.assertEqual(again.advance(self.db), run.problem)
         self.assertEqual(len(pending(self.db, self.day)), 1)
+
+    def test_hints(self):
+        from kit.exam.rounds import resume
+        run = self.begin()
+        run.mark_hint(self.db)
+        again = resume(self.db, run.number)
+        again.advance(self.db)
+        again.finish(self.db, rating=True)
+        self.assertEqual(again.passed, 0)
+        self.assertTrue(history(self.db)[0]["helped"])

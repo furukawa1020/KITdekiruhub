@@ -30,6 +30,17 @@ class Run(Single):
             from .timed import mark
             mark(db, [self.problem])
 
+    def advance(self, db):
+        q = super().advance(db)
+        if q:
+            self.helped = bool(db.execute("SELECT helped FROM cross_run WHERE id=?",
+                                          (self.number,)).fetchone()[0])
+        return q
+
+    def mark_hint(self, db):
+        db.execute("UPDATE cross_run SET helped=1 WHERE id=? AND attempt IS NULL", (self.number,))
+        self.helped = True
+
     def save_attempt(self, db, q, ok, elapsed, mode):
         attempt = insert_attempt(db, q, ok, self.helped, elapsed, mode, self.day)
         db.execute("UPDATE cross_run SET attempt=? WHERE id=?", (attempt, self.number))

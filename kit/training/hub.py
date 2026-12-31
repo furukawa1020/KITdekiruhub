@@ -128,6 +128,10 @@ class Player:
         self.session.replays = self.plays
         if self.slow or self.plays > 1:
             self.session.helped = True
+            from kit.exam.rounds import Run
+            if isinstance(self.session, Run):
+                with connect() as db:
+                    self.session.mark_hint(db)
         self.status.config(text=f"再生 {self.plays} 回　" +
                            ("支援あり" if self.session.helped else "通常速度・初回"))
 

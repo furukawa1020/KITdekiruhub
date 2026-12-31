@@ -364,6 +364,8 @@ class Desktop:
                 from kit.exam.rounds import Run
                 if isinstance(s, Run):
                     from kit.exam import tutor
+                    if s.helped:
+                        label(box, "中断前のヒント利用を引き継ぎました。", 15, SUB)
                     button(row, "中断して保存", lambda: tutor.show(self, s.plan))
                 elif isinstance(s, dashboard.Route):
                     if s.helped:
@@ -381,7 +383,8 @@ class Desktop:
         steps = ladder(self.session.current)
         if self.stage < len(steps):
             from kit.exam.pilot import Route
-            if isinstance(self.session, (Practice, Route)):
+            from kit.exam.rounds import Run
+            if isinstance(self.session, (Practice, Route, Run)):
                 with connect() as db:
                     self.session.mark_hint(db)
             self.session.helped = True
