@@ -78,4 +78,8 @@ def start(app, day, plan, item):
         current = day == date.today() and item in shortlist(candidates(db, day, plan))
     if not current:
         return show(app, plan)
-    app.single(item.q, item.why)
+    from .rounds import Run
+    with connect() as db:
+        app.session = Run(db, plan, item)
+    app.drafts.pop(item.q.id, None)
+    app.next_question()

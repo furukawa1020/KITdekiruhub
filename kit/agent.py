@@ -142,6 +142,9 @@ class Session:
             self.replays = 0
         return self.current
 
+    def save_attempt(self, db, q, ok, elapsed, mode):
+        return record(db, q, ok, self.helped, elapsed, mode, self.day)
+
     def finish(self, db, answer=None, *, rating=None, mode="desktop"):
         q = self.current
         if q is None:
@@ -160,7 +163,7 @@ class Session:
         if self.exam:
             from math import ceil
             elapsed = ceil(round(elapsed, 6))
-        self.attempt = record(db, q, ok, self.helped, elapsed, mode, self.day)
+        self.attempt = self.save_attempt(db, q, ok, elapsed, mode)
         from kit.training.confidence import save
         save(db, self.attempt, self.confidence)
         if self.replays:

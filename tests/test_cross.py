@@ -155,3 +155,15 @@ class Cross(Case):
             tutor.start(app, self.day, cross.Plan(), item)
             show.assert_called_once()
             app.single.assert_not_called()
+
+    def begin(self, key="warm2", minutes=15):
+        from kit.exam.rounds import Run
+        run = Run(self.db, cross.Plan(minutes=minutes), cross.Option(lookup(key), "test", 0))
+        run.advance(self.db)
+        return run
+
+    def test_track(self):
+        run = self.begin()
+        run.finish(self.db, run.problem.answers[0])
+        self.assertEqual(self.db.execute("SELECT attempt FROM cross_run").fetchone()[0],
+                         history(self.db)[0]["id"])

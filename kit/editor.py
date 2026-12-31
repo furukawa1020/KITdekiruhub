@@ -223,6 +223,10 @@ class Editor:
         if self.session.exam:
             self.session.exam_error = error
             return self.finish(not error)
+        from kit.exam.rounds import Run
+        if error and isinstance(self.session, Run):
+            self.session.exam_error = error
+            return self.finish(False)
         if error:
             self.result.config(text=error + "\n修正して再提出するか、復習に回せます。")
             if self.failure_id is None:
