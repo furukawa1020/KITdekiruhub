@@ -33,3 +33,8 @@ class Cross(Case):
         self.assertNotIn("code", self.subjects(minutes=4))
         ids = [p.q.id for p in self.options() if p.q.subject == "code"]
         self.assertTrue(ids and set(ids) <= CASES.keys())
+
+    def test_oral(self):
+        prompts = {p.why for p in self.options() if p.q.subject == "oral"}
+        self.assertEqual(len(prompts), 2)
+        self.assertTrue(all("自己評価" in why for why in prompts))
