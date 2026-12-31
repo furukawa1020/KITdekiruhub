@@ -154,3 +154,17 @@ def make_component(r):
         Step("両成分を辺1本でつないだ後に到達可能な数は？（自身を除く）", a+b-1,
              f"新たに別成分の {b} 頂点が全て到達可能になる。"),
     )
+
+
+@topic("priority", "code", "heap", "優先度付きキュー　最小値を抜いてから追加した後の先頭")
+def make_priority(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    values = [a+b, a, a+b+c, a+c]
+    remaining = a+min(b, c)
+    return Pair(
+        f"空の最小ヒープに {values} を順に追加する。",
+        Step("最初の取り出しで得る値は？", a,
+             f"最小キー {a} が根にある。"),
+        Step(f"その直後に {c} を追加した場合、次の最小値は？", min(remaining, c),
+             f"残った最小値 {remaining} と、新しく加えた {c} の小さい方を採用する。"),
+    )
