@@ -16,6 +16,8 @@ def shortcut(app, box, day):
         resting = rest(db, day)
     row = frame(box, pady=(12, 0))
     button(row, "院試Agent", lambda: show(app), INK, GREEN)
+    from . import tutor
+    button(row, "総合おまかせ", lambda: tutor.show(app))
     if picks:
         first = picks[0]
         button(row, f"1問開始　{first.topic.title}（約{first.topic.minutes}分）",

@@ -140,7 +140,7 @@ COACHING = {
 }
 
 
-def plan(db, day, goal=Goal()):
+def plan(db, day, goal=Goal(), *, pool=False):
     rows = attempts(history(db), day)
     limit = available(db, day, goal)
     weights = shares(db, day)
@@ -209,6 +209,9 @@ def plan(db, day, goal=Goal()):
         if catch_up and not selected and not spent[subject] and goal.kind == "auto":
             rank = 1.5
         return (rank, (spent[subject] + 1) / weights[subject], *order[1:])
+
+    if pool:
+        return [item for _, item in choices]
 
     selected = []
     while choices:

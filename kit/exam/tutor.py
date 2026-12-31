@@ -1,0 +1,33 @@
+"""Native entry point to the integrated study planner."""
+from dataclasses import replace
+from datetime import date
+
+from kit.commands.subjects import SUBJECTS
+from kit.db import connect
+from .cross import Plan, candidates
+
+
+def show(app, plan=Plan()):
+    from kit.desktop import button, frame, label, GREEN, INK, SUB
+    day = date.today()
+    with connect() as db:
+        options = candidates(db, day, plan)
+    box = app.screen("今日の提案", "総合おまかせ", "院試Agent")
+    label(box, f"今回の上限 {plan.minutes}分", 16, SUB)
+    if options:
+        offer(app, box, day, plan, options[0])
+    else:
+        label(box, "現在の時間・志望先・休止設定で出せる問題はありません。", 16, SUB)
+    button(frame(box, pady=10), "ホームに戻る", app.home)
+
+
+def offer(app, box, day, plan, item):
+    from kit.desktop import button, frame, label, INK, GREEN, SUB
+    q = item.q
+    label(box, f"{SUBJECTS[q.subject]}　{item.title}　約{q.mins}分", 19, bold=True, pady=6)
+    label(box, item.why, 15, SUB)
+    button(frame(box, pady=6), "この課題を開始", lambda: start(app, day, plan, item), INK, GREEN)
+
+
+def start(app, day, plan, item):
+    app.single(item.q, item.why)
