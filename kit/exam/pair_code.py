@@ -181,3 +181,17 @@ def make_cover(r):
         Step("終了と次の開始に正の間隔が必要なら最大何件？", 2,
              "中央の予定を外して最初と3番目を選ぶ。全時間の予定は他と両立しない。"),
     )
+
+
+@topic("rotate", "code", "scan", "循環配列　左右の回転で先頭に来る要素")
+def make_rotate(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)+2
+    values = [a+i*b for i in range(5)]
+    k = a % 2 + 1
+    return Pair(
+        f"配列 {values} の端からはみ出した要素は反対の端へ回す。毎回元の配列から始める。",
+        Step(f"左に {k} 個回したとき先頭の値は？", values[k],
+             f"元の0始まりの添字 {k} にあった要素が先頭に来る。"),
+        Step(f"右に {k} 個回したとき先頭の値は？", values[-k],
+             f"元の末尾から {k} 番目、添字 {5-k} の要素を使う。"),
+    )
