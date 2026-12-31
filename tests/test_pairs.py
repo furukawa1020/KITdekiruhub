@@ -234,3 +234,6 @@ class Pairs(Case):
 
     def test_negative_answers(self):
         self.check("negative", (32, 35))
+
+    def test_scale_answers(self):
+        self.check("scale", (1250, Fraction(25, 4)))
