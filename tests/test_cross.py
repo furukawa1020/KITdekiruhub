@@ -87,3 +87,8 @@ class Cross(Case):
         self.assertNotIn("code", self.subjects(school=TRACKS["risk"][0]))
         self.assertIn("code", self.subjects())
         self.assertFalse(self.options(school="A"))
+
+    def test_quiet(self):
+        from kit.training.listening import transcript
+        self.assertFalse(any(transcript(p.q) or p.q.subject in ("oral", "code")
+                             for p in self.options(quiet=True)))

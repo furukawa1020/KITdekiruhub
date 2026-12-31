@@ -24,6 +24,9 @@ def show(app, plan=Plan()):
     menu.current(names.index(plan.school))
     menu.pack(side="left")
     menu.bind("<<ComboboxSelected>>", lambda e: show(app, replace(plan, school=names[menu.current()])))
+    toggles = frame(box, pady=6)
+    button(toggles, "通常に戻す" if plan.quiet else "静かな場所で",
+           lambda: show(app, replace(plan, quiet=not plan.quiet)))
     if options:
         offer(app, box, day, plan, options[0])
     else:
