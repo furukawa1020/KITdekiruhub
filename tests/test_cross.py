@@ -72,3 +72,10 @@ class Cross(Case):
         self.assertEqual(self.options()[0].q.id, "oral1")
         record(self.db, lookup("oral1"), True, day=self.day)
         self.assertNotIn("oral1", {p.q.id for p in self.options()})
+
+    def test_paper(self):
+        from kit.exam.papers import save
+        save(self.db, "A", "24", "1", 3, 10, day=self.old, subject="algo")
+        self.assertEqual(self.options()[0].q.subject, "algo")
+        save(self.db, "A", "24", "1", 10, 10, day=self.day, subject="algo")
+        self.assertFalse(any("50％" in p.why for p in self.options()))
