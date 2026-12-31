@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from kit.bank import Question, bank
+from kit.commands.codebook import CASES
 from kit.commands.review import schedule
 from kit.history import history, independent
 from kit.training.skills import skill, name
@@ -46,6 +47,8 @@ def candidates(db, day, plan=Plan()):
             continue
         if q.subject == "english" and q.answers[0] != "@self":
             choices.append(Option(q, "英語の復習" if q.id in dates else "新しい英文", 4))
+        if q.id in CASES:
+            choices.append(Option(q, "Pythonで実装してテストに提出", 4))
     for pick in pilot.plan(db, day, pilot.Goal(limit), pool=True):
         q = question(pick.qid)
         choices.append(Option(q, pick.reason, 2 if q.id in dates else 4))
