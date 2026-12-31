@@ -168,3 +168,21 @@ def suggest(db, day, plan, rows, limit):
             yield Option(Task(key, seed), "二段階演習　"+reason, 1 if failed else 2)
         else:
             yield Option(Task(key, seed), "二段階演習　条件を変えて比較", 4)
+
+
+def first_pass(rows):
+    seen_tasks = set()
+    stats = {}
+    for row in rows:
+        key = row["topic"]
+        if key not in TOPICS:
+            continue
+        task = key, exercise(key, row["seed"])
+        if task in seen_tasks:
+            continue
+        seen_tasks.add(task)
+        result = stats.setdefault(TOPICS[key].subject, [0, 0, 0])
+        result[0] += 1
+        result[1] += int(row["first"] and row["second"])
+        result[2] += int(row["first"] and not row["second"])
+    return stats

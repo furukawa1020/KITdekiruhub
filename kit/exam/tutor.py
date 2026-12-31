@@ -151,7 +151,10 @@ def summary(app):
                lambda key=group: show(app, Plan(focus=key)))
     from . import pairs, pair_ui
     with connect() as db:
-        changed = pairs.changed(pairs.records(db, date.today()))
+        rows = pairs.records(db, date.today())
+        changed = pairs.changed(rows)
+    for subject, (n, passed, missed) in pairs.first_pass(rows).items():
+        label(box, f"{SUBJECTS[subject]}　二段階の初回通過 {passed}/{n}（{passed/n:.0%}）　後半だけ失点 {missed}")
     if changed:
         label(box, "条件を変えた後半だけ失点したテーマ", 18, bold=True)
     for key, seed in changed.items():
