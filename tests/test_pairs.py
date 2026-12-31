@@ -59,3 +59,9 @@ class Pairs(Case):
         self.assertEqual(self.next_seed(), 7)
         self.log((True, True), 0, 7)
         self.assertIsNone(self.next_seed())
+
+    def test_new_case(self):
+        self.log((False, True), 6)
+        self.log((True, True), 4)
+        self.assertIsNotNone(self.next_seed())
+        self.assertNotEqual(pairs.exercise("pooled", self.next_seed()), pairs.exercise("pooled", 0))
