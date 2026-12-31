@@ -67,3 +67,17 @@ def make_baseline(r):
         Step("What is the score without preprocessing minus the baseline score? Use a negative value if lower.", b-c,
              f"除去で失った {c} 点を元の差 {b} 点から引く。負なら基準未満。"),
     )
+
+
+@topic("balance", "english", "reading", "研究英語・標本　均等割付と除外後の少ない群の人数")
+def make_balance(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    size = 5*b
+    x, y = max(a,c), min(a,c)-1
+    return Pair(
+        f"We assigned {2*size} people equally to two arms. We then excluded {x} from the intervention arm and {y} from the control arm.",
+        Step("How many people were initially in each arm?", size,
+             "equally to two arms なので初めは総数を2で割る。"),
+        Step("How many remained in the smaller arm?", size-x,
+             f"除外数が多い群が小さい。{size}−{x}。"),
+    )

@@ -228,3 +228,6 @@ class Pairs(Case):
 
     def test_baseline_answers(self):
         self.check("baseline", (7, 4))
+
+    def test_balance_answers(self):
+        self.check("balance", (35, 30))
