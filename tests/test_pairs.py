@@ -112,3 +112,12 @@ class Pairs(Case):
         self.log((True, True))
         self.log((True, True), seed=1)
         self.assertEqual(pairs.first_pass(pairs.records(self.db, self.day)), {"prob": [2, 1, 1]})
+
+    def test_manual_budget(self):
+        from kit.exam import pair_ui
+        from kit.exam.cross import Plan
+        app = Mock()
+        with self.assertRaises(ValueError):
+            pair_ui.start(app, "pooled", 0, Plan(2))
+        app.screen.assert_not_called()
+        self.assertFalse(pairs.seen(self.db))
