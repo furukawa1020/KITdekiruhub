@@ -138,3 +138,17 @@ def make_weight(r):
         Step(f"If the two parts count equally instead, what minimum interview score would yield {target} overall with the same written score?", 2*target-written,
              f"均等なら2科目合計が {2*target} 必要。筆記の {written} を引く。"),
     )
+
+
+@topic("interval", "english", "compare", "英文グラフ・不確実性　誤差幅と区間の重なる長さ")
+def make_interval(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    x = 10*b
+    y = x+c
+    return Pair(
+        f"The plot reports A as {x} ± {a} and B as {y} ± {a}. Each bar extends equally in both directions.",
+        Step("What is the full width of the interval for A?", 2*a,
+             "± は片側の幅。全幅はその2倍。"),
+        Step("What is the length of the overlap between the intervals?", max(0, 2*a-c),
+             f"右端の小さい方 {x+a} から左端の大きい方 {y-a} を引き、負なら0にする。"),
+    )
