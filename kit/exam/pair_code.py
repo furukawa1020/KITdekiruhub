@@ -57,3 +57,17 @@ def make_window(r):
         Step("3個選ぶ場合の最大和は？", max(three),
              f"各窓に右隣の値を加算すると {three}。負の値も含める。"),
     )
+
+
+@topic("freq", "code", "hash", "頻度表　一致する添字ペアと新しい重複の寄与")
+def make_freq(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    # Separate the labels from their frequencies.
+    x, y = b, b+1
+    return Pair(
+        f"整数 {x} が {a} 個、{y} が {c} 個の配列。異なる添字 i < j で値が等しい組を数える。",
+        Step("一致する組の総数は？", a*(a-1)//2 + c*(c-1)//2,
+             f"値ごとに2個を選び、{a}×{a-1}/2 + {c}×{c-1}/2。"),
+        Step(f"{x} を末尾に1個追加すると何組増える？", a,
+             f"新しい添字と、既存の {x} の各添字が1組ずつ増える。"),
+    )
