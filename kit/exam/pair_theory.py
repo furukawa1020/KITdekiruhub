@@ -50,3 +50,15 @@ def make_area(r):
         Step("x 軸との間の面積の合計は？", Fraction(b*b+a*a, 2),
              f"負の部分を正に折り返す。三角形2つで ({b*b}+{a*a})/2。"),
     )
+
+
+@topic("conditional", "prob", "sampling", "確率・独立性　復元抽出と非復元抽出の同色確率")
+def make_conditional(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)+2
+    return Pair(
+        f"袋に赤玉 {a} 個と青玉 {b} 個があり、無作為に2回引く。",
+        Step("1回目に引いた玉を戻すとき、同色になる確率は？", Fraction(a*a+b*b, (a+b)**2),
+             f"赤赤と青青を足す。({a}²+{b}²)/{a+b}²。"),
+        Step("戻さずに引くとき、同色になる確率は？", Fraction(a*(a-1)+b*(b-1), (a+b)*(a+b-1)),
+             f"2回目には同色の玉も全体も1個減る。分子は {a}×{a-1}+{b}×{b-1}。"),
+    )

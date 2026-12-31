@@ -273,3 +273,6 @@ class Pairs(Case):
 
     def test_area_answers(self):
         self.check("area", (12, 37))
+
+    def test_conditional_answers(self):
+        self.check("conditional", (Fraction(37, 72), Fraction(31, 66)))
