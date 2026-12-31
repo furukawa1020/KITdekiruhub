@@ -240,3 +240,11 @@ class Cross(Case):
     def test_focus(self):
         for key in ("grammar", "stack", "integral"):
             self.assertEqual({p.group for p in self.options(focus=key)}, {key})
+
+    def test_language(self):
+        self.assertEqual(cross.interpret("総合おまかせ１５分"), cross.Plan())
+        self.assertIsNone(cross.interpret("英語を5分"))
+        self.assertEqual(cross.interpret("総合で復習 交互 8分"),
+                         cross.Plan(8, mode="review", alternate=True))
+        with self.assertRaises(ValueError):
+            cross.interpret("総合で-3分")
