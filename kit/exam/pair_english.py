@@ -1,0 +1,16 @@
+"""Two-part problems for english practice."""
+from fractions import Fraction
+from . import Step
+from .pairs import Pair, topic
+
+
+@topic("retained", "english", "abstract", "研究英語・脱落　募集人数と追跡調査の有効人数")
+def make_retained(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    return Pair(
+        f"We screened {10*b} volunteers. Of these, {a} were ineligible. We enrolled everyone else. At follow-up, {c} enrolled participants did not respond.",
+        Step("How many were enrolled?", 10*b-a,
+             f"screened は候補全員を指す。登録者は {10*b}−{a} 人。"),
+        Step("How many provided follow-up data?", 10*b-a-c,
+             f"did not respond の {c} 人は登録済み。登録者からだけ引く。"),
+    )

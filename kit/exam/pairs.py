@@ -193,3 +193,5 @@ def first_pass(rows):
     return stats
 
 from . import pair_code
+
+from . import pair_english

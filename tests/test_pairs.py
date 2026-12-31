@@ -213,3 +213,6 @@ class Pairs(Case):
 
     def test_matrix_answers(self):
         self.check("matrix", (10, 16))
+
+    def test_retained_answers(self):
+        self.check("retained", (65, 62))
