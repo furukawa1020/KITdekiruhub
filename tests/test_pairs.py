@@ -106,3 +106,9 @@ class Pairs(Case):
         self.assertEqual(p.group, "unbiased")
         self.assertNotIsInstance(p.q, pairs.Task)
         self.assertIsNone(related(self.db, self.day, None, "pooled"))
+
+    def test_stats(self):
+        self.log((True, False), 1)
+        self.log((True, True))
+        self.log((True, True), seed=1)
+        self.assertEqual(pairs.first_pass(pairs.records(self.db, self.day)), {"prob": [2, 1, 1]})
