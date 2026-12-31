@@ -167,3 +167,12 @@ class Cross(Case):
         run.finish(self.db, run.problem.answers[0])
         self.assertEqual(self.db.execute("SELECT attempt FROM cross_run").fetchone()[0],
                          history(self.db)[0]["id"])
+
+    def test_remaining(self):
+        run = self.begin()
+        run.finish(self.db, rating=False)
+        self.assertEqual(run.remaining_plan().minutes, 15-run.problem.mins)
+        run.elapsed = 240.1
+        self.assertEqual(run.remaining_plan().minutes, 10)
+        run.elapsed = 900
+        self.assertIsNone(run.remaining_plan())

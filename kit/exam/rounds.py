@@ -34,3 +34,7 @@ class Run(Single):
         attempt = insert_attempt(db, q, ok, self.helped, elapsed, mode, self.day)
         db.execute("UPDATE cross_run SET attempt=? WHERE id=?", (attempt, self.number))
         return attempt
+
+    def remaining_plan(self):
+        left = self.plan.minutes - max(self.problem.mins, ceil(self.elapsed / 60))
+        return replace(self.plan, minutes=left) if left > 0 else None
