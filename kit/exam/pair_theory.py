@@ -38,3 +38,15 @@ def make_slope(r):
         Step(f"x = {a} における接線の傾きは？", 2*a+b,
              f"導関数は 2x + {b}。x に {a} を代入する。"),
     )
+
+
+@topic("area", "analysis", "integral", "解析・積分　符号付き積分と面積")
+def make_area(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)+2
+    return Pair(
+        f"y = x と x 軸を区間 [−{a}, {b}] で考える。",
+        Step("この区間での x の定積分は？", Fraction(b*b-a*a, 2),
+             f"原始関数は x²/2。右側から左側を引き ({b*b}−{a*a})/2。"),
+        Step("x 軸との間の面積の合計は？", Fraction(b*b+a*a, 2),
+             f"負の部分を正に折り返す。三角形2つで ({b*b}+{a*a})/2。"),
+    )

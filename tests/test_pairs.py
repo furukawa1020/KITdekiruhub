@@ -270,3 +270,6 @@ class Pairs(Case):
 
     def test_slope_answers(self):
         self.check("slope", (20, 17))
+
+    def test_area_answers(self):
+        self.check("area", (12, 37))
