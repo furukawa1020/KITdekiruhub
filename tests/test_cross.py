@@ -195,3 +195,13 @@ class Cross(Case):
         again.finish(self.db, rating=True)
         self.assertEqual(again.passed, 0)
         self.assertTrue(history(self.db)[0]["helped"])
+
+    def test_once(self):
+        from kit.exam.rounds import resume
+        run = self.begin()
+        other = resume(self.db, run.number)
+        other.advance(self.db)
+        run.finish(self.db, rating=True)
+        with self.assertRaises(ValueError):
+            other.finish(self.db, rating=False)
+        self.assertEqual(len(history(self.db)), 1)
