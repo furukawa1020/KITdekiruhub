@@ -14,10 +14,18 @@ def shortcut(app, box, day):
     with connect() as db:
         picks = plan(db, day)
         resting = rest(db, day)
+        from .rounds import pending
+        paused = pending(db, day)
     row = frame(box, pady=(12, 0))
     button(row, "院試Agent", lambda: show(app), INK, GREEN)
     from . import tutor
     button(row, "総合おまかせ", lambda: tutor.show(app))
+    navigation = frame(box, pady=5)
+    if paused:
+        button(navigation, f"総合の続き　{len(paused)}問", lambda: tutor.show(app))
+    from . import pair_ui
+    button(navigation, "二段階演習", lambda: pair_ui.browse(app))
+    button(navigation, "総合の振り返り", lambda: tutor.summary(app))
     if picks:
         first = picks[0]
         button(row, f"1問開始　{first.topic.title}（約{first.topic.minutes}分）",

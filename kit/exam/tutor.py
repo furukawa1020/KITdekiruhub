@@ -22,12 +22,23 @@ def show(app, plan=None):
         plan = plan or defaults(db)
         options = candidates(db, day, plan)
     box = app.screen("今日の提案", "総合おまかせ", "院試Agent")
+    from .pilot import Goal, available
+    with connect() as db:
+        limit = available(db, day, Goal(plan.minutes))
+    label(box, f"今回の上限 {limit}分　日予算の残りと指定時間の短い方を使います。", 15, SUB)
     from .rounds import pending
     with connect() as db:
         unfinished = pending(db, day)
     for r in unfinished:
         row = frame(box, pady=4)
-        button(row, "再開　" + r["qid"], lambda n=r["id"]: resume(app, n))
+        from kit.bank import lookup
+        from .cross import Option
+        try:
+            task = Option(lookup(r["qid"]), r["reason"], 0)
+        except ValueError:
+            label(row, "元の問題が見つかりません。")
+        else:
+            button(row, f"再開　{task.title}（{r['qid']}）", lambda n=r["id"]: resume(app, n))
         button(row, "この中断を破棄", lambda n=r["id"]: cancel(app, plan, n))
     from kit.desktop import entry
     from .cross import duration
@@ -113,12 +124,17 @@ def follow(app, box, plan):
     with connect() as db:
         next_items = candidates(db, day, plan) if plan else []
     if next_items:
-        label(box, f"残りの枠は最大{plan.minutes}分。次の提案です。", 16)
+        from .pilot import Goal, available
+        with connect() as db:
+            left = available(db, day, Goal(plan.minutes))
+        label(box, f"残りの枠は最大{left}分。次の提案です。", 16)
         offer(app, box, day, plan, next_items[0])
         button(frame(box), "別の候補を見る", lambda: show(app, plan))
     else:
         label(box, "この条件での練習はここまでです。")
-    button(frame(box, pady=8), "ホームへ", app.home, INK, GREEN)
+    row = frame(box, pady=8)
+    button(row, "総合の振り返り", lambda: summary(app))
+    button(row, "ホームへ", app.home, INK, GREEN)
 
 
 def resume(app, number):
@@ -154,6 +170,12 @@ def summary(app):
     from . import pairs, pair_ui
     with connect() as db:
         rows = pairs.records(db, date.today())
+        today = [r for r in rows if r["day"] == str(date.today())]
+        if today:
+            both = sum(r["first"] and r["second"] for r in today)
+            label(box, f"今日の二段階演習　両方正解 {both}/{len(today)}件")
+        if rows:
+            label(box, "これまでの初回成績", 18, bold=True)
         changed = pairs.changed(rows)
     for subject, (n, passed, missed) in pairs.first_pass(rows).items():
         label(box, f"{SUBJECTS[subject]}　二段階の初回通過 {passed}/{n}（{passed/n:.0%}）　後半だけ失点 {missed}")

@@ -477,9 +477,12 @@ class Desktop:
         if tip:
             label(box, tip, 16, PURPLE, True, pady=10)
         rule(box)
-        label(box, f"次の復習は {when.month}月{when.day}日。今回の自力正解は {s.passed}/{s.total} 問です。")
         from kit.exam import dashboard
         from kit.exam.rounds import Run
+        if isinstance(s, Run):
+            label(box, f"次の復習は {when.month}月{when.day}日。")
+        else:
+            label(box, f"次の復習は {when.month}月{when.day}日。今回の自力正解は {s.passed}/{s.total} 問です。")
         if isinstance(s, Run):
             from kit.exam import tutor
             return tutor.follow(self, box, s.remaining_plan())

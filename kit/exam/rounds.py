@@ -13,6 +13,7 @@ from . import pilot
 
 def setup(db):
     history(db)
+    db.execute("CREATE TABLE IF NOT EXISTS cross_views(qid TEXT PRIMARY KEY, day TEXT)")
     db.execute("""CREATE TABLE IF NOT EXISTS cross_run(
         id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, qid TEXT NOT NULL,
         reason TEXT NOT NULL, settings TEXT NOT NULL, helped INTEGER DEFAULT 0,
@@ -26,6 +27,7 @@ class Run(Single):
         setup(db)
         self.number = number or db.execute("""INSERT INTO cross_run(day,qid,reason,settings)
             VALUES(?,?,?,?)""", (str(self.day), item.q.id, item.why, json.dumps(asdict(plan)))).lastrowid
+        db.execute("INSERT OR IGNORE INTO cross_views VALUES(?,?)", (self.problem.id, str(self.day)))
         if self.problem.id.startswith("v-x-"):
             from .timed import mark
             mark(db, [self.problem])
@@ -33,8 +35,11 @@ class Run(Single):
     def advance(self, db):
         q = super().advance(db)
         if q:
-            self.helped = bool(db.execute("SELECT helped FROM cross_run WHERE id=?",
-                                          (self.number,)).fetchone()[0])
+            row = db.execute("SELECT helped FROM cross_run WHERE id=? AND attempt IS NULL",
+                             (self.number,)).fetchone()
+            if not row:
+                raise ValueError("この練習はすでに終了しています。")
+            self.helped = bool(row[0])
         return q
 
     def mark_hint(self, db):

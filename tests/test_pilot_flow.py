@@ -96,3 +96,31 @@ class Flow(Case):
         self.assertEqual(self.app.session.current.subject, "risk")
         self.submit("-1000000")
         self.assertFalse(any(k.startswith("次へ") for k in self.buttons))
+
+    def test_integrated_path(self):
+        from kit.exam import cross, pairs, rounds
+        with connect() as db:
+            cross.defaults(db, cross.Plan(15, quiet=True))
+        dashboard.shortcut(self.app, Mock(), date.today())
+        self.click("総合おまかせ")
+        self.click("この課題を開始")
+        q = self.app.session.current
+        self.click("ヒント")
+        self.click("中断して保存")
+        self.click("再開　")
+        self.assertTrue(self.app.session.helped)
+        self.submit(q.answers[0])
+        self.click("総合の振り返り")
+        self.click("総合おまかせへ")
+        self.click("二段階演習のテーマ")
+        self.click("確率統計")
+        fields = [Mock(), Mock()]
+        with patch("kit.desktop.entry", side_effect=fields):
+            self.click("集団の合併")
+        fields[0].get.return_value = "1610"
+        fields[1].get.return_value = "1615/26"
+        self.click("2問を採点")
+        self.click("総合の振り返り")
+        with connect() as db:
+            self.assertEqual(rounds.counts(db, date.today()), {"支援あり": 1})
+            self.assertEqual(pairs.first_pass(pairs.records(db, date.today())), {"prob": [1, 1, 0]})

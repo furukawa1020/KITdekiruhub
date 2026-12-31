@@ -1,6 +1,6 @@
 """Select one cross-subject activity at a time from on-device evidence."""
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import timedelta
 
 from kit.bank import Question, bank
 from kit.commands.codebook import CASES
@@ -126,11 +126,16 @@ def candidates(db, day, plan=Plan()):
     shares = weights(db, day, plan)
     choices = [p for p in choices if shares.get(p.q.subject)]
 
+    from .rounds import pending
+    unfinished = {r["qid"] for r in pending(db, day)}
+    choices = [p for p in choices if p.q.id not in unfinished]
     if plan.mode == "review":
         choices = [p for p in choices if p.q.id in dates or p.q.id in oral]
     if plan.mode == "new":
         from kit.training.exposure import displays
         seen = {k for k, r in displays(db).items() if r["opened"] <= str(day)}
+        seen.update(row[0] for row in db.execute("SELECT qid FROM cross_run WHERE day<=?", (str(day),)))
+        seen.update(row[0] for row in db.execute("SELECT qid FROM cross_views WHERE day<=?", (str(day),)))
         seen.update(r["qid"] for r in rows)
         from .interview import rows as log
         seen.update(r["qid"] for r in log(db) if r["day"] <= str(day))
@@ -160,6 +165,12 @@ def candidates(db, day, plan=Plan()):
     if plan.focus:
         choices = [p for p in choices if p.group == plan.focus]
     last = plan.last_subject or (rows[-1]["subject"] if rows and rows[-1]["day"] == str(day) else "")
+    if plan.alternate and not plan.last_subject and pair_rows and pair_rows[-1]["day"] == str(day):
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='pair_anchor'").fetchone():
+            anchor = db.execute("SELECT attempt FROM pair_anchor WHERE id=?",
+                                (pair_rows[-1]["id"],)).fetchone()
+            if anchor and (not rows or rows[-1]["id"] <= anchor[0]):
+                last = pairs.TOPICS[pair_rows[-1]["topic"]].subject
     if plan.alternate and last:
         choices = [p for p in choices if p.q.subject != last] or choices
 
