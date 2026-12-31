@@ -260,3 +260,14 @@ class Cross(Case):
         cross.pilot.rest(self.db, self.day, False)
         self.assertTrue(claim(self.db, now))
         self.assertFalse(claim(self.db, now))
+
+    def test_popup(self):
+        from kit.alerts import Alerts
+        popup = Mock(exam_mode=False, cross_mode=True)
+        with patch("kit.exam.tutor.show") as show:
+            popup.app.busy = True
+            Alerts.start(popup)
+            show.assert_not_called()
+            popup.app.busy = False
+            Alerts.start(popup)
+            show.assert_called_once_with(popup.app)

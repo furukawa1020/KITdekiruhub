@@ -114,8 +114,12 @@ class Alerts:
         with connect() as db:
             day = datetime.now().date()
             info = overview(db, day)
-            self.exam_mode = exam_only(db)
-            self.pick = suggestion(db, day) if not self.exam_mode and targeted(db) else None
+            self.cross_mode = integrated(db)
+            self.exam_mode = not self.cross_mode and exam_only(db)
+            if self.cross_mode:
+                from kit.exam.cross import candidates, defaults
+                items = candidates(db, day, defaults(db))
+            self.pick = suggestion(db, day) if not self.cross_mode and not self.exam_mode and targeted(db) else None
             if self.exam_mode:
                 from kit.exam.pilot import plan
                 items = plan(db, day)
@@ -130,6 +134,11 @@ class Alerts:
         if self.exam_mode:
             title = "院試Agentの提案"
             line = (f"{items[0].topic.title}　約{items[0].topic.minutes}分　{items[0].reason}"
+                    if items else "今は提案できる問題がありません。")
+        if self.cross_mode:
+            from kit.commands.subjects import SUBJECTS
+            title = "総合おまかせ"
+            line = (f"{SUBJECTS[items[0].q.subject]}　約{items[0].q.mins}分　{items[0].why}"
                     if items else "今は提案できる問題がありません。")
         if self.pick:
             from kit.commands.subjects import SUBJECTS
@@ -192,6 +201,9 @@ class Alerts:
         self.root.lift()
         if self.app.busy:
             return
+        if getattr(self, "cross_mode", False):
+            from kit.exam import tutor
+            return tutor.show(self.app)
         if self.pick:
             self.app.single(*self.pick)
         else:
