@@ -191,3 +191,5 @@ def first_pass(rows):
         result[1] += int(row["first"] and row["second"])
         result[2] += int(row["first"] and not row["second"])
     return stats
+
+from . import pair_code

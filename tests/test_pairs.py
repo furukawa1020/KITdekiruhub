@@ -142,3 +142,6 @@ class Pairs(Case):
         rounds.cancel(self.db, run.number)
         self.assertNotIn("oral1", {p.q.id for p in cross.candidates(
             self.db, self.day, cross.Plan(mode="new"))})
+
+    def test_checksum_answers(self):
+        self.check("checksum", (10, 18))
