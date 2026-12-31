@@ -243,6 +243,11 @@ class Desktop:
     def request(self):
         from kit.exam.plan import match_topic
         message = self.message.get()
+        if "総合" in message:
+            from kit.exam import cross, tutor
+            with connect() as db:
+                plan = cross.interpret(message, cross.defaults(db))
+            return tutor.show(self, plan)
         from kit.exam import dashboard
         from kit.exam.pilot import interpret_goal
         goal = interpret_goal(message)

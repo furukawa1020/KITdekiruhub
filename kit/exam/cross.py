@@ -172,3 +172,18 @@ def defaults(db, save=None):
         db.execute("INSERT OR REPLACE INTO cross_settings VALUES(1,?)", (json.dumps(data),))
     row = db.execute("SELECT data FROM cross_settings WHERE id=1").fetchone()
     return Plan(**json.loads(row[0])) if row else Plan()
+
+
+def interpret(message, base=Plan()):
+    import re
+    from dataclasses import replace
+    from kit.grading import normalize
+    text = normalize(message)
+    if "総合" not in text:
+        return None
+    match = re.search(r"([+-]?[0-9.]+) *分", text)
+    mode = ("review" if "復習" in text else "new" if "初見" in text else
+            "auto" if "おまかせ" in text else base.mode)
+    return replace(base, minutes=duration(match[1]) if match else base.minutes, mode=mode,
+                   light=base.light or "軽" in text, quiet=base.quiet or "静か" in text,
+                   alternate=base.alternate or "交互" in text)
