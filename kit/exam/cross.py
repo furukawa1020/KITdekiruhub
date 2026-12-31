@@ -68,7 +68,13 @@ def candidates(db, day, plan=Plan()):
     shares = weights(db, day, plan)
     choices = [p for p in choices if shares.get(p.q.subject)]
 
+    from collections import Counter
+    used = Counter()
+    for r in rows:
+        if r["day"] >= str(day-timedelta(days=6)):
+            used[r["subject"]] += max(1, (r["seconds"]+59)//60)
+
     def order(item):
-        return item.rank, -shares[item.q.subject], item.q.level, item.q.mins
+        return item.rank, (used[item.q.subject]+1)/shares[item.q.subject], item.q.level, item.q.mins
 
     return sorted(choices, key=order)
