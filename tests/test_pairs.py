@@ -201,3 +201,6 @@ class Pairs(Case):
 
     def test_priority_answers(self):
         self.check("priority", (5, 3))
+
+    def test_cover_answers(self):
+        self.check("cover", (3, 2))
