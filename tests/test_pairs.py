@@ -291,3 +291,6 @@ class Pairs(Case):
 
     def test_block_answers(self):
         self.check("block", (6, 249))
+
+    def test_flow_answers(self):
+        self.check("flow", (8, 10))
