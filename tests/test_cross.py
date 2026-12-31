@@ -119,3 +119,8 @@ class Cross(Case):
     def test_light(self):
         opts = self.options(light=True)
         self.assertTrue(opts and all(p.q.mins <= 3 and p.q.level <= 2 for p in opts))
+
+    def test_alternate(self):
+        record(self.db, lookup("oral1"), False, day=self.day)
+        self.assertNotIn("oral", self.subjects(alternate=True))
+        self.assertIn("oral", self.subjects())
