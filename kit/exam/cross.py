@@ -145,3 +145,12 @@ def candidates(db, day, plan=Plan()):
         return item.rank, (used[item.q.subject]+1)/shares[item.q.subject], item.q.level, item.q.mins
 
     return sorted(choices, key=order)
+
+
+def shortlist(options):
+    result = {}
+    for item in options:
+        result.setdefault(item.q.subject, item)
+        if len(result) == 3:
+            break
+    return list(result.values())
