@@ -27,3 +27,9 @@ class Cross(Case):
         self.assertTrue({"linear", "english", "risk"} <= self.subjects())
         self.assertTrue(all(p.why and p.title for p in self.options()))
         self.assertFalse(history(self.db))
+
+    def test_code(self):
+        from kit.commands.codebook import CASES
+        self.assertNotIn("code", self.subjects(minutes=4))
+        ids = [p.q.id for p in self.options() if p.q.subject == "code"]
+        self.assertTrue(ids and set(ids) <= CASES.keys())
