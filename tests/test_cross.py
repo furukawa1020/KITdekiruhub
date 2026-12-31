@@ -176,3 +176,12 @@ class Cross(Case):
         self.assertEqual(run.remaining_plan().minutes, 10)
         run.elapsed = 900
         self.assertIsNone(run.remaining_plan())
+
+    def test_restore(self):
+        from kit.exam.rounds import pending, resume
+        run = self.begin(minutes=9)
+        self.assertFalse(pending(self.db, self.old))
+        again = resume(self.db, run.number)
+        self.assertEqual(again.plan, run.plan)
+        self.assertEqual(again.advance(self.db), run.problem)
+        self.assertEqual(len(pending(self.db, self.day)), 1)
