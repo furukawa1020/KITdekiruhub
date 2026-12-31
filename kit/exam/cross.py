@@ -1,0 +1,56 @@
+"""Select one cross-subject activity at a time from on-device evidence."""
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+from kit.bank import Question, bank
+from kit.commands.review import schedule
+from kit.history import history, independent
+from kit.training.skills import skill, name
+from . import TOPICS, parse, question, pilot
+
+
+@dataclass(frozen=True)
+class Plan:
+    minutes: int = 15
+
+
+@dataclass(frozen=True)
+class Option:
+    q: Question
+    why: str
+    rank: int
+
+    @property
+    def group(self):
+        if self.q.id.startswith("v-x-"):
+            return parse(self.q.id)[0]
+        return skill(self.q.id, self.q.subject)
+
+    @property
+    def title(self):
+        if self.group in TOPICS:
+            return TOPICS[self.group].title
+        return name(self.group)
+
+
+def candidates(db, day, plan=Plan()):
+    limit = pilot.available(db, day, pilot.Goal(plan.minutes))
+    if not limit or pilot.rest(db, day):
+        return []
+    rows = [r for r in history(db) if r["day"] <= str(day)]
+    dates = schedule(rows)
+    items = bank()
+    choices = []
+    for q in items.values():
+        if q.mins > limit or dates.get(q.id, day) > day:
+            continue
+        if q.subject == "english" and q.answers[0] != "@self":
+            choices.append(Option(q, "英語の復習" if q.id in dates else "新しい英文", 4))
+    for pick in pilot.plan(db, day, pilot.Goal(limit), pool=True):
+        q = question(pick.qid)
+        choices.append(Option(q, pick.reason, 2 if q.id in dates else 4))
+
+    def order(item):
+        return item.rank, item.q.level, item.q.mins
+
+    return sorted(choices, key=order)

@@ -1,0 +1,29 @@
+from datetime import date, timedelta
+from unittest.mock import Mock, patch
+
+from kit.bank import lookup
+from kit.commands.profiles import apply, TRACKS
+from kit.db import connect
+from kit.exam import cross
+from kit.history import history, record
+from tests.base import Case
+
+
+class Cross(Case):
+    day = date.today()
+    old = day - timedelta(days=1)
+
+    def setUp(self):
+        super().setUp()
+        self.db = self.enterContext(connect())
+
+    def options(self, **kw):
+        return cross.candidates(self.db, self.day, cross.Plan(**kw))
+
+    def subjects(self, **kw):
+        return {p.q.subject for p in self.options(**kw)}
+
+    def test_mix(self):
+        self.assertTrue({"linear", "english", "risk"} <= self.subjects())
+        self.assertTrue(all(p.why and p.title for p in self.options()))
+        self.assertFalse(history(self.db))
