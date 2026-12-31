@@ -14,6 +14,7 @@ from . import TOPICS, parse, question, pilot
 class Plan:
     minutes: int = 15
     school: str = ""
+    quiet: bool = False
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,9 @@ def candidates(db, day, plan=Plan()):
     shares = weights(db, day, plan)
     choices = [p for p in choices if shares.get(p.q.subject)]
 
+    if plan.quiet:
+        from kit.training.listening import transcript
+        choices = [p for p in choices if p.q.subject not in ("oral", "code") and not transcript(p.q)]
     from collections import Counter
     used = Counter()
     for r in rows:
