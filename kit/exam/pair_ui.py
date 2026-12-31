@@ -59,3 +59,32 @@ def start(app, key, seed, plan=None):
     row = frame(box, pady=12)
     button(row, "2問を採点する", submit, INK, GREEN)
     button(row, "提出せず戻る", lambda: tutor.show(app, plan))
+
+
+def browse(app, plan=None, subject=""):
+    from kit.commands.subjects import SUBJECTS
+    from kit.desktop import button, frame, label
+    from . import tutor
+    from .cross import defaults
+    box = app.screen("", "二段階演習", "科目を選んで練習　各3分")
+    with connect() as db:
+        plan = plan or defaults(db)
+        rows = pairs.records(db, date.today())
+        seen = pairs.seen(db)
+    button(frame(box), "総合おまかせに戻る", lambda: tutor.show(app, plan))
+    if not subject:
+        for name in dict.fromkeys(t.subject for t in pairs.TOPICS.values()):
+            button(frame(box, pady=3), SUBJECTS[name], lambda s=name: browse(app, plan, s))
+        return
+    button(frame(box), "別の科目を選ぶ", lambda: browse(app, plan))
+    label(box, SUBJECTS[subject]+"　手動でテーマを選びます。復習期日前でも解き直せます。")
+    latest = pairs.latest(rows)
+    for key, topic in pairs.TOPICS.items():
+        if topic.subject != subject:
+            continue
+        previous = latest.get(key)
+        retry = previous and not (previous["first"] and previous["second"])
+        seed = previous["seed"] if retry else pairs.fresh(key, rows+seen)
+        if seed is not None:
+            button(frame(box, pady=3), ("解き直し　" if retry else "") + topic.title,
+                   lambda k=key, n=seed: start(app, k, n, plan))
