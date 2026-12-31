@@ -42,6 +42,15 @@ class Run(Single):
         self.helped = True
 
     def save_attempt(self, db, q, ok, elapsed, mode):
+        if self.day != date.today():
+            raise ValueError("日付が変わりました。総合おまかせを開き直してください。")
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT helped FROM cross_run WHERE id=? AND attempt IS NULL",
+                         (self.number,)).fetchone()
+        if not row:
+            raise ValueError("この練習はすでに終了しています。")
+        self.helped = self.helped or bool(row[0])
         attempt = insert_attempt(db, q, ok, self.helped, elapsed, mode, self.day)
         db.execute("UPDATE cross_run SET attempt=? WHERE id=?", (attempt, self.number))
         return attempt
