@@ -30,8 +30,9 @@ class Cross(Case):
 
     def test_code(self):
         from kit.commands.codebook import CASES
-        self.assertNotIn("code", self.subjects(minutes=4))
-        ids = [p.q.id for p in self.options() if p.q.subject == "code"]
+        self.assertNotIn("code", {p.q.subject for p in self.options(minutes=4)
+                                  if not isinstance(p.q, cross.pairs.Task)})
+        ids = [p.q.id for p in self.options() if p.q.subject == "code" and not isinstance(p.q, cross.pairs.Task)]
         self.assertTrue(ids and set(ids) <= CASES.keys())
 
     def test_oral(self):

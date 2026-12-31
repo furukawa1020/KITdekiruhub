@@ -5,10 +5,20 @@ from kit.db import connect
 from . import pairs
 
 
-def start(app, key, seed):
+def start(app, key, seed, plan=None):
     from kit.desktop import label, button, entry, frame, INK, GREEN
     from . import tutor
     day = date.today()
+    from .cross import defaults, weights, pilot
+    with connect() as db:
+        plan = plan or defaults(db)
+        subject = pairs.TOPICS[key].subject
+        if (pilot.rest(db, day) or not weights(db, day, plan).get(subject)
+                or pilot.available(db, day, pilot.Goal(plan.minutes)) < pairs.Task.mins
+                or pairs.TOPICS[key].group in pilot.holds(db, day)
+                or plan.quiet and subject == "code"):
+            raise ValueError("志望先・休止設定・空き時間を確認してください。")
+        pairs.open_case(db, key, seed)
     task = pairs.exercise(key, seed)
     box = app.screen("", pairs.TOPICS[key].title, "二段階演習　約3分")
     app.busy = True
@@ -33,8 +43,12 @@ def start(app, key, seed):
         for ok, part in zip(scores, (task.first, task.second)):
             label(feedback, ("正解　" if ok else "見直し　")+part.prompt, 17, bold=True, pady=8)
             label(feedback, f"答え　{part.answer}　{part.method}")
-        button(frame(feedback), "総合おまかせへ", lambda: tutor.show(app))
+        from dataclasses import replace
+        from math import ceil
+        left = plan.minutes - max(pairs.Task.mins, ceil(elapsed/60))
+        remaining = replace(plan, minutes=left, last_subject=subject) if left > 0 else None
+        tutor.follow(app, feedback, remaining)
 
     row = frame(box, pady=12)
     button(row, "2問を採点する", submit, INK, GREEN)
-    button(row, "提出せず戻る", lambda: tutor.show(app))
+    button(row, "提出せず戻る", lambda: tutor.show(app, plan))

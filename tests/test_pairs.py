@@ -73,3 +73,17 @@ class Pairs(Case):
         self.assertEqual(pairs.changed(pairs.records(self.db, self.day)), {"pooled": 0})
         self.log((True, True))
         self.assertFalse(pairs.changed(pairs.records(self.db, self.day)))
+
+    def tasks(self, **kw):
+        from kit.exam.cross import Plan, candidates
+        return [p.q for p in candidates(self.db, self.day, Plan(**kw)) if isinstance(p.q, pairs.Task)]
+
+    def test_integrated(self):
+        self.assertFalse(self.tasks(minutes=2))
+        self.assertFalse(self.tasks(mode="review"))
+        self.assertIn(pairs.Task("pooled", 0), self.tasks())
+        pairs.open_case(self.db, "pooled", 0)
+        self.assertNotIn(pairs.Task("pooled", 0), self.tasks(mode="new"))
+        self.log((False, True), age=1)
+        self.assertEqual(self.tasks(mode="review"), [pairs.Task("pooled", 0)])
+        self.assertNotIn(pairs.Task("pooled", 0), self.tasks(mode="new"))

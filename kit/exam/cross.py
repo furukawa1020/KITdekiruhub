@@ -8,6 +8,7 @@ from kit.commands.review import schedule
 from kit.history import history, independent
 from kit.training.skills import skill, name
 from . import TOPICS, parse, question, pilot
+from . import pairs
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class Plan:
     alternate: bool = False
     skip: tuple = ()
     focus: str = ""
+    last_subject: str = ""
 
     def __post_init__(self):
         pilot.Goal(self.minutes, kind=self.mode)
@@ -34,18 +36,22 @@ def duration(text):
 
 @dataclass(frozen=True)
 class Option:
-    q: Question
+    q: Question | pairs.Task
     why: str
     rank: int
 
     @property
     def group(self):
+        if isinstance(self.q, pairs.Task):
+            return pairs.TOPICS[self.q.key].group
         if self.q.id.startswith("v-x-"):
             return parse(self.q.id)[0]
         return skill(self.q.id, self.q.subject)
 
     @property
     def title(self):
+        if isinstance(self.q, pairs.Task):
+            return pairs.TOPICS[self.q.key].title
         if self.group in TOPICS:
             return TOPICS[self.group].title
         return name(self.group)
@@ -129,6 +135,9 @@ def candidates(db, day, plan=Plan()):
         from .interview import rows as log
         seen.update(r["qid"] for r in log(db) if r["day"] <= str(day))
         choices = [p for p in choices if p.q.id not in seen]
+    pair_rows = pairs.records(db, day)
+    choices.extend(p for p in pairs.suggest(db, day, plan, pair_rows, limit)
+                   if shares.get(p.q.subject))
     if plan.light:
         choices = [p for p in choices if p.q.mins <= 3 and p.q.level <= 2]
     if plan.quiet:
@@ -140,11 +149,15 @@ def candidates(db, day, plan=Plan()):
         if r["day"] >= str(day-timedelta(days=6)):
             used[r["subject"]] += max(1, (r["seconds"]+59)//60)
 
+    for r in pair_rows:
+        if r["day"] >= str(day-timedelta(days=6)) and r["topic"] in pairs.TOPICS:
+            used[pairs.TOPICS[r["topic"]].subject] += max(1, (r["seconds"]+59)//60)
     choices = [p for p in choices if p.q.id not in plan.skip]
     if plan.focus:
         choices = [p for p in choices if p.group == plan.focus]
-    if plan.alternate and rows and rows[-1]["day"] == str(day):
-        choices = [p for p in choices if p.q.subject != rows[-1]["subject"]] or choices
+    last = plan.last_subject or (rows[-1]["subject"] if rows and rows[-1]["day"] == str(day) else "")
+    if plan.alternate and last:
+        choices = [p for p in choices if p.q.subject != last] or choices
 
     def order(item):
         return item.rank, (used[item.q.subject]+1)/shares[item.q.subject], item.q.level, item.q.mins
@@ -169,6 +182,7 @@ def defaults(db, save=None):
         data = asdict(save)
         data.pop("skip")
         data.pop("focus")
+        data.pop("last_subject")
         db.execute("INSERT OR REPLACE INTO cross_settings VALUES(1,?)", (json.dumps(data),))
     row = db.execute("SELECT data FROM cross_settings WHERE id=1").fetchone()
     return Plan(**json.loads(row[0])) if row else Plan()
