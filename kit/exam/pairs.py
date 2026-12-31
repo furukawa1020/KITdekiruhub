@@ -55,3 +55,19 @@ def pooled(r):
                 Step("全員の合計点は？", total, f"人数を掛けて足す。{n}×{x} + {m}×{y}"),
                 Step("1人の点数に集計漏れが5点あった。補正後の全体平均は？",
                      Fraction(total+5, n+m), f"人数は変わらないので ({total}+5)/{n+m}。"))
+
+
+def records(db, day):
+    db.execute("""CREATE TABLE IF NOT EXISTS pair_log(
+        id INTEGER PRIMARY KEY, day TEXT NOT NULL, topic TEXT NOT NULL, seed INTEGER NOT NULL,
+        first INTEGER NOT NULL, second INTEGER NOT NULL, seconds INTEGER NOT NULL)""")
+    return db.execute("SELECT * FROM pair_log WHERE day<=? ORDER BY day,id", (str(day),)).fetchall()
+
+
+def save(db, day, key, seed, scores, elapsed):
+    from math import ceil
+    records(db, day)
+    if key not in TOPICS or len(scores) != 2 or not all(type(v) is bool for v in scores):
+        raise ValueError("出題と採点の結果を確認してください。")
+    db.execute("INSERT INTO pair_log VALUES(NULL,?,?,?,?,?,?)",
+               (str(day), key, seed, *scores, max(0, ceil(elapsed))))

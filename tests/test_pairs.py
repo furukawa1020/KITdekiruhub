@@ -37,3 +37,15 @@ class Pairs(Case):
         with self.assertRaises(ValueError):
             task.grade("", "3")
         self.assertEqual(task.grade("１６１０", "1"), (True, False))
+
+    def log(self, scores, age=0, seed=0, key="pooled"):
+        pairs.save(self.db, self.day-timedelta(days=age), key, seed, scores, 60.1)
+
+    def test_time(self):
+        from kit.agent import overview
+        self.log((True, False))
+        self.log((False, True), age=1)
+        self.assertEqual(overview(self.db, self.day)["spent"], 2)
+        row = pairs.records(self.db, self.day)[-1]
+        self.assertEqual(set(row.keys()), {"id", "day", "topic", "seed", "first", "second", "seconds"})
+        self.assertEqual(row["seconds"], 61)

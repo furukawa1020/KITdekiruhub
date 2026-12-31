@@ -63,6 +63,9 @@ def overview(db, day):
     rows = history(db)
     done = [r for r in rows if r["day"] == str(day)]
     spent = sum(max(1, (r["seconds"]+59)//60) for r in done)
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pair_log'").fetchone():
+        spent += db.execute("SELECT COALESCE(SUM(MAX(1,(seconds+59)/60)),0) FROM pair_log WHERE day=?",
+                            (str(day),)).fetchone()[0]
     deadlines = [(r["day"], r["title"]) for r in due(db)
                  if r["day"] <= str(day + timedelta(days=7))]
     recent = [r for r in rows if str(day-timedelta(days=6)) <= r["day"] <= str(day)]

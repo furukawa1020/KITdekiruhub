@@ -23,6 +23,11 @@ def start(app, key, seed):
 
     def submit():
         scores = task.grade(*(field.get() for field in fields))
+        if day != date.today():
+            raise ValueError("日付が変わりました。練習を開き直してください。")
+        elapsed = monotonic() - started
+        with connect() as db:
+            pairs.save(db, day, key, seed, scores, elapsed)
         feedback = app.screen("", f"{sum(scores)}/2 正解", "二段階演習")
         label(feedback, task.context, 16)
         for ok, part in zip(scores, (task.first, task.second)):
