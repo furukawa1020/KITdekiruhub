@@ -136,8 +136,12 @@ def candidates(db, day, plan=Plan()):
         seen.update(r["qid"] for r in log(db) if r["day"] <= str(day))
         choices = [p for p in choices if p.q.id not in seen]
     pair_rows = pairs.records(db, day)
-    choices.extend(p for p in pairs.suggest(db, day, plan, pair_rows, limit)
-                   if shares.get(p.q.subject))
+    needs = struggling(rows, day)
+    for p in pairs.suggest(db, day, plan, pair_rows, limit):
+        if shares.get(p.q.subject):
+            if p.group in needs and p.rank == 4:
+                p = Option(p.q, "直近の失点を二段階で確認", 2)
+            choices.append(p)
     if plan.light:
         choices = [p for p in choices if p.q.mins <= 3 and p.q.level <= 2]
     if plan.quiet:
@@ -201,3 +205,20 @@ def interpret(message, base=Plan()):
     return replace(base, minutes=duration(match[1]) if match else base.minutes, mode=mode,
                    light=base.light or "軽" in text, quiet=base.quiet or "静か" in text,
                    alternate=base.alternate or "交互" in text)
+
+
+def struggling(rows, day):
+    """Latest attempt per skill, limited to the last two weeks."""
+    last = {}
+    for r in rows:
+        if r["day"] < str(day-timedelta(days=13)):
+            continue
+        key = r["qid"]
+        if key.startswith("v-x-"):
+            group = parse(key)[0]
+        elif r["subject"] in ("code", "english"):
+            group = skill(key, r["subject"])
+        else:
+            continue
+        last[group] = not independent(r)
+    return {key for key, missed in last.items() if missed}
