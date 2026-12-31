@@ -52,7 +52,14 @@ class Cross(Case):
 
     def test_load(self):
         first = self.options()[0].q
-        record(self.db, first, True, seconds=1000, day=self.day-timedelta(days=6))
+        record(self.db, first, True, seconds=60, day=self.day-timedelta(days=6))
         self.assertNotEqual(self.options()[0].q.subject, first.subject)
         record(self.db, first, False, day=self.day+timedelta(days=1))
         self.assertNotIn(first.id, [p.q.id for p in self.options() if p.rank == 0])
+
+    def test_review(self):
+        q = lookup("warm2")
+        record(self.db, q, False, day=self.old)
+        self.assertEqual(self.options()[0].q, q)
+        record(self.db, q, True, day=self.day)
+        self.assertNotIn(q, [p.q for p in self.options()])
