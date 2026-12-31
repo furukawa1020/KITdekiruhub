@@ -71,3 +71,27 @@ def save(db, day, key, seed, scores, elapsed):
         raise ValueError("出題と採点の結果を確認してください。")
     db.execute("INSERT INTO pair_log VALUES(NULL,?,?,?,?,?,?)",
                (str(day), key, seed, *scores, max(0, ceil(elapsed))))
+
+
+def latest(rows):
+    # One scheduling decision per topic per day. A same-day correction
+    # should not silently cancel tomorrow's retrieval practice.
+    result = {}
+    for row in rows:
+        previous = result.get(row["topic"])
+        if previous is None or previous["day"] != row["day"]:
+            result[row["topic"]] = row
+    return result
+
+
+def due(row):
+    return date.fromisoformat(row["day"]) + timedelta(days=4 if row["first"] and row["second"] else 1)
+
+
+def next_seed(key, rows, day):
+    row = latest(rows).get(key)
+    if not row:
+        return 0
+    if due(row) > day:
+        return None
+    return row["seed"]
