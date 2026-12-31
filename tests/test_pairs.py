@@ -186,3 +186,18 @@ class Pairs(Case):
 
     def test_component_answers(self):
         self.check("component", (4, 11))
+
+    def test_heap_order_changes(self):
+        from heapq import heapify, heappop, heappush
+        from random import Random
+        for seed in range(256):
+            rng = Random(seed)
+            a, b, c = rng.randint(2, 6), rng.randint(2, 6)+2, rng.randint(2, 6)+1
+            heap = [a+b, a, a+b+c, a+c]
+            heapify(heap)
+            low = heappop(heap)
+            heappush(heap, c)
+            self.check("priority", (low, heap[0]), seed)
+
+    def test_priority_answers(self):
+        self.check("priority", (5, 3))
