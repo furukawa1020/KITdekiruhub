@@ -227,3 +227,12 @@ class Cross(Case):
         s.finish(self.db, rating=True)
         record(self.db, lookup("oral2"), True)
         self.assertEqual(counts(self.db, self.day), {"自己評価": 1, "失点": 1, "勘で正解": 1})
+
+    def test_distinct_days(self):
+        from kit.exam.rounds import weak
+        for age in (0, 0, 13, 14):
+            run = self.begin()
+            run.finish(self.db, rating=False)
+            self.db.execute("UPDATE attempts SET day=? WHERE id=?",
+                            (str(self.day-timedelta(days=age)), run.attempt))
+        self.assertEqual(weak(self.db, self.day), [("grammar", "文法", 2)])

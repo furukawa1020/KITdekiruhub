@@ -129,4 +129,11 @@ def summary(app):
         result = counts(db, date.today())
     label(box, "今日の提出　" + "　".join(f"{k} {n}問" for k, n in result.items())
           if result else "今日の通常課題の提出はありません。")
+    from .rounds import weak
+    with connect() as db:
+        groups = weak(db, date.today())
+    if groups:
+        label(box, "過去14日間に誤答または支援があった日数", 18, bold=True)
+    for group, title, count in groups:
+        label(box, f"{title}　{count}日")
     button(frame(box), "総合おまかせへ", lambda: show(app))

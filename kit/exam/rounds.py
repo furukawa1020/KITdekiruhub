@@ -112,3 +112,18 @@ def counts(db, day):
         else:
             result["自力正解"] += 1
     return result
+
+
+def weak(db, day):
+    from collections import defaultdict
+    losses = defaultdict(set)
+    for row in recent(db, day, 14):
+        if independent(row):
+            continue
+        try:
+            item = Option(lookup(row["qid"]), "", 0)
+        except ValueError:
+            continue  # a local, user-supplied question may have been removed
+        losses[item.group, item.title].add(row["day"])
+    return sorted(((k, title, len(days)) for (k, title), days in losses.items()),
+                  key=lambda item: (-item[2], item[1]))
