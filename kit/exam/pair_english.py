@@ -28,3 +28,15 @@ def make_relative(r):
         Step("What was the relative increase, in percent?", Fraction(100*gain, base),
              f"relative なら元の割合で割る。{gain}÷{base}×100。"),
     )
+
+
+@topic("deadline", "english", "condition", "英文要項・締切　暦日と平日で数える締切の違い")
+def make_deadline(r):
+    n = r.randint(2, 6)+3
+    return Pair(
+        "The office issued the notice on Monday the 1st. Count from the following day. Business days exclude weekends only. Deadlines never roll over.",
+        Step(f"What day of the month is {n} calendar days later?", n+1,
+             f"calendar days は土日を含む。1日に {n} を足す。"),
+        Step(f"What day of the month is {n} business days later?", n+3,
+             "火〜金で4営業日。週末の2日を飛ばし、次の月曜から残りを数える。"),
+    )

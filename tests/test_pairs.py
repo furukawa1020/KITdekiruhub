@@ -219,3 +219,6 @@ class Pairs(Case):
 
     def test_relative_answers(self):
         self.check("relative", (10, 20))
+
+    def test_deadline_answers(self):
+        self.check("deadline", (9, 11))
