@@ -1,8 +1,0 @@
-__pycache__/
-*.py[cod]
-*.sqlite*
-*.db*
-.venv/
-.kit/
-private/
-.env
