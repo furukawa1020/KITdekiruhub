@@ -249,3 +249,6 @@ class Pairs(Case):
 
     def test_survey_answers(self):
         self.check("survey", (5, 3))
+
+    def test_budget_answers(self):
+        self.check("budget", (700, 180))
