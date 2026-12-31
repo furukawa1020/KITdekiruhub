@@ -27,6 +27,10 @@ def show(app, plan=Plan()):
     toggles = frame(box, pady=6)
     button(toggles, "通常に戻す" if plan.quiet else "静かな場所で",
            lambda: show(app, replace(plan, quiet=not plan.quiet)))
+    modes = frame(box, pady=5)
+    for key, text in (("auto", "自動"), ("review", "復習のみ")):
+        button(modes, text, lambda k=key: show(app, replace(plan, mode=k)),
+               GREEN if key == plan.mode else INK, INK if key == plan.mode else "white")
     if options:
         offer(app, box, day, plan, options[0])
     else:

@@ -15,6 +15,7 @@ class Plan:
     minutes: int = 15
     school: str = ""
     quiet: bool = False
+    mode: str = "auto"
 
 
 @dataclass(frozen=True)
@@ -105,6 +106,8 @@ def candidates(db, day, plan=Plan()):
     shares = weights(db, day, plan)
     choices = [p for p in choices if shares.get(p.q.subject)]
 
+    if plan.mode == "review":
+        choices = [p for p in choices if p.q.id in dates or p.q.id in oral]
     if plan.quiet:
         from kit.training.listening import transcript
         choices = [p for p in choices if p.q.subject not in ("oral", "code") and not transcript(p.q)]
