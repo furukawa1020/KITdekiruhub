@@ -58,6 +58,11 @@ def show(app, plan=None):
     row = frame(box, pady=6)
     button(row, "この設定を保存", lambda: save(app, plan))
     button(row, "初期設定に戻す", lambda: save(app, Plan()))
+    if plan.focus:
+        from . import TOPICS
+        from kit.training.skills import name
+        subject = TOPICS[plan.focus].title if plan.focus in TOPICS else name(plan.focus)
+        button(frame(box), subject+" の限定を解除", lambda: show(app, replace(plan, focus="")))
     if plan.skip:
         button(frame(box), "見送った問題を戻す", lambda: show(app, replace(plan, skip=())))
     if options:
@@ -135,5 +140,6 @@ def summary(app):
     if groups:
         label(box, "過去14日間に誤答または支援があった日数", 18, bold=True)
     for group, title, count in groups:
-        label(box, f"{title}　{count}日")
+        button(frame(box), f"{title}　{count}日　この技能を練習",
+               lambda key=group: show(app, Plan(focus=key)))
     button(frame(box), "総合おまかせへ", lambda: show(app))

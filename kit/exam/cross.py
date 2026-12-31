@@ -19,6 +19,7 @@ class Plan:
     light: bool = False
     alternate: bool = False
     skip: tuple = ()
+    focus: str = ""
 
     def __post_init__(self):
         pilot.Goal(self.minutes, kind=self.mode)
@@ -140,6 +141,8 @@ def candidates(db, day, plan=Plan()):
             used[r["subject"]] += max(1, (r["seconds"]+59)//60)
 
     choices = [p for p in choices if p.q.id not in plan.skip]
+    if plan.focus:
+        choices = [p for p in choices if p.group == plan.focus]
     if plan.alternate and rows and rows[-1]["day"] == str(day):
         choices = [p for p in choices if p.q.subject != rows[-1]["subject"]] or choices
 
@@ -165,6 +168,7 @@ def defaults(db, save=None):
     if save is not None:
         data = asdict(save)
         data.pop("skip")
+        data.pop("focus")
         db.execute("INSERT OR REPLACE INTO cross_settings VALUES(1,?)", (json.dumps(data),))
     row = db.execute("SELECT data FROM cross_settings WHERE id=1").fetchone()
     return Plan(**json.loads(row[0])) if row else Plan()
