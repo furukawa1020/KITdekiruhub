@@ -179,3 +179,15 @@ def make_budget(r):
         Step("How many dollars must you cover yourself after reimbursement?", travel+meals-cap,
              f"自己負担は上限超過分と食費の合計。{travel}−{cap}+{meals}。"),
     )
+
+
+@topic("repeat", "english", "abstract", "実験手順の英語　練習ブロックを除いた試行数と集計件数")
+def make_repeat(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    return Pair(
+        f"Each of {c} participants completed one practice block followed by {a} test blocks of {b} trials each. Exclude practice. Discard exactly {c} test trials per participant.",
+        Step("Before discarding test trials, how many test trials did each participant complete?", a*b,
+             f"followed by 以降の本試行だけを数え、{a}×{b}。"),
+        Step("After exclusions, how many trials remain across all participants?", c*(a*b-c),
+             f"per participant なので各人から {c} 件を引き、その後に {c} 人分を掛ける。"),
+    )
