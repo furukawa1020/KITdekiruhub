@@ -42,6 +42,15 @@ def weights(db, day, plan):
     return priority(db, day)
 
 
+def interview_misses(db, rows, day):
+    from .interview import rows as interviews
+    latest = {r["qid"]: r for r in interviews(db) if r["day"] <= str(day)}
+    done = {r["qid"]: r["day"] for r in rows}
+    return {k for k, r in latest.items()
+            if r["day"] < str(day) and not (r["passed"] and r["follow"])
+            and done.get(k, "") <= r["day"]}
+
+
 def candidates(db, day, plan=Plan()):
     limit = pilot.available(db, day, pilot.Goal(plan.minutes))
     if not limit or pilot.rest(db, day):
@@ -51,10 +60,14 @@ def candidates(db, day, plan=Plan()):
     items = bank()
     from kit.training.priority import review_queue
     urgent = review_queue(db, rows, day, items)
+    oral = interview_misses(db, rows, day)
     choices = []
     for q in items.values():
         if q.mins <= limit and q.id in urgent:
             choices.append(Option(q, urgent[q.id], 0))
+            continue
+        if q.mins <= limit and q.id in oral and q.subject == "oral":
+            choices.append(Option(q, "面接で説明が残った問いを再び自己評価", 1))
             continue
         if q.mins > limit or dates.get(q.id, day) > day:
             continue
