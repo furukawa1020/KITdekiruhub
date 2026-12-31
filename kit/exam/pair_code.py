@@ -128,3 +128,17 @@ def make_jump(r):
         Step(f"{k} 段目に着地できない場合は？", ways[n]-ways[k]*ways[n-k],
              f"禁止した段を通る {ways[k]}×{ways[n-k]} 通りを全体から引く。"),
     )
+
+
+@topic("relax", "code", "paths", "重み付き経路　辺の重みを変えた後の最短距離")
+def make_relax(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    direct = a+b
+    via = a+b-1
+    return Pair(
+        f"有向辺は S→G が {direct}、S→A が {a}、A→G が {b-1} の3本だけ。",
+        Step("SからGまでの最短距離は？", via,
+             f"直行 {direct} と経由 {a}+{b-1} を比較する。"),
+        Step(f"A→G の重みだけを {c} 増やすと最短距離は？", direct,
+             f"経由は {via+c}。直行は {direct} のままなので経路が切り替わる。"),
+    )
