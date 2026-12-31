@@ -297,3 +297,6 @@ class Pairs(Case):
 
     def test_merge_answers(self):
         self.check("merge", (5, 11))
+
+    def test_backup_answers(self):
+        self.check("backup", (35, 0))

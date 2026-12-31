@@ -149,3 +149,17 @@ def make_merge(r):
         Step("キーの最多比較回数は？", a+b-1,
              f"最後の1個以外を全て比較で取り出す場合、{a}+{b}−1 回。"),
     )
+
+
+@topic("backup", "risk", "recovery", "リスク・バックアップ　障害時点と保存間隔を変えたときの損失量")
+def make_backup(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    interval = a+c
+    when = 2*interval+a
+    return Pair(
+        f"0分から {interval} 分おきに瞬時に全データを保存。毎分 {b} 件の書き込みがあり、保存すると、その時点までの全件が保護される。{when} 分時点で障害が発生した。",
+        Step("最後の保存以降、失われる書き込みは何件？", a*b,
+             f"直前の保存は {2*interval} 分時点。経過 {a} 分に {b} を掛ける。"),
+        Step(f"保存間隔を {c} 分に変えた場合は？（同時刻なら保存後に障害）", (when%c)*b,
+             f"経過時間は {when} を {c} で割った余り。そこに毎分の件数を掛ける。"),
+    )
