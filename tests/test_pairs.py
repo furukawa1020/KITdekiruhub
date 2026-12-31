@@ -145,3 +145,6 @@ class Pairs(Case):
 
     def test_checksum_answers(self):
         self.check("checksum", (10, 18))
+
+    def test_lower_answers(self):
+        self.check("lower", (5, 12))

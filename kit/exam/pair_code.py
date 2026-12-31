@@ -17,3 +17,16 @@ def make_checksum(r):
         Step("右端も含む [1, 3] の和は？", sums[4]-sums[1],
              f"添字3を含めるには、先頭4個を取る。P[4]−P[1] = {sums[4]}−{sums[1]}。"),
     )
+
+
+@topic("lower", "code", "binary", "二分探索　同じ値が並ぶ列の挿入位置の左右差")
+def make_lower(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)+2
+    values = [1]*a + [b]*b + [b+1, b+2]
+    return Pair(
+        f"昇順の列 {values} に {b} を挿入する。添字は0から。",
+        Step("同じ値の左端に挿入する添字は？", a,
+             f"初めて {b} 以上になる位置。手前に1が {a} 個ある。"),
+        Step("同じ値の右側に挿入する添字は？", a+b,
+             f"初めて {b} を超える位置。等しい {b} 個も飛ばす。"),
+    )
