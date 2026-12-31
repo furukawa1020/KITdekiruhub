@@ -6,7 +6,7 @@ from tkinter import filedialog, messagebox
 
 from kit.agent import Request, overview
 from kit.db import connect
-from kit.reminders import exam_only
+from kit.reminders import exam_only, integrated
 from kit.reminders import alarm_calendar, claim, configure, preferences, snooze, targeted, suggestion
 
 
@@ -50,6 +50,7 @@ class Alerts:
             pref = preferences(db)
             self.focused = tk.BooleanVar(self.root, value=targeted(db))
             self.exam_focus = tk.BooleanVar(self.root, value=exam_only(db))
+            self.integrated = tk.BooleanVar(self.root, value=integrated(db))
         state = "オン" if pref["enabled"] else "オフ"
         label(box, f"アプリの通知は現在 {state} です。時刻は端末の現地時間です。", 16, SUB)
         from kit.desktop import face, PAPER
@@ -60,12 +61,15 @@ class Alerts:
         tk.Checkbutton(box, text="院試Agentの10分枠に候補がある日だけ通知（上の指定より優先）",
                        variable=self.exam_focus, bg=PAPER, fg=INK, activebackground=PAPER,
                        font=face(15, True)).pack(anchor="w", pady=(10, 0))
+        tk.Checkbutton(box, text="総合おまかせに候補がある日だけ通知（最優先）",
+                       variable=self.integrated, bg=PAPER, fg=INK, activebackground=PAPER,
+                       font=face(15, True)).pack(anchor="w", pady=(10, 0))
         row = frame(box, pady=18)
         self.clock = entry(row, pref["at"], width=7, padx=(0, 10))
         button(row, "この時刻に通知", lambda: self.save(True), INK, GREEN)
         button(row, "オフにする", lambda: self.save(False))
         label(box, "アプリの起動中に、学習のある日のみ1回お知らせします。"
-              "最小化していても届きます。終了中と休養日は通知しません。両方とも未選択の場合、1問でも解くとその日の通知を止めます。", 16)
+              "最小化していても届きます。終了中と休養日は通知しません。すべて未選択の場合、1問でも解くとその日の通知を止めます。", 16)
         button(frame(box, pady=16), "テスト通知を表示", lambda: self.show(test=True))
         rule(box)
         label(box, "アプリを閉じている時間にも知らせる", 19, bold=True)
@@ -80,6 +84,7 @@ class Alerts:
             configure(db, enabled, value)
             targeted(db, self.focused.get())
             exam_only(db, self.exam_focus.get())
+            integrated(db, self.integrated.get())
         if not enabled:
             self.close_popup()
         self.refresh()

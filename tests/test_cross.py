@@ -248,3 +248,15 @@ class Cross(Case):
                          cross.Plan(8, mode="review", alternate=True))
         with self.assertRaises(ValueError):
             cross.interpret("総合で-3分")
+
+    def test_notifications(self):
+        from kit.reminders import integrated, claim, configure
+        from datetime import datetime, time
+        now = datetime.combine(self.day, time(19, 30))
+        integrated(self.db, True)
+        configure(self.db, True, "19:00")
+        cross.pilot.rest(self.db, self.day, True)
+        self.assertFalse(claim(self.db, now))
+        cross.pilot.rest(self.db, self.day, False)
+        self.assertTrue(claim(self.db, now))
+        self.assertFalse(claim(self.db, now))

@@ -55,7 +55,11 @@ def claim(db, now):
         return False
     from kit.history import history
     from kit.training.coach import activities
-    if exam_only(db):
+    if integrated(db):
+        from kit.exam.cross import candidates, defaults
+        if not candidates(db, day, defaults(db)):
+            return False
+    elif exam_only(db):
         from kit.exam.pilot import plan
         if not plan(db, day):
             return False
@@ -124,4 +128,12 @@ def exam_only(db, enabled=None):
     if enabled is not None:
         db.execute("INSERT OR REPLACE INTO exam_notification VALUES(1, ?)", (bool(enabled),))
     row = db.execute("SELECT active FROM exam_notification WHERE id=1").fetchone()
+    return bool(row and row[0])
+
+
+def integrated(db, enabled=None):
+    db.execute("CREATE TABLE IF NOT EXISTS cross_notification(id INTEGER PRIMARY KEY, active INTEGER)")
+    if enabled is not None:
+        db.execute("INSERT OR REPLACE INTO cross_notification VALUES(1, ?)", (bool(enabled),))
+    row = db.execute("SELECT active FROM cross_notification WHERE id=1").fetchone()
     return bool(row and row[0])
