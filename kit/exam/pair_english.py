@@ -95,3 +95,17 @@ def make_negative(r):
         Step("How many qualify when the extension exception applies?", total-late+c,
              f"among them は遅れた人の内数。延長許可のある {c} 人だけを戻す。"),
     )
+
+
+@topic("scale", "english", "compare", "研究英語・単位　ミリ秒と秒をまたぐ処理時間")
+def make_scale(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)+2
+    latency = a*50
+    times = b-2
+    return Pair(
+        f"A single request takes 1 second of computation plus {latency} milliseconds of overhead. Requests are processed sequentially with no overlap.",
+        Step("What is the total time per request in milliseconds?", 1000+latency,
+             "1秒は1000ミリ秒。固定費を加える。"),
+        Step(f"How many seconds do {times} requests take in total?", Fraction(times*(1000+latency), 1000),
+             f"sequentially なので時間は加算。{times} 回分をミリ秒から秒に戻す。"),
+    )
