@@ -124,3 +124,16 @@ def make_block(r):
         Step("最終ページの未使用量は何バイト？", page-b,
              f"最後のページから使用分を引く。{page}−{b}。"),
     )
+
+
+@topic("flow", "algo", "shortest", "アルゴリズム・流量　経路のボトルネックと容量追加後の最大流")
+def make_flow(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    extra = b+1
+    return Pair(
+        f"S→A→T と S→B→T だけからなる有向網。順に容量は ({a},{a+2}) と ({c+1},{c})。",
+        Step("SからTへの最大流量は？", a+c,
+             f"独立な2経路の最小容量を足す。{a}+{c}。"),
+        Step(f"S→A の容量だけを {extra} 増やすと最大流量は？", a+2+c,
+             "今度はA→T が上限になる。B経由は変わらない。"),
+    )
