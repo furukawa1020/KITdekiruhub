@@ -203,3 +203,15 @@ def make_threshold(r):
         Step("How many scored more than 70?", b,
              "more than は境界を含まない。70点を超えた人だけ。"),
     )
+
+
+@topic("split", "english", "abstract", "研究英語・評価分割　参加者単位の学習用と評価用データ件数")
+def make_split(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    return Pair(
+        f"Each of {a+c} participants contributed {b} records. All records from {c} participants were held out for evaluation. The remaining participants were used for training.",
+        Step("How many records were in the training set?", a*b,
+             f"held out の参加者を除いた {a} 人分が学習用。"),
+        Step("How many records were in the evaluation set?", c*b,
+             f"評価用の参加者ごとに全件を残し、{c}×{b} 件。"),
+    )

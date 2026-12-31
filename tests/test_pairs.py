@@ -258,3 +258,6 @@ class Pairs(Case):
 
     def test_threshold_answers(self):
         self.check("threshold", (12, 7))
+
+    def test_split_answers(self):
+        self.check("split", (35, 21))
