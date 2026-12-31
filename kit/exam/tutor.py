@@ -7,10 +7,19 @@ from kit.db import connect
 from .cross import Plan, candidates
 
 
-def show(app, plan=Plan()):
+def save(app, plan):
+    from .cross import defaults
+    with connect() as db:
+        clean = defaults(db, plan)
+    show(app, clean)
+
+
+def show(app, plan=None):
     from kit.desktop import button, frame, label, GREEN, INK, SUB
     day = date.today()
     with connect() as db:
+        from .cross import defaults
+        plan = plan or defaults(db)
         options = candidates(db, day, plan)
     box = app.screen("今日の提案", "総合おまかせ", "院試Agent")
     from kit.desktop import entry
@@ -39,6 +48,9 @@ def show(app, plan=Plan()):
     for key, text in (("auto", "自動"), ("review", "復習のみ"), ("new", "初見のみ")):
         button(modes, text, lambda k=key: show(app, replace(plan, mode=k)),
                GREEN if key == plan.mode else INK, INK if key == plan.mode else "white")
+    row = frame(box, pady=6)
+    button(row, "この設定を保存", lambda: save(app, plan))
+    button(row, "初期設定に戻す", lambda: save(app, Plan()))
     if plan.skip:
         button(frame(box), "見送った問題を戻す", lambda: show(app, replace(plan, skip=())))
     if options:

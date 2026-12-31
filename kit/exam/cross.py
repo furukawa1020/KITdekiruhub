@@ -156,3 +156,15 @@ def shortlist(options):
         if len(result) == 3:
             break
     return list(result.values())
+
+
+def defaults(db, save=None):
+    from dataclasses import asdict
+    import json
+    db.execute("CREATE TABLE IF NOT EXISTS cross_settings(id INTEGER PRIMARY KEY, data TEXT)")
+    if save is not None:
+        data = asdict(save)
+        data.pop("skip")
+        db.execute("INSERT OR REPLACE INTO cross_settings VALUES(1,?)", (json.dumps(data),))
+    row = db.execute("SELECT data FROM cross_settings WHERE id=1").fetchone()
+    return Plan(**json.loads(row[0])) if row else Plan()
