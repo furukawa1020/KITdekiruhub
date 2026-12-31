@@ -276,3 +276,6 @@ class Pairs(Case):
 
     def test_conditional_answers(self):
         self.check("conditional", (Fraction(37, 72), Fraction(31, 66)))
+
+    def test_test_answers(self):
+        self.check("test", (Fraction(7, 10), Fraction(7, 12)))
