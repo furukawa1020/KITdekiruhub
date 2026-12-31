@@ -13,7 +13,11 @@ def show(app, plan=Plan()):
     with connect() as db:
         options = candidates(db, day, plan)
     box = app.screen("今日の提案", "総合おまかせ", "院試Agent")
-    label(box, f"今回の上限 {plan.minutes}分", 16, SUB)
+    from kit.desktop import entry
+    from .cross import duration
+    row = frame(box, pady=6)
+    value = entry(row, str(plan.minutes), width=5)
+    button(row, "分に変更", lambda: show(app, replace(plan, minutes=duration(value.get()))))
     from .cross import schools
     from tkinter import ttk
     with connect() as db:

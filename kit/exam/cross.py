@@ -17,6 +17,16 @@ class Plan:
     quiet: bool = False
     mode: str = "auto"
 
+    def __post_init__(self):
+        pilot.Goal(self.minutes, kind=self.mode)
+
+
+def duration(text):
+    value = text.strip()
+    if not value.isdecimal() or len(value) > 4:
+        raise ValueError("空き時間は1〜1440分で指定してください。")
+    return Plan(minutes=int(value)).minutes
+
 
 @dataclass(frozen=True)
 class Option:
