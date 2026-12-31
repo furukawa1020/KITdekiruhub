@@ -14,6 +14,16 @@ def show(app, plan=Plan()):
         options = candidates(db, day, plan)
     box = app.screen("今日の提案", "総合おまかせ", "院試Agent")
     label(box, f"今回の上限 {plan.minutes}分", 16, SUB)
+    from .cross import schools
+    from tkinter import ttk
+    with connect() as db:
+        names = [""] + schools(db, day)
+    if plan.school and plan.school not in names:
+        names.append(plan.school)
+    menu = ttk.Combobox(frame(box), state="readonly", values=["全志望先", *names[1:]], width=35)
+    menu.current(names.index(plan.school))
+    menu.pack(side="left")
+    menu.bind("<<ComboboxSelected>>", lambda e: show(app, replace(plan, school=names[menu.current()])))
     if options:
         offer(app, box, day, plan, options[0])
     else:

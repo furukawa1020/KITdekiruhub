@@ -13,6 +13,7 @@ from . import TOPICS, parse, question, pilot
 @dataclass(frozen=True)
 class Plan:
     minutes: int = 15
+    school: str = ""
 
 
 @dataclass(frozen=True)
@@ -34,9 +35,20 @@ class Option:
         return name(self.group)
 
 
+def schools(db, day):
+    from kit.commands.targets import active
+    return [r["name"] for r in active(db) if not r["exam"] or r["exam"] >= str(day)]
+
+
 def weights(db, day, plan):
     from kit.commands.targets import active, targets
     from kit.priority import priority
+    if plan.school:
+        from kit.commands.subjects import SUBJECTS, weights as allocation
+        if plan.school not in schools(db, day):
+            return {}
+        data = allocation(db, plan.school) or dict.fromkeys(SUBJECTS, 1)
+        return {k: v/sum(data.values()) for k, v in data.items()}
     if targets(db) and not active(db):
         return {}
     return priority(db, day)
@@ -81,7 +93,7 @@ def candidates(db, day, plan=Plan()):
             choices.append(Option(q, track + "を声に出して自己評価", 4))
     from . import papers
     gaps = {r["subject"] for r in papers.due(papers.records(db), day)
-            if 2*r["score"] < r["maximum"]}
+            if 2*r["score"] < r["maximum"] and (not plan.school or plan.school == r["school"])}
     for pick in pilot.plan(db, day, pilot.Goal(limit), pool=True):
         q = question(pick.qid)
         if q.subject in gaps:
