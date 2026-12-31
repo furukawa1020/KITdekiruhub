@@ -79,9 +79,15 @@ def candidates(db, day, plan=Plan()):
             from .interview import TRACKS
             track = "リスク口述" if q.id in TRACKS["risk"][1] else "研究口述"
             choices.append(Option(q, track + "を声に出して自己評価", 4))
+    from . import papers
+    gaps = {r["subject"] for r in papers.due(papers.records(db), day)
+            if 2*r["score"] < r["maximum"]}
     for pick in pilot.plan(db, day, pilot.Goal(limit), pool=True):
         q = question(pick.qid)
-        choices.append(Option(q, pick.reason, 2 if q.id in dates else 4))
+        if q.subject in gaps:
+            choices.append(Option(q, "復習期日の過去問で50％未満の科目　" + pick.reason, 1))
+        else:
+            choices.append(Option(q, pick.reason, 2 if q.id in dates else 4))
 
     shares = weights(db, day, plan)
     choices = [p for p in choices if shares.get(p.q.subject)]
