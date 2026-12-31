@@ -83,3 +83,17 @@ def start(app, day, plan, item):
         app.session = Run(db, plan, item)
     app.drafts.pop(item.q.id, None)
     app.next_question()
+
+
+def follow(app, box, plan):
+    from kit.desktop import label, frame, button, INK, GREEN
+    day = date.today()
+    with connect() as db:
+        next_items = candidates(db, day, plan) if plan else []
+    if next_items:
+        label(box, f"残りの枠は最大{plan.minutes}分。次の提案です。", 16)
+        offer(app, box, day, plan, next_items[0])
+        button(frame(box), "別の候補を見る", lambda: show(app, plan))
+    else:
+        label(box, "この条件での練習はここまでです。")
+    button(frame(box, pady=8), "ホームへ", app.home, INK, GREEN)
