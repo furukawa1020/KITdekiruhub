@@ -237,3 +237,6 @@ class Pairs(Case):
 
     def test_scale_answers(self):
         self.check("scale", (1250, Fraction(25, 4)))
+
+    def test_office_answers(self):
+        self.check("office", (21, 0))

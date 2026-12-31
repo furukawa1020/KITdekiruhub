@@ -109,3 +109,17 @@ def make_scale(r):
         Step(f"How many seconds do {times} requests take in total?", Fraction(times*(1000+latency), 1000),
              f"sequentially なので時間は加算。{times} 回分をミリ秒から秒に戻す。"),
     )
+
+
+@topic("office", "english", "mail", "英文メール・時差　時差と開始時刻の変更を含む現地時刻")
+def make_office(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    hour = 9+a
+    start = (hour+b)%24
+    return Pair(
+        f"Your interview starts at {hour}:00 in our city. Your local clock is {b} hours ahead of ours. Use a 24-hour clock (midnight = 0).",
+        Step("What is the original local start hour for you?", start,
+             f"ahead は進んでいるという意味。{hour}+{b} を24で割った余り。"),
+        Step(f"If we push it back by {c} hours to a later time, what is your new local start hour?", (start+c)%24,
+             f"later なので {c} 時間を足す。翌日に入れば24を引く。"),
+    )
