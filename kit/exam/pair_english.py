@@ -81,3 +81,17 @@ def make_balance(r):
         Step("How many remained in the smaller arm?", size-x,
              f"除外数が多い群が小さい。{size}−{x}。"),
     )
+
+
+@topic("negative", "english", "condition", "英語・例外条件　参加資格の二つの例外規定")
+def make_negative(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    total = b*6
+    late = a+c+2
+    return Pair(
+        f"Of {total} applicants, {late} applied late. All others qualify. Late applicants qualify only if granted an extension. Among them, {c} hold one.",
+        Step("How many qualify under a strict no-exceptions rule?", total-late,
+             f"例外がない場合は遅れた全員を除く。{total}−{late}。"),
+        Step("How many qualify when the extension exception applies?", total-late+c,
+             f"among them は遅れた人の内数。延長許可のある {c} 人だけを戻す。"),
+    )
