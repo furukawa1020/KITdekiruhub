@@ -73,4 +73,9 @@ def offer(app, box, day, plan, item, index=0):
 
 
 def start(app, day, plan, item):
+    from .cross import shortlist
+    with connect() as db:
+        current = day == date.today() and item in shortlist(candidates(db, day, plan))
+    if not current:
+        return show(app, plan)
     app.single(item.q, item.why)

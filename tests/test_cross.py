@@ -143,3 +143,15 @@ class Cross(Case):
         cross.defaults(self.db, cross.Plan(7, quiet=True, mode="new", skip=("a",)))
         self.assertEqual(cross.defaults(self.db), cross.Plan(7, quiet=True, mode="new"))
         self.assertEqual(cross.defaults(self.db, cross.Plan()), cross.Plan())
+
+    def test_stale(self):
+        from kit.exam import tutor
+        from kit.commands.budget import set_time
+        app = Mock()
+        item = self.options()[0]
+        set_time(self.db, 0)
+        self.db.commit()
+        with patch.object(tutor, "show") as show:
+            tutor.start(app, self.day, cross.Plan(), item)
+            show.assert_called_once()
+            app.single.assert_not_called()
