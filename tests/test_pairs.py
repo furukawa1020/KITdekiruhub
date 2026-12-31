@@ -49,3 +49,13 @@ class Pairs(Case):
         row = pairs.records(self.db, self.day)[-1]
         self.assertEqual(set(row.keys()), {"id", "day", "topic", "seed", "first", "second", "seconds"})
         self.assertEqual(row["seconds"], 61)
+
+    def next_seed(self):
+        return pairs.next_seed("pooled", pairs.records(self.db, self.day), self.day)
+
+    def test_due(self):
+        self.log((True, False), 1, 7)
+        self.log((True, True), 1, 7)
+        self.assertEqual(self.next_seed(), 7)
+        self.log((True, True), 0, 7)
+        self.assertIsNone(self.next_seed())
