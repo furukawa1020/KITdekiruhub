@@ -205,3 +205,15 @@ class Cross(Case):
         with self.assertRaises(ValueError):
             other.finish(self.db, rating=False)
         self.assertEqual(len(history(self.db)), 1)
+
+    def test_cancel(self):
+        from kit.exam.rounds import cancel, pending
+        run = self.begin()
+        run.finish(self.db, rating=True)
+        cancel(self.db, run.number)
+        new = self.begin("oral1")
+        cancel(self.db, new.number)
+        self.assertFalse(pending(self.db, self.day))
+        with self.assertRaises(ValueError):
+            new.finish(self.db, rating=True)
+        self.assertEqual(len(history(self.db)), 1)

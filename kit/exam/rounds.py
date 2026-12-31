@@ -80,3 +80,8 @@ def resume(db, number):
             or q.id.startswith("v-x-") and q.id.split("-")[2] in pilot.holds(db, day)):
         raise ValueError("残り時間、休止設定、志望先を確認してください。")
     return Run(db, plan, Option(q, row["reason"], 0), number)
+
+
+def cancel(db, number):
+    setup(db)
+    db.execute("DELETE FROM cross_run WHERE id=? AND attempt IS NULL", (number,))
