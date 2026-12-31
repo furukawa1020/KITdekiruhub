@@ -66,6 +66,7 @@ def show(app, plan=None):
             offer(app, box, day, plan, item, index)
     else:
         label(box, "現在の時間・志望先・休止設定で出せる問題はありません。", 16, SUB)
+    button(frame(box, pady=8), "総合練習を振り返る", lambda: summary(app))
     button(frame(box, pady=10), "ホームに戻る", app.home)
 
 
@@ -118,3 +119,14 @@ def cancel(app, plan, number):
     with connect() as db:
         discard(db, number)
     show(app, plan)
+
+
+def summary(app):
+    from kit.desktop import label, frame, button
+    from .rounds import counts
+    box = app.screen("", "総合練習の振り返り", "院試Agent")
+    with connect() as db:
+        result = counts(db, date.today())
+    label(box, "今日の提出　" + "　".join(f"{k} {n}問" for k, n in result.items())
+          if result else "今日の通常課題の提出はありません。")
+    button(frame(box), "総合おまかせへ", lambda: show(app))

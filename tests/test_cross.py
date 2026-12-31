@@ -217,3 +217,13 @@ class Cross(Case):
         with self.assertRaises(ValueError):
             new.finish(self.db, rating=True)
         self.assertEqual(len(history(self.db)), 1)
+
+    def test_counts(self):
+        from kit.exam.rounds import counts
+        self.begin("oral1").finish(self.db, rating=True)
+        self.begin().finish(self.db, rating=False)
+        s = self.begin()
+        s.confidence = "勘"
+        s.finish(self.db, rating=True)
+        record(self.db, lookup("oral2"), True)
+        self.assertEqual(counts(self.db, self.day), {"自己評価": 1, "失点": 1, "勘で正解": 1})

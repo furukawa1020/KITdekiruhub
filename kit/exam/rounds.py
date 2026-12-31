@@ -85,3 +85,30 @@ def resume(db, number):
 def cancel(db, number):
     setup(db)
     db.execute("DELETE FROM cross_run WHERE id=? AND attempt IS NULL", (number,))
+
+
+def recent(db, day, days=1):
+    setup(db)
+    return db.execute("""SELECT a.* FROM attempts a JOIN cross_run c ON a.id=c.attempt
+        WHERE a.day BETWEEN ? AND ? ORDER BY a.day,a.id""",
+                      (str(day-timedelta(days=days-1)), str(day))).fetchall()
+
+
+def counts(db, day):
+    from collections import Counter
+    from kit.training.confidence import ratings
+    rows = recent(db, day)
+    confidence = ratings(db)
+    result = Counter()
+    for r in rows:
+        if r["subject"] == "oral":
+            result["自己評価"] += 1
+        elif not r["ok"]:
+            result["失点"] += 1
+        elif r["helped"]:
+            result["支援あり"] += 1
+        elif confidence.get(r["id"]) == "勘":
+            result["勘で正解"] += 1
+        else:
+            result["自力正解"] += 1
+    return result
