@@ -195,3 +195,17 @@ def make_rotate(r):
         Step(f"右に {k} 個回したとき先頭の値は？", values[-k],
              f"元の末尾から {k} 番目、添字 {5-k} の要素を使う。"),
     )
+
+
+@topic("prefix", "code", "scan", "文字列照合　重複一致を許す場合と許さない場合の件数")
+def make_prefix(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    n = a+b
+    width = b+2
+    return Pair(
+        f"文字 a を {n} 個並べた文字列から、a が {width} 個連続する部分文字列を探す。",
+        Step("重なりを許す場合、何か所で一致する？", n-width+1,
+             f"開始位置は0から {n-width} まで。"),
+        Step("一致したらその末尾の次から探し直すと何回一致する？", n//width,
+             f"幅 {width} ずつ消費するので {n} を {width} で割った商。"),
+    )
