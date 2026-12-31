@@ -236,3 +236,7 @@ class Cross(Case):
             self.db.execute("UPDATE attempts SET day=? WHERE id=?",
                             (str(self.day-timedelta(days=age)), run.attempt))
         self.assertEqual(weak(self.db, self.day), [("grammar", "文法", 2)])
+
+    def test_focus(self):
+        for key in ("grammar", "stack", "integral"):
+            self.assertEqual({p.group for p in self.options(focus=key)}, {key})
