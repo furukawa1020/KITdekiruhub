@@ -94,4 +94,15 @@ def next_seed(key, rows, day):
         return 0
     if due(row) > day:
         return None
+    if row["first"] and row["second"]:
+        return fresh(key, rows)
     return row["seed"]
+
+
+def fresh(key, rows):
+    used = {row["seed"] for row in rows if row["topic"] == key}
+    seen = {exercise(key, seed) for seed in used}
+    for seed in range(len(used)+128):
+        if seed not in used and exercise(key, seed) not in seen:
+            return seed
+    return None
