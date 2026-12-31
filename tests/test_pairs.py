@@ -204,3 +204,6 @@ class Pairs(Case):
 
     def test_cover_answers(self):
         self.check("cover", (3, 2))
+
+    def test_rotate_answers(self):
+        self.check("rotate", (19, 26))
