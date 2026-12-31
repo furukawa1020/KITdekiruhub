@@ -28,6 +28,7 @@ def show(app, plan=None):
     for r in unfinished:
         row = frame(box, pady=4)
         button(row, "再開　" + r["qid"], lambda n=r["id"]: resume(app, n))
+        button(row, "この中断を破棄", lambda n=r["id"]: cancel(app, plan, n))
     from kit.desktop import entry
     from .cross import duration
     row = frame(box, pady=6)
@@ -110,3 +111,10 @@ def resume(app, number):
     with connect() as db:
         app.session = restore(db, number)
     app.next_question()
+
+
+def cancel(app, plan, number):
+    from .rounds import cancel as discard
+    with connect() as db:
+        discard(db, number)
+    show(app, plan)
