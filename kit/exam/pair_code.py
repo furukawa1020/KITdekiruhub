@@ -42,3 +42,18 @@ def make_evict(r):
         Step(f"削除してから {a} を追加した場合、最後の先頭要素は？", a,
              f"空での削除には効果がない。順に {a}, {b} が残る。"),
     )
+
+
+@topic("window", "code", "window", "区間走査　窓幅を変えたときの最大区間和")
+def make_window(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    v = [a, b, -c, b-1, c]
+    two = [x+y for x, y in zip(v, v[1:])]
+    three = [x+y for x, y in zip(two, v[2:])]
+    return Pair(
+        f"配列 {v} から連続する要素をちょうど指定個数選ぶ。",
+        Step("2個選ぶ場合の最大和は？", max(two),
+             f"左から窓を1つずつ動かすと {two}。"),
+        Step("3個選ぶ場合の最大和は？", max(three),
+             f"各窓に右隣の値を加算すると {three}。負の値も含める。"),
+    )

@@ -151,3 +151,6 @@ class Pairs(Case):
 
     def test_evict_answers(self):
         self.check("evict", (7, 5))
+
+    def test_window_answers(self):
+        self.check("window", (12, 10))
