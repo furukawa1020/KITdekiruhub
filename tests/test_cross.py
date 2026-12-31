@@ -131,3 +131,9 @@ class Cross(Case):
         self.assertEqual(result[0], opts[0])
         self.assertEqual(len({p.q.subject for p in result}), 3)
         self.assertFalse(cross.shortlist([]))
+
+    def test_skip(self):
+        key = self.options()[0].q.id
+        self.assertNotIn(key, {p.q.id for p in self.options(skip=(key,))})
+        self.assertEqual(self.options()[0].q.id, key)
+        self.assertFalse(history(self.db))

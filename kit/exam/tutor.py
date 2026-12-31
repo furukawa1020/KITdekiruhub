@@ -39,6 +39,8 @@ def show(app, plan=Plan()):
     for key, text in (("auto", "自動"), ("review", "復習のみ"), ("new", "初見のみ")):
         button(modes, text, lambda k=key: show(app, replace(plan, mode=k)),
                GREEN if key == plan.mode else INK, INK if key == plan.mode else "white")
+    if plan.skip:
+        button(frame(box), "見送った問題を戻す", lambda: show(app, replace(plan, skip=())))
     if options:
         from .cross import shortlist
         for index, item in enumerate(shortlist(options)):
@@ -53,7 +55,9 @@ def offer(app, box, day, plan, item, index=0):
     q = item.q
     label(box, f"{SUBJECTS[q.subject]}　{item.title}　約{q.mins}分", 19, bold=True, pady=6)
     label(box, item.why, 15, SUB)
-    button(frame(box, pady=6), f"別案 {index} を開始" if index else "この課題を開始", lambda: start(app, day, plan, item), INK, GREEN)
+    row = frame(box, pady=6)
+    button(row, f"別案 {index} を開始" if index else "この課題を開始", lambda: start(app, day, plan, item), INK, GREEN)
+    button(row, "今回は見送る", lambda: show(app, replace(plan, skip=plan.skip+(q.id,))))
 
 
 def start(app, day, plan, item):

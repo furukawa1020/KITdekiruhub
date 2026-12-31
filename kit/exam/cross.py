@@ -18,6 +18,7 @@ class Plan:
     mode: str = "auto"
     light: bool = False
     alternate: bool = False
+    skip: tuple = ()
 
     def __post_init__(self):
         pilot.Goal(self.minutes, kind=self.mode)
@@ -138,6 +139,7 @@ def candidates(db, day, plan=Plan()):
         if r["day"] >= str(day-timedelta(days=6)):
             used[r["subject"]] += max(1, (r["seconds"]+59)//60)
 
+    choices = [p for p in choices if p.q.id not in plan.skip]
     if plan.alternate and rows and rows[-1]["day"] == str(day):
         choices = [p for p in choices if p.q.subject != rows[-1]["subject"]] or choices
 
