@@ -92,3 +92,9 @@ class Cross(Case):
         from kit.training.listening import transcript
         self.assertFalse(any(transcript(p.q) or p.q.subject in ("oral", "code")
                              for p in self.options(quiet=True)))
+
+    def test_review_only(self):
+        self.assertFalse(self.options(mode="review"))
+        q = lookup("oral2")
+        record(self.db, q, False, day=self.old)
+        self.assertEqual([p.q for p in self.options(mode="review")], [q])
