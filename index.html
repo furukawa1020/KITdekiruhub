@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SnKCwwbxzSval7Qlu/Uw444CXOJsv5iMoz57qnasnWQ=' blob:; worker-src blob:; connect-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="自分の資料から院試の面接と先行研究の比較を練習。ログイン不要で端末内に保存。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wmJzPJEjdrcQsq59GXjuja/4bTOIJYZjIAIgzcBI16g=' blob:; worker-src blob:; connect-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="自分の資料から院試の面接と先行研究の比較を練習。ログイン不要で端末内に保存。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,6 +55,11 @@ main{padding-top:17px}.selector{font-size:.94rem;gap:7px;line-height:1.4}.select
 
 
 .comparison{margin:0 0 12px;font-size:.9rem;color:var(--soft)}.comparison .hint{min-height:28px;font-size:.9rem}
+
+.privatelink{display:flex;align-items:center;gap:4px 15px;flex-wrap:wrap;margin:0 0 16px}
+.privatelink a{color:var(--soft);line-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:.94rem;font-weight:700}
+.privatelink span{font-size:.84rem;color:var(--dim)}
+@media(max-width:760px){.privatelink{margin:0 0 8px;gap:0 10px}.privatelink span{font-size:.78rem}.welcome{margin-bottom:6px}}
 </style>
 </head>
 <body>
@@ -487,6 +492,7 @@ function transcript(rows){
 function practice(){
  const t=lookup(active.topic), prev=active.turns.at(-1), q=prev?.next||t.questions[active.index][0], n=active.turns.length;
  main.innerHTML=`${!n?`<div class="welcome"><span class="footnote">${e(preference.name?preference.name+'さん　':'')}${e(preference.target||preference.field||(shared?'端末内で無料練習':'口述練習'))} ・ ${e(preference.focus)}</span>${btn('library',docs.length?'資料と設定　'+docs.length+'件':'＋ 自分の資料で練習','hint')}</div>`:''}
+ <div class="privatelink"><a rel="noopener noreferrer" target="_blank" href="https://kit-inshi-agent-fk.f-kotaro-0530.chatgpt.site/">GPT版を開く</a><span>管理者専用 ・ ChatGPTでログイン</span></div>
  <div class="question-meta">
  ${btn('topic',icon('book')+e(t.title)+icon('down'),'selector','aria-label="テーマを選ぶ　'+e(t.title)+'"')}
  <div class="progress" aria-label="全3問の${n+1}問目"><span class="steps">${[0,1,2].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')}</span><span>${num(n+1)} <small>/ 03</small></span></div></div>
@@ -656,6 +662,7 @@ function english(){
  ${englishRows.length?`<h2 class="label">初回の正答率</h2><div class="scores"><b>Listening　${l.total?l.score+'%':'—'}</b><b>Reading　${r.total?r.score+'%':'—'}</b></div><div class="part-stats">${[2,3,4,5,6,7].map(p=>{let s=parts(first,p);return `<div><span>Part ${p}</span><strong>${s.total?s.n+' / '+s.total:'—'}</strong></div>`}).join('')}</div>`:''}
  ${advice?`<div class="hinttext"><strong>次に練習するなら　Part ${advice.part}</strong><p>${advice.hint}</p></div>`:''}
  ${first.some(v=>v.readText)?'<p class="footnote">初回に英文を表示したセットが含まれます。</p>':''}
+ <div class="privatelink"><a rel="noopener noreferrer" target="_blank" href="https://kit-inshi-agent-fk.f-kotaro-0530.chatgpt.site/#english">GPTで英語の新問を作る</a><span>管理者専用</span></div>
  <h2 class="label">時間を測って解く</h2>
  ${['印刷の手配と納期','施設の案内と経費精算','配送とスケジュール変更','イベントと会場の予約','見積もりと契約の条件','施設見学と会員プラン','機器の予約と採用書類','展示会の搬入と乗り継ぎ'].map((s,i)=>{
   const past=englishRows.find(r=>r.set===i), orig=first.find(r=>r.set===i);
