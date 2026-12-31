@@ -38,3 +38,14 @@ class Cross(Case):
         prompts = {p.why for p in self.options() if p.q.subject == "oral"}
         self.assertEqual(len(prompts), 2)
         self.assertTrue(all("自己評価" in why for why in prompts))
+
+    def test_eligibility(self):
+        from kit.commands.targets import paused, save
+        apply(self.db, "risk")
+        self.assertEqual(self.subjects(), {"oral", "english", "risk"})
+        save(self.db, TRACKS["risk"][0], str(self.old))
+        self.assertFalse(self.options())
+        apply(self.db, "tokyo")
+        paused(self.db)
+        self.db.execute("INSERT INTO paused VALUES(?)", (TRACKS["tokyo"][0],))
+        self.assertFalse(self.options())
