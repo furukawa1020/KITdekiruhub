@@ -87,3 +87,15 @@ class Pairs(Case):
         self.log((False, True), age=1)
         self.assertEqual(self.tasks(mode="review"), [pairs.Task("pooled", 0)])
         self.assertNotIn(pairs.Task("pooled", 0), self.tasks(mode="new"))
+
+    def test_support(self):
+        from kit.exam import cross, question
+        from kit.history import record
+        q = question("v-x-unbiased-1")
+        record(self.db, q, False, day=self.day)
+        def rank():
+            return next(p.rank for p in cross.candidates(self.db, self.day)
+                        if p.q == pairs.Task("pooled", 0))
+        self.assertEqual(rank(), 2)
+        record(self.db, q, True, day=self.day)
+        self.assertEqual(rank(), 4)
