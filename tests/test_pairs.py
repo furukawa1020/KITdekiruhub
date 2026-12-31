@@ -148,3 +148,6 @@ class Pairs(Case):
 
     def test_lower_answers(self):
         self.check("lower", (5, 12))
+
+    def test_evict_answers(self):
+        self.check("evict", (7, 5))
