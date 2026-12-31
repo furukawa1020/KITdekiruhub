@@ -79,3 +79,11 @@ class Cross(Case):
         self.assertEqual(self.options()[0].q.subject, "algo")
         save(self.db, "A", "24", "1", 10, 10, day=self.day, subject="algo")
         self.assertFalse(any("50％" in p.why for p in self.options()))
+
+    def test_school(self):
+        for p in ("risk", "tokyo"):
+            apply(self.db, p)
+        self.assertNotIn("risk", self.subjects(school=TRACKS["tokyo"][0]))
+        self.assertNotIn("code", self.subjects(school=TRACKS["risk"][0]))
+        self.assertIn("code", self.subjects())
+        self.assertFalse(self.options(school="A"))
