@@ -210,3 +210,6 @@ class Pairs(Case):
 
     def test_prefix_answers(self):
         self.check("prefix", (4, 1))
+
+    def test_matrix_answers(self):
+        self.check("matrix", (10, 16))
