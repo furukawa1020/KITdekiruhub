@@ -137,3 +137,9 @@ class Cross(Case):
         self.assertNotIn(key, {p.q.id for p in self.options(skip=(key,))})
         self.assertEqual(self.options()[0].q.id, key)
         self.assertFalse(history(self.db))
+
+    def test_preferences(self):
+        self.assertEqual(cross.defaults(self.db), cross.Plan())
+        cross.defaults(self.db, cross.Plan(7, quiet=True, mode="new", skip=("a",)))
+        self.assertEqual(cross.defaults(self.db), cross.Plan(7, quiet=True, mode="new"))
+        self.assertEqual(cross.defaults(self.db, cross.Plan()), cross.Plan())
