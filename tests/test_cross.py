@@ -104,3 +104,14 @@ class Cross(Case):
         q = lookup("warm2")
         opened(self.db, q, self.old)
         self.assertNotIn(q, [p.q for p in self.options(mode="new")])
+
+    def test_time(self):
+        from kit.commands.budget import set_time
+        self.assertEqual(cross.duration(" １２ "), 12)
+        for val in ("-5", "0", "1441", "1.2"):
+            with self.assertRaises(ValueError):
+                cross.duration(val)
+        set_time(self.db, 3)
+        self.assertTrue(all(p.q.mins <= 3 for p in self.options()))
+        set_time(self.db, 0)
+        self.assertFalse(self.options())
