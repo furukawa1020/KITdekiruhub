@@ -34,6 +34,14 @@ class Option:
         return name(self.group)
 
 
+def weights(db, day, plan):
+    from kit.commands.targets import active, targets
+    from kit.priority import priority
+    if targets(db) and not active(db):
+        return {}
+    return priority(db, day)
+
+
 def candidates(db, day, plan=Plan()):
     limit = pilot.available(db, day, pilot.Goal(plan.minutes))
     if not limit or pilot.rest(db, day):
@@ -57,7 +65,10 @@ def candidates(db, day, plan=Plan()):
         q = question(pick.qid)
         choices.append(Option(q, pick.reason, 2 if q.id in dates else 4))
 
+    shares = weights(db, day, plan)
+    choices = [p for p in choices if shares.get(p.q.subject)]
+
     def order(item):
-        return item.rank, item.q.level, item.q.mins
+        return item.rank, -shares[item.q.subject], item.q.level, item.q.mins
 
     return sorted(choices, key=order)
