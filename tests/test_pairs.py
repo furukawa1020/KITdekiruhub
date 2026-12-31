@@ -306,3 +306,6 @@ class Pairs(Case):
 
     def test_decision_answers(self):
         self.check("decision", (1, 2))
+
+    def test_capacity_answers(self):
+        self.check("capacity", (15, Fraction(15, 7)))

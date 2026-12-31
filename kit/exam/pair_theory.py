@@ -189,3 +189,16 @@ def make_decision(r):
         Step("最悪時の損失を最小にする対策は？", 2,
              f"最大損失は対策1が {bad}、対策2が {fixed}。最大値の小さい方を選ぶ。"),
     )
+
+
+@topic("capacity", "risk", "recovery", "リスク・復旧　縮退運転中の滞留件数と復旧後の解消時間")
+def make_capacity(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    arrival = a+b
+    return Pair(
+        f"通常は滞留0件。毎分 {arrival} 件が到着する。障害で {c} 分間だけ毎分 {b} 件の処理に落ち、その後は毎分 {arrival+b} 件を処理する。流量は連続かつ一定とする。",
+        Step("縮退運転が終わる時点での滞留は何件？", a*c,
+             f"毎分 {arrival}−{b} 件ずつ増え、{c} 分間で {a*c} 件。"),
+        Step("復旧後も到着が続く。滞留解消まで復旧時点から何分かかる？", Fraction(a*c, b),
+             f"正味の処理能力は毎分 {arrival+b}−{arrival} 件。滞留件数をこの差で割る。"),
+    )
