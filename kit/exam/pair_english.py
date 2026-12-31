@@ -40,3 +40,17 @@ def make_deadline(r):
         Step(f"What day of the month is {n} business days later?", n+3,
              "火〜金で4営業日。週末の2日を飛ばし、次の月曜から残りを数える。"),
     )
+
+
+@topic("median", "english", "reading", "研究英語・代表値　外れ値を残した平均値と中央値")
+def make_median(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)+2
+    outlier = a+5*b+5
+    values = [a-2, a-1, a, a+3, outlier]
+    return Pair(
+        f"The observed delays were {values} ms. Retain every observation, including the outlier.",
+        Step("What is the arithmetic mean in ms?", Fraction(sum(values), 5),
+             f"retain は外れ値も残す指示。合計 {sum(values)} を5で割る。"),
+        Step("What is the median in ms?", a,
+             "median は小さい順で中央の値。5件では第3の値になる。"),
+    )

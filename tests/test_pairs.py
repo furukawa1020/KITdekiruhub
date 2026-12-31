@@ -222,3 +222,6 @@ class Pairs(Case):
 
     def test_deadline_answers(self):
         self.check("deadline", (9, 11))
+
+    def test_median_answers(self):
+        self.check("median", (13, 5))
