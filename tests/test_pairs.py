@@ -300,3 +300,6 @@ class Pairs(Case):
 
     def test_backup_answers(self):
         self.check("backup", (35, 0))
+
+    def test_parallel_answers(self):
+        self.check("parallel", (Fraction(17, 20), Fraction(7, 20)))
