@@ -216,3 +216,6 @@ class Pairs(Case):
 
     def test_retained_answers(self):
         self.check("retained", (65, 62))
+
+    def test_relative_answers(self):
+        self.check("relative", (10, 20))

@@ -14,3 +14,17 @@ def make_retained(r):
         Step("How many provided follow-up data?", 10*b-a-c,
              f"did not respond の {c} 人は登録済み。登録者からだけ引く。"),
     )
+
+
+@topic("relative", "english", "compare", "研究英語・変化率　相対的な改善率とポイント差")
+def make_relative(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)+2
+    base = 10*a
+    gain = b+3
+    return Pair(
+        f"The proportion of correct answers rose from {base}% to {base+gain}%.",
+        Step("What was the increase in percentage points?", gain,
+             f"percentage points は割合の差。{base+gain}−{base}。"),
+        Step("What was the relative increase, in percent?", Fraction(100*gain, base),
+             f"relative なら元の割合で割る。{gain}÷{base}×100。"),
+    )
