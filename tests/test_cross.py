@@ -98,3 +98,9 @@ class Cross(Case):
         q = lookup("oral2")
         record(self.db, q, False, day=self.old)
         self.assertEqual([p.q for p in self.options(mode="review")], [q])
+
+    def test_no_seen(self):
+        from kit.training.exposure import opened
+        q = lookup("warm2")
+        opened(self.db, q, self.old)
+        self.assertNotIn(q, [p.q for p in self.options(mode="new")])

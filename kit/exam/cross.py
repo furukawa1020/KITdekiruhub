@@ -96,7 +96,7 @@ def candidates(db, day, plan=Plan()):
     from . import papers
     gaps = {r["subject"] for r in papers.due(papers.records(db), day)
             if 2*r["score"] < r["maximum"] and (not plan.school or plan.school == r["school"])}
-    for pick in pilot.plan(db, day, pilot.Goal(limit), pool=True):
+    for pick in pilot.plan(db, day, pilot.Goal(limit, kind=plan.mode), pool=True):
         q = question(pick.qid)
         if q.subject in gaps:
             choices.append(Option(q, "復習期日の過去問で50％未満の科目　" + pick.reason, 1))
@@ -108,6 +108,13 @@ def candidates(db, day, plan=Plan()):
 
     if plan.mode == "review":
         choices = [p for p in choices if p.q.id in dates or p.q.id in oral]
+    if plan.mode == "new":
+        from kit.training.exposure import displays
+        seen = {k for k, r in displays(db).items() if r["opened"] <= str(day)}
+        seen.update(r["qid"] for r in rows)
+        from .interview import rows as log
+        seen.update(r["qid"] for r in log(db) if r["day"] <= str(day))
+        choices = [p for p in choices if p.q.id not in seen]
     if plan.quiet:
         from kit.training.listening import transcript
         choices = [p for p in choices if p.q.subject not in ("oral", "code") and not transcript(p.q)]
