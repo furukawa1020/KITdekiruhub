@@ -154,3 +154,6 @@ class Pairs(Case):
 
     def test_window_answers(self):
         self.check("window", (12, 10))
+
+    def test_freq_answers(self):
+        self.check("freq", (13, 5))
