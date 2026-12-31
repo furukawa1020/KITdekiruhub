@@ -246,3 +246,6 @@ class Pairs(Case):
 
     def test_interval_answers(self):
         self.check("interval", (10, 7))
+
+    def test_survey_answers(self):
+        self.check("survey", (5, 3))
