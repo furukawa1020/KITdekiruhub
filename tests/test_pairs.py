@@ -1,0 +1,39 @@
+from datetime import date, timedelta
+from fractions import Fraction
+from unittest.mock import Mock, patch
+from kit.db import connect
+from kit.exam import pairs
+from tests.base import Case
+
+
+class Pairs(Case):
+    day = date.today()
+
+    def setUp(self):
+        super().setUp()
+        self.db = self.enterContext(connect())
+
+    def check(self, key, expected, seed=0):
+        pair = pairs.exercise(key, seed)
+        self.assertEqual((pair.first.answer, pair.second.answer), expected)
+        self.assertEqual(pair.grade(*map(str, expected)), (True, True))
+
+    def test_all(self):
+        from kit.commands.subjects import SUBJECTS
+        for key, topic in pairs.TOPICS.items():
+            self.assertIn(topic.subject, SUBJECTS)
+            for seed in range(20):
+                task = pairs.exercise(key, seed)
+                self.assertEqual(pairs.exercise(key, seed), task)
+                self.assertTrue(task.context and task.first.method and task.second.method)
+                answers = str(task.first.answer), str(task.second.answer)
+                self.assertEqual(task.grade(*answers), (True, True))
+                self.assertEqual(task.grade(answers[0], "-99999"), (True, False))
+
+    def test_pooled(self):
+        # seed zero: 9 at 41 and 17 at 73
+        self.check("pooled", (1610, Fraction(1615, 26)))
+        task = pairs.exercise("pooled", 0)
+        with self.assertRaises(ValueError):
+            task.grade("", "3")
+        self.assertEqual(task.grade("１６１０", "1"), (True, False))
