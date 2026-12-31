@@ -255,3 +255,6 @@ class Pairs(Case):
 
     def test_repeat_answers(self):
         self.check("repeat", (35, 96))
+
+    def test_threshold_answers(self):
+        self.check("threshold", (12, 7))

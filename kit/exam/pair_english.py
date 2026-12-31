@@ -191,3 +191,15 @@ def make_repeat(r):
         Step("After exclusions, how many trials remain across all participants?", c*(a*b-c),
              f"per participant なので各人から {c} 件を引き、その後に {c} 人分を掛ける。"),
     )
+
+
+@topic("threshold", "english", "condition", "英語・境界条件　at least と more than の対象件数")
+def make_threshold(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    return Pair(
+        f"Test scores are integers. Of the applicants, {c} scored below 70, {a} scored exactly 70, and {b} scored above 70.",
+        Step("How many scored at least 70?", a+b,
+             f"at least は境界を含む。70点ちょうどの {a} 人も数える。"),
+        Step("How many scored more than 70?", b,
+             "more than は境界を含まない。70点を超えた人だけ。"),
+    )
