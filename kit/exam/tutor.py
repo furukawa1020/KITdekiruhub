@@ -40,18 +40,20 @@ def show(app, plan=Plan()):
         button(modes, text, lambda k=key: show(app, replace(plan, mode=k)),
                GREEN if key == plan.mode else INK, INK if key == plan.mode else "white")
     if options:
-        offer(app, box, day, plan, options[0])
+        from .cross import shortlist
+        for index, item in enumerate(shortlist(options)):
+            offer(app, box, day, plan, item, index)
     else:
         label(box, "現在の時間・志望先・休止設定で出せる問題はありません。", 16, SUB)
     button(frame(box, pady=10), "ホームに戻る", app.home)
 
 
-def offer(app, box, day, plan, item):
+def offer(app, box, day, plan, item, index=0):
     from kit.desktop import button, frame, label, INK, GREEN, SUB
     q = item.q
     label(box, f"{SUBJECTS[q.subject]}　{item.title}　約{q.mins}分", 19, bold=True, pady=6)
     label(box, item.why, 15, SUB)
-    button(frame(box, pady=6), "この課題を開始", lambda: start(app, day, plan, item), INK, GREEN)
+    button(frame(box, pady=6), f"別案 {index} を開始" if index else "この課題を開始", lambda: start(app, day, plan, item), INK, GREEN)
 
 
 def start(app, day, plan, item):

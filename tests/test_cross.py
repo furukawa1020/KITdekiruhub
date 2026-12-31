@@ -124,3 +124,10 @@ class Cross(Case):
         record(self.db, lookup("oral1"), False, day=self.day)
         self.assertNotIn("oral", self.subjects(alternate=True))
         self.assertIn("oral", self.subjects())
+
+    def test_alternatives(self):
+        opts = self.options()
+        result = cross.shortlist(opts)
+        self.assertEqual(result[0], opts[0])
+        self.assertEqual(len({p.q.subject for p in result}), 3)
+        self.assertFalse(cross.shortlist([]))
