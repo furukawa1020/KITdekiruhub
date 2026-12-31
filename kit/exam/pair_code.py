@@ -209,3 +209,16 @@ def make_prefix(r):
         Step("一致したらその末尾の次から探し直すと何回一致する？", n//width,
              f"幅 {width} ずつ消費するので {n} を {width} で割った商。"),
     )
+
+
+@topic("matrix", "code", "scan", "二次元配列　転置前後の指定行の合計")
+def make_matrix(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    matrix = [[a, b, c], [c, a, 2], [b, c+1, a]]
+    return Pair(
+        f"行列 {matrix}。内側のリストが1行。上から1行目、2行目と数える。",
+        Step("元の2行目の合計は？", c+a+2,
+             f"2行目の3項 {c}, {a}, 2 を足す。"),
+        Step("転置後の2行目の合計は？", b+a+c+1,
+             f"元の2列目が並ぶため {b}+{a}+{c+1}。"),
+    )
