@@ -288,3 +288,6 @@ class Pairs(Case):
 
     def test_speed_answers(self):
         self.check("speed", (12, Fraction(11, 6)))
+
+    def test_block_answers(self):
+        self.check("block", (6, 249))

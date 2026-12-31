@@ -110,3 +110,17 @@ def make_speed(r):
         Step("1台に比べた高速化倍率は？", Fraction(b+a*c, b+a),
              f"元の全体時間を短縮後の全体時間で割る。{b+a*c}/{b+a}。"),
     )
+
+
+@topic("block", "systems", "offset", "計算機・記憶管理　ページ数と最終ページの未使用量")
+def make_block(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)+2
+    page = 2**(a+3)
+    size = a*page+b
+    return Pair(
+        f"ページサイズ {page} バイトの環境で、{size} バイトをページ先頭から連続して格納する。",
+        Step("最低何ページ必要？", a+1,
+             f"整数除算の商は {a} だが、余り {b} バイトにも1ページ必要。"),
+        Step("最終ページの未使用量は何バイト？", page-b,
+             f"最後のページから使用分を引く。{page}−{b}。"),
+    )
