@@ -166,3 +166,17 @@ class Pairs(Case):
 
     def test_stack_answers(self):
         self.check("stack", (5, 8))
+
+    def test_jump_answers(self):
+        self.check("jump", (21, 5))
+
+    def test_forbidden_landings(self):
+        from random import Random
+        for seed in range(20):
+            r = Random(seed)
+            n = r.randint(2, 6)+2
+            k = r.randint(2, n-1)
+            counts = [1, 1]
+            for i in range(2, n+1):
+                counts.append(0 if i == k else counts[-1]+counts[-2])
+            self.assertEqual(pairs.exercise("jump", seed).second.answer, counts[n])

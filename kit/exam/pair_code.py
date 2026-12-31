@@ -112,3 +112,19 @@ def make_stack(r):
         Step("読み飛ばさず、挿入だけで正しい列にする最少挿入数は？", left+c,
              f"冒頭には開きが {c} 個、末尾には閉じが {left} 個必要。"),
     )
+
+
+@topic("jump", "code", "dp", "動的計画法　階段の途中を通れなくした場合の経路数")
+def make_jump(r):
+    n = r.randint(2, 6)+2
+    k = r.randint(2, n-1)
+    ways = [1, 1]
+    for i in range(2, n+1):
+        ways.append(ways[-1]+ways[-2])
+    return Pair(
+        f"0段から {n} 段へ、毎回1段か2段上がる。",
+        Step("全経路数は？", ways[n],
+             f"直前の1段下と2段下からの経路を足す。0段から順に {ways}。"),
+        Step(f"{k} 段目に着地できない場合は？", ways[n]-ways[k]*ways[n-k],
+             f"禁止した段を通る {ways[k]}×{ways[n-k]} 通りを全体から引く。"),
+    )
