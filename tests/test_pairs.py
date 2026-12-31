@@ -285,3 +285,6 @@ class Pairs(Case):
 
     def test_arrange_answers(self):
         self.check("arrange", (42, 21))
+
+    def test_speed_answers(self):
+        self.check("speed", (12, Fraction(11, 6)))
