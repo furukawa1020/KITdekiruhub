@@ -225,3 +225,6 @@ class Pairs(Case):
 
     def test_median_answers(self):
         self.check("median", (13, 5))
+
+    def test_baseline_answers(self):
+        self.check("baseline", (7, 4))

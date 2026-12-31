@@ -54,3 +54,16 @@ def make_median(r):
         Step("What is the median in ms?", a,
              "median は小さい順で中央の値。5件では第3の値になる。"),
     )
+
+
+@topic("baseline", "english", "abstract", "英文要旨・比較　基準手法と前処理を除いた場合の差")
+def make_baseline(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    base = 60+a
+    return Pair(
+        f"The full model scored {base+b}, outperforming the baseline by {b} points. Removing preprocessing from the full model cost {c} points.",
+        Step("By how many points did the full model beat the baseline?", b,
+             f"outperforming ... by は比較対象との差。ベースラインは {base}。"),
+        Step("What is the score without preprocessing minus the baseline score? Use a negative value if lower.", b-c,
+             f"除去で失った {c} 点を元の差 {b} 点から引く。負なら基準未満。"),
+    )
