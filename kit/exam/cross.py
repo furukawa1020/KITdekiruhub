@@ -222,3 +222,11 @@ def struggling(rows, day):
             continue
         last[group] = not independent(r)
     return {key for key, missed in last.items() if missed}
+
+
+def related(db, day, plan, key):
+    from dataclasses import replace
+    if plan is None:
+        return None
+    focused = replace(plan, focus=pairs.TOPICS[key].group, alternate=False)
+    return next((p for p in candidates(db, day, focused) if not isinstance(p.q, pairs.Task)), None)

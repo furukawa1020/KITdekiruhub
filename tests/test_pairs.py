@@ -99,3 +99,10 @@ class Pairs(Case):
         self.assertEqual(rank(), 2)
         record(self.db, q, True, day=self.day)
         self.assertEqual(rank(), 4)
+
+    def test_return(self):
+        from kit.exam.cross import related, Plan
+        p = related(self.db, self.day, Plan(), "pooled")
+        self.assertEqual(p.group, "unbiased")
+        self.assertNotIsInstance(p.q, pairs.Task)
+        self.assertIsNone(related(self.db, self.day, None, "pooled"))
