@@ -180,3 +180,6 @@ class Pairs(Case):
             for i in range(2, n+1):
                 counts.append(0 if i == k else counts[-1]+counts[-2])
             self.assertEqual(pairs.exercise("jump", seed).second.answer, counts[n])
+
+    def test_relax_answers(self):
+        self.check("relax", (11, 12))
