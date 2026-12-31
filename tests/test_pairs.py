@@ -252,3 +252,6 @@ class Pairs(Case):
 
     def test_budget_answers(self):
         self.check("budget", (700, 180))
+
+    def test_repeat_answers(self):
+        self.check("repeat", (35, 96))
