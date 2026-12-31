@@ -160,3 +160,6 @@ class Pairs(Case):
 
     def test_mutable_answers(self):
         self.check("mutable", (12, 5))
+
+    def test_range_answers(self):
+        self.check("range", (10, 2))

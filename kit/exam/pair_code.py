@@ -83,3 +83,18 @@ def make_mutable(r):
         Step("B = [row[:] for row in A] としたときの A[0][0] は？", a,
              "各行を複製したので、変更はBの中だけに残る。"),
     )
+
+
+@topic("range", "code", "scan", "反復処理　正方向と逆方向でのrangeの終端")
+def make_range(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    end = a+b
+    forward = list(range(1, end, c))
+    backward = list(range(end, 0, -a))
+    return Pair(
+        "Python の range で最後に生成される整数を読む。",
+        Step(f"range(1, {end}, {c}) の末尾は？", forward[-1],
+             f"生成される列は {forward}。終端値は含まない。"),
+        Step(f"range({end}, 0, -{a}) の末尾は？", backward[-1],
+             f"負の刻みでは0より大きい間だけ続く。列は {backward}。"),
+    )
