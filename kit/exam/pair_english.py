@@ -166,3 +166,16 @@ def make_survey(r):
         Step("How many selected neither option?", c,
              "neither はどちらも選ばなかった人。全体から和集合を引く。"),
     )
+
+
+@topic("budget", "english", "condition", "英文要項・旅費　支給上限と自己負担額")
+def make_budget(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    cap, travel, meals = 100*b, 100*b+30*a, 10*c
+    return Pair(
+        f"We reimburse transport up to {cap} dollars per traveler. Meals are not covered. You spent {travel} dollars on transport and {meals} on meals.",
+        Step("How many dollars can you claim?", cap,
+             "up to は支給上限。交通費は上限を超え、食費は対象外。"),
+        Step("How many dollars must you cover yourself after reimbursement?", travel+meals-cap,
+             f"自己負担は上限超過分と食費の合計。{travel}−{cap}+{meals}。"),
+    )
