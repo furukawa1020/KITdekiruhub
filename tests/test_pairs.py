@@ -240,3 +240,6 @@ class Pairs(Case):
 
     def test_office_answers(self):
         self.check("office", (21, 0))
+
+    def test_weight_answers(self):
+        self.check("weight", (74, 80))

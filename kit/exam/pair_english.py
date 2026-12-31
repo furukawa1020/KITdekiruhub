@@ -123,3 +123,18 @@ def make_office(r):
         Step(f"If we push it back by {c} hours to a later time, what is your new local start hour?", (start+c)%24,
              f"later なので {c} 時間を足す。翌日に入れば24を引く。"),
     )
+
+
+@topic("weight", "english", "compare", "英文成績表・配点　異なる配点での合計と必要点")
+def make_weight(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    written = 50+4*a
+    oral = 60+3*b-1
+    target = 60+3*a
+    return Pair(
+        f"The written test counts for 60% and the interview for 40%. Your written score is {written}/100. Your interview score is {oral}/100.",
+        Step("What is your weighted score out of 100?", Fraction(3*written+2*oral, 5),
+             f"配点を掛けて足す。({written}×3 + {oral}×2)/5。"),
+        Step(f"If the two parts count equally instead, what minimum interview score would yield {target} overall with the same written score?", 2*target-written,
+             f"均等なら2科目合計が {2*target} 必要。筆記の {written} を引く。"),
+    )
