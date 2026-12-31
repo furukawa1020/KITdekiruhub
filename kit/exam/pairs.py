@@ -195,3 +195,5 @@ def first_pass(rows):
 from . import pair_code
 
 from . import pair_english
+
+from . import pair_theory
