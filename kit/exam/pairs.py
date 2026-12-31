@@ -106,3 +106,8 @@ def fresh(key, rows):
         if seed not in used and exercise(key, seed) not in seen:
             return seed
     return None
+
+
+def changed(rows):
+    last = {r["topic"]: r for r in rows}
+    return {key: r["seed"] for key, r in last.items() if r["first"] and not r["second"]}

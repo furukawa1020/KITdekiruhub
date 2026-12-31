@@ -148,4 +148,11 @@ def summary(app):
     for group, title, count in groups:
         button(frame(box), f"{title}　{count}日　この技能を練習",
                lambda key=group: show(app, Plan(focus=key)))
+    from . import pairs, pair_ui
+    with connect() as db:
+        changed = pairs.changed(pairs.records(db, date.today()))
+    if changed:
+        label(box, "条件を変えた後半だけ失点したテーマ", 18, bold=True)
+    for key, seed in changed.items():
+        button(frame(box), pairs.TOPICS[key].title, lambda k=key, n=seed: pair_ui.start(app, k, n))
     button(frame(box), "総合おまかせへ", lambda: show(app))

@@ -65,3 +65,11 @@ class Pairs(Case):
         self.log((True, True), 4)
         self.assertIsNotNone(self.next_seed())
         self.assertNotEqual(pairs.exercise("pooled", self.next_seed()), pairs.exercise("pooled", 0))
+
+    def test_change(self):
+        self.log((False, False), 3)
+        self.assertFalse(pairs.changed(pairs.records(self.db, self.day)))
+        self.log((True, False), 2)
+        self.assertEqual(pairs.changed(pairs.records(self.db, self.day)), {"pooled": 0})
+        self.log((True, True))
+        self.assertFalse(pairs.changed(pairs.records(self.db, self.day)))
