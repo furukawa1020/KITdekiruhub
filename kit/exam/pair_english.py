@@ -152,3 +152,17 @@ def make_interval(r):
         Step("What is the length of the overlap between the intervals?", max(0, 2*a-c),
              f"右端の小さい方 {x+a} から左端の大きい方 {y-a} を引き、負なら0にする。"),
     )
+
+
+@topic("survey", "english", "reading", "研究英語・複数回答　複数回答の重なりと未選択者数")
+def make_survey(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    x, y = b*3, a*4
+    union = x+y-a
+    return Pair(
+        f"Of {union+c} respondents, {x} selected A, {y} selected B, and {union} selected at least one of the two. Multiple selections were allowed.",
+        Step("How many selected both options?", a,
+             f"at least one は和集合。{x}+{y}−{union} が重なり。"),
+        Step("How many selected neither option?", c,
+             "neither はどちらも選ばなかった人。全体から和集合を引く。"),
+    )
