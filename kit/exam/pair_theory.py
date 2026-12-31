@@ -26,3 +26,15 @@ def make_basis(r):
         Step("基底を (v,u) に入れ替えると第1座標は？", b,
              "先頭に来るのは元の v の係数。ベクトル自体は変わらない。"),
     )
+
+
+@topic("slope", "analysis", "chain", "解析・微分　割線と接線の傾き")
+def make_slope(r):
+    a, b, c = r.randint(2, 6), r.randint(2, 6)+2, r.randint(2, 6)+1
+    return Pair(
+        f"f(x) = x² + {b}x とする。",
+        Step(f"x = {a} と x = {a+c} の2点を結ぶ割線の傾きは？", 2*a+b+c,
+             f"差分商を整理すると、2点のx座標の和に {b} を足した値。"),
+        Step(f"x = {a} における接線の傾きは？", 2*a+b,
+             f"導関数は 2x + {b}。x に {a} を代入する。"),
+    )
