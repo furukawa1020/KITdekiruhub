@@ -183,3 +183,6 @@ class Pairs(Case):
 
     def test_relax_answers(self):
         self.check("relax", (11, 12))
+
+    def test_component_answers(self):
+        self.check("component", (4, 11))
