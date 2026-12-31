@@ -31,6 +31,8 @@ def show(app, plan=Plan()):
     toggles = frame(box, pady=6)
     button(toggles, "通常に戻す" if plan.quiet else "静かな場所で",
            lambda: show(app, replace(plan, quiet=not plan.quiet)))
+    button(toggles, "難度を戻す" if plan.light else "軽めにする",
+           lambda: show(app, replace(plan, light=not plan.light)))
     modes = frame(box, pady=5)
     for key, text in (("auto", "自動"), ("review", "復習のみ"), ("new", "初見のみ")):
         button(modes, text, lambda k=key: show(app, replace(plan, mode=k)),
