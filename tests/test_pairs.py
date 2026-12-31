@@ -261,3 +261,6 @@ class Pairs(Case):
 
     def test_split_answers(self):
         self.check("split", (35, 21))
+
+    def test_rank_answers(self):
+        self.check("rank", (1, 2))
