@@ -47,6 +47,13 @@ def start(app, key, seed, plan=None):
         from math import ceil
         left = plan.minutes - max(pairs.Task.mins, ceil(elapsed/60))
         remaining = replace(plan, minutes=left, last_subject=subject) if left > 0 else None
+        if all(scores):
+            from .cross import related
+            with connect() as db:
+                item = related(db, day, remaining, key)
+            if item:
+                button(frame(feedback), f"通常問題で確認　{item.title}　{item.q.mins}分",
+                       lambda: tutor.start(app, day, remaining, item, related_key=key))
         tutor.follow(app, feedback, remaining)
 
     row = frame(box, pady=12)

@@ -85,10 +85,14 @@ def offer(app, box, day, plan, item, index=0):
     button(row, "今回は見送る", lambda: show(app, replace(plan, skip=plan.skip+(q.id,))))
 
 
-def start(app, day, plan, item):
+def start(app, day, plan, item, *, related_key=None):
     from .cross import shortlist
     with connect() as db:
-        current = day == date.today() and item in shortlist(candidates(db, day, plan))
+        from .cross import related
+        if related_key:
+            current = day == date.today() and item == related(db, day, plan, related_key)
+        else:
+            current = day == date.today() and item in shortlist(candidates(db, day, plan))
     if not current:
         return show(app, plan)
     from . import pair_ui, pairs
