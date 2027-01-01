@@ -11,7 +11,9 @@ function inferenceWorker(weightStore,inferenceAssets,weightHashes){
  async function start({model,spec,cacheName}){
   let cache;
   try{cache=await caches.open(cacheName)}catch{}
-  const assets=inferenceAssets(cache,self.fetch.bind(self));
+  const offline=()=>Promise.reject(Error('uncached'));
+  if(spec.cacheOnly&&(!spec.bytes||!cache))throw Error('uncached');
+  const assets=inferenceAssets(cache,spec.cacheOnly?offline:self.fetch.bind(self));
   self.fetch=assets.fetchAsset;
   progress({stage:'runtime'});
   if(spec.bytes){
@@ -21,7 +23,7 @@ function inferenceWorker(weightStore,inferenceAssets,weightHashes){
    const library=assets.library(assets.cpu).then(({Wllama})=>
     new Wllama({default:assets.wasm},{suppressNativeLog:true,logger:{log(){},debug(){},info(){},warn(){},error(){}}}));
    const weights=async()=>{
-    if(model==='cpu'){
+    if(model==='cpu'&&!spec.cacheOnly){
      const engine=await library;
      let old;
      try{

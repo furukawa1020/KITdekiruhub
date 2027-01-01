@@ -40,17 +40,23 @@ function weightStore(spec,cache,request,report=()=>{},unit=8*1024*1024){
    total:bytes,temporary:!writable});
   if(cache){
    status('verify');
-   for(const i of blocks){
-    let entry;
-    try{entry=await cache.match(key(i))}catch{writable=false;break}
-    if(!entry)continue;
-    try{
-     const blob=await entry.blob();
-     if(blob.size!==size(i))throw Error('invalid');
-     await verify(i,new Uint8Array(await blob.arrayBuffer()));
-     parts[i]=blob;loaded+=blob.size;status('verify');
-    }catch{try{await cache.delete(key(i))}catch{writable=false}}
+   // 最大3ブロックを並行して読み、保存領域の読み込みと照合の待ちを重ねる。
+   const pending=blocks.slice();
+   async function restore(){
+    while(pending.length){
+     const i=pending.shift();
+     let entry;
+     try{entry=await cache.match(key(i))}catch{writable=false;break}
+     if(!entry)continue;
+     try{
+      const blob=await entry.blob();
+      if(blob.size!==size(i))throw Error('invalid');
+      await verify(i,new Uint8Array(await blob.arrayBuffer()));
+      parts[i]=blob;loaded+=blob.size;status('verify');
+     }catch{try{await cache.delete(key(i))}catch{writable=false}}
+    }
    }
+   await Promise.all(Array.from({length:3},restore));
   }
   if(cacheOnly&&loaded<bytes)throw Error('uncached');
   // 表示上の進捗と保存済みのブロックは切り分ける。切断時は未確定分だけを捨てる。
