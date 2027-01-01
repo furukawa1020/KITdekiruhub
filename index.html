@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'wasm-unsafe-eval' 'sha256-V/PoT1LSjW5yLgQMTCvlcEmMVcf38S/B7blIGKidzaM=' blob:; worker-src blob:; connect-src blob: https://furukawa1020.github.io/KITdekiruhub/assets/pdfjs-5.6.205-e057cd491110.json https://cdn.jsdelivr.net/npm/ https://huggingface.co/ https://*.hf.co https://*.huggingface.co https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/ https://inshi-agent-study.f-kotaro-0530.chatgpt.site/pages/; style-src 'unsafe-inline'; img-src data:; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'wasm-unsafe-eval' 'sha256-rG7CPM1Y5mkzvFa1FAXZgd5yjHGuL1MVL5li78NUlH8=' blob:; worker-src blob:; connect-src blob: https://furukawa1020.github.io/KITdekiruhub/assets/pdfjs-5.6.205-e057cd491110.json https://cdn.jsdelivr.net/npm/ https://huggingface.co/ https://*.hf.co https://*.huggingface.co https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/ https://inshi-agent-study.f-kotaro-0530.chatgpt.site/pages/; style-src 'unsafe-inline'; img-src data:; media-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -335,6 +335,147 @@ nav button[aria-current] .ico{stroke-width:2.2}
 @media(max-width:640px){#ai-preparation:not(:empty){flex-wrap:wrap;gap:4px}#ai-preparation .ai-progress{flex-basis:100%}#ai-preparation .ai-controls{margin-left:auto;gap:20px}#ai-preparation .ai-controls button{min-height:40px}}
 .interview #new-status .review-progress{display:block;color:var(--white);font-size:.94rem;line-height:1.65;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}.review-progress>span{display:block;padding:8px 0;border-top:1px solid var(--line)}.review-progress strong{color:var(--green);font-size:.78rem;margin-right:10px}
 .rehearsal{font-size:.94rem;line-height:1.65;text-align:left;overflow-wrap:anywhere}.rehearsal summary{cursor:pointer;color:var(--soft);padding:10px 0}.rehearsal .entry{padding:16px 0;justify-content:flex-start;align-items:baseline}.rehearsal p{white-space:pre-wrap;margin:4px 0 16px}.rehearsal strong{font-size:.82rem;color:var(--green)}.rehearsal h3{margin:10px 0 14px}.interview .rehearsal{margin-bottom:10px}
+/* 回答が短いときは狭い端末にも余白を残し、長いときだけ回答欄を広げる。 */
+.interview #answer {max-height:min(31svh,300px);overflow-y:auto;scroll-padding-bottom:6px}
+.interview .composer:has(#answer:not(:placeholder-shown)) #answer {margin-bottom:4px}
+.draft-meta {display:flex;gap:8px;justify-content:space-between;align-items:center;min-height:22px;font-size:.76rem;color:var(--dim);margin-bottom:5px}
+.draft-meta .counter {font-size:.76rem}
+.composer:has(#answer:placeholder-shown) .draft-meta {display:none}
+.engine .loaded:before {content:"";width:5px;height:5px;background:var(--green);margin-right:6px}
+.compose-bottom .answer-tools {margin-left:auto}
+.compose-bottom #submit {min-width:7.9em}
+#answer-form {scroll-margin-block:14px}
+#answer-form #submit:disabled {opacity:.72}
+.interview #new-status:empty {display:none}
+@media(max-width:760px){
+ .compose-bottom #submit {min-width:6.1em;padding-inline:9px}
+ .compose-bottom .answer-tools .newq span {display:none}
+ .interview .composer:has(#answer:not(:placeholder-shown)) #answer {margin-bottom:3px}
+ .interview .composer {margin-top:clamp(19px,3.7svh,31px)}
+ .stage {row-gap:25px}
+ #main:has(>.interview) {padding-top:clamp(12px,calc((100svh - 610px)*.27),90px)}
+ .interview #answer {max-height:clamp(115px,25svh,200px);line-height:1.65}
+ .interview.compact-input .stage {grid-template-columns:minmax(0,1fr) 59px;row-gap:5px}
+ .interview.compact-input .stage .question-meta {flex-direction:row;align-items:center;gap:13px}
+ .interview.compact-input .stage .selector {max-width:62%;font-size:.82rem}
+ .interview.compact-input .stage .fish svg {max-height:47px}
+ .interview.compact-input .speech:after {height:10px;width:14px;left:88%}
+ .interview.compact-input .paper {min-height:65px;padding:11px 15px}
+ .interview.compact-input .question {font-size:1.07rem;line-height:1.4}
+ .interview.compact-input .composer {padding-block:10px 8px;margin-top:15px}
+ .interview.compact-input #answer {min-height:58px;max-height:94px;line-height:1.5}
+ #main:has(>.compact-input) {padding-top:3px}
+}
+@media(max-width:355px){
+ .interview .composer {padding-inline:8px}
+ .compose-bottom .engine button {min-width:34px;font-size:.81rem;padding-inline:4px}
+ .compose-bottom .engine button:first-child {margin-left:-4px}
+ .compose-bottom .answer-tools button {min-width:35px;padding-inline:5px}
+ .compose-bottom #submit {min-width:5.5em;padding-inline:6px;font-size:.85rem}
+ .compose-bottom {gap:2px}
+}
+
+.voice-open {display:inline-flex;align-items:center;min-height:44px;gap:9px;font-size:.88rem;color:var(--soft);white-space:nowrap}
+.voice-open[aria-expanded=true] {color:var(--green)}
+#voice-panel {margin:26px 0 0;scroll-margin-bottom:90px;padding:18px 0 10px;border-top:1px solid var(--line)}
+#voice-panel p {font-size:.9rem;line-height:1.6;color:#cecadb;margin:12px 0}
+#voice-panel audio {width:100%;margin-top:14px;height:44px}
+.voice-meter {display:flex;align-items:center;gap:18px}
+.voice-meter time {font:700 1.95rem var(--mono);color:var(--green)}
+.voice-meter progress {flex:1;min-width:0;height:7px;accent-color:var(--green)}
+#voice-panel[data-phase=recording] [role=status]::before {display:inline-block;content:"";width:8px;height:8px;background:var(--green);margin-right:8px}
+.voice-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px}
+.voice-actions .voice-back {margin-left:auto}
+.voice-actions .light {min-height:44px}
+@media(max-width:760px){
+ .voice-open {font-size:.84rem;gap:7px}
+ #voice-panel {margin-top:21px;padding-top:12px}
+ .voice-actions {gap:4px 10px}
+ .voice-actions .cta {font-size:.91rem;padding:0 13px;min-height:44px}
+ .voice-actions .light {font-size:.83rem}
+ .interview.compact-input .stage .question-meta {flex-wrap:wrap;gap:0 12px}
+ .interview.compact-input .voice-open {min-height:38px;width:32px;justify-content:center}
+ .interview.compact-input .voice-open span {display:none}
+ .interview.compact-input .stage .selector {max-width:calc(100% - 124px)}
+ .interview.compact-input .stage .selector span {-webkit-line-clamp:1}
+}
+@media(min-width:761px){
+ .stage .progress {margin-left:auto}
+ .stage .voice-open {margin-left:12px}
+ .stage .selector {max-width:54%}
+}
+
+.interview #new-status:has(.wait-line) {margin:24px 0 0;scroll-margin-block:6px 100px}
+.wait-line {display:flex;align-items:center;gap:10px;min-height:55px;border-block:1px solid var(--line)}
+.wait-line strong {font-size:.94rem;color:var(--white);margin:0;font-weight:650}
+.wait-line .wait-time {font:500 .86rem var(--mono);color:var(--dim)}
+.interview .wait-line #local-stop {font-size:.89rem;margin-left:auto;min-height:44px;flex-shrink:0}
+.wait-pixels {display:flex;gap:3px}
+.wait-pixels i {width:5px;height:5px;background:var(--green);animation:wait-dots 1.2s steps(3,end) infinite}
+.wait-pixels i:nth-child(2) {animation-delay:.2s}
+.wait-pixels i:nth-child(3) {animation-delay:.4s}
+@keyframes wait-dots {0%,65%,100%{opacity:.55;transform:none}35%{opacity:1;transform:translateY(-5px)}}
+.interview #new-status .review-progress>span {padding:15px 0;border-top:0;border-bottom:1px solid var(--line)}
+.interview #new-status .review-progress strong {display:block;margin-bottom:3px}
+@media(max-width:385px){
+ .wait-line {gap:6px}
+ .wait-line strong,.interview .wait-line #local-stop {font-size:.82rem}
+ .wait-pixels {gap:2px}
+ .wait-pixels i {width:4px;height:4px}
+}
+.sent-answer p {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.interview:has([data-reply-wait]) :is(.voice-open,.selector) {opacity:.62;pointer-events:none}
+
+.step-meter {display:flex;gap:4px}
+.step-meter i {width:14px;height:5px;background:#484555}
+.step-meter .here {background:var(--soft)}
+.step-meter .done {background:var(--green)}
+.compact-input .step-meter {display:none}
+.prior-turns {margin-top:12px}
+.interview:has([data-reply-wait],#voice-panel:not([hidden])) .prior-turns {display:none}
+#main:has(.review-wrap) {max-width:820px;padding-top:20px}
+.review-wrap .flex {margin-bottom:12px}
+.finish-heading {display:flex;align-items:center;gap:10px;font-weight:750;font-size:1rem;color:var(--green)}
+.finish-fish {display:inline-block;width:76px}
+.finish-fish svg {display:block;width:100%;height:auto}
+.review-wrap h1 {margin:8px 0 20px;font-size:clamp(1.45rem,3.7vw,2.12rem);line-height:1.5;overflow-wrap:anywhere;text-wrap:balance}
+.review-wrap .review {max-width:none;padding-block:18px}
+.review-wrap .review h2 {margin-bottom:4px;font-size:.92rem}
+.review-wrap .review p {font-size:1.06rem;line-height:1.75}
+.review-wrap .review p.model-answer {font-weight:600}
+.review-wrap .previous {border-top-color:var(--line)}
+.review-wrap .previous summary,.review-wrap .rehearsal summary {font-size:.94rem;padding-block:15px}
+.review-wrap .rehearsal h3 {line-height:1.65;overflow-wrap:anywhere}
+.review-wrap .pair {padding:12px 0}
+.review-wrap .pair h3 {margin:0 0 9px}
+.review-wrap .pair p {margin:0 0 7px}
+.review-wrap .pair-tools {display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--dim)}
+.review-wrap .pair-tools button {min-height:44px;font-size:.9rem}
+.review-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px;margin:15px 0 20px}
+.review-actions button {min-height:48px}
+.review-actions .light {font-size:.92rem}
+.next-question {padding-block:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.next-question b {display:block;font-size:.88rem;color:var(--soft);margin-bottom:6px}
+.review-wrap>.footnote:last-child {margin-top:16px;font-size:.8rem}
+.review-wrap .generate-more .genbar span {max-width:none;flex-basis:100%;margin-top:5px}
+@media(max-width:760px){
+ #main:has(.review-wrap) {padding-top:9px}
+ .finish-fish {width:63px}
+ .review-wrap .flex {margin-bottom:6px}
+ .review-wrap .review {padding-block:14px}
+ .review-wrap .review p {font-size:1rem}
+ .review-wrap h1 {font-size:1.35rem;margin-bottom:16px}
+ .review-actions {gap:5px 15px;margin-top:10px}
+ .review-actions .cta {padding:0 18px}
+ .review-actions .light {font-size:.86rem}
+ .review-wrap .previous summary {font-size:.91rem}
+}
+@media(max-width:350px){
+ .review-actions .light {font-size:.8rem}
+ .review-actions {gap:8px}
+ .review-actions .cta {padding-inline:11px}
+ .step-meter i {width:10px}
+}
 </style>
 </head>
 <body>
@@ -985,6 +1126,7 @@ function loginPrompt(){
 
 function go(tab,idx){
  cancelReservation();
+ closeVoice();
  if(busy){toast('処理中です');return}
  if(view==='english'&&exam&&tab!=='english'&&!exam.paused){exam.paused=Date.now();save('exam',exam)}
  if(typeof stopAudio==='function')stopAudio();
@@ -1000,6 +1142,7 @@ function transcript(rows){
  return rows.map((r,i)=>`<section class="pair"><h3><span class="number">Q.${num(i+1)}</span>　${e(r.question)}</h3><p>${e(r.answer)}</p><p class="note">${r.model?e(r.model)+' ・ ':r.device?'端末内 ・ ':'GPT ・ '}${r.compact?'講評は上の3項目にまとめました':r.brief?'追質問のみ':e(r.feedback)}</p></section>`).join('')
 }
 function practiceMenu(){
+ closeVoice();
  if(view!=='practice')return privacy();
  const t=lookup(active.topic),n=active.turns.length;
  const compare=t.other?`<p>比較先　${e(lookup(t.other)?.title)}　${btn('doc-edit','変更','hint',`data-id="${t.id}"`)}</p>`:'';
@@ -1035,7 +1178,9 @@ function mountFish(){
  }
 }
 reduceMotion.addEventListener('change',mountFish);
+reduceMotion.addEventListener('change',finishFish);
 function practice(){
+ closeVoice();
  const t=lookup(active.topic),prev=active.turns.at(-1),q=prev?.next||starter(active)[0],n=active.turns.length;
  const kind=n?'追質問':active.generated?(active.generated.device?'端末 新問':'GPT 新問'):'口述練習';
  const newQuestion=useGPT?
@@ -1045,7 +1190,8 @@ function practice(){
  <div class="stage">
  <div class="question-meta">
  ${btn('topic','<span>'+e(t.title)+'</span>'+icon('down'),'selector','aria-label="テーマを選ぶ　'+e(t.title)+'"')}
- <div class="progress" aria-label="全3問の${n+1}問目"><span>${num(n+1)} <small>/ 03</small></span></div>
+ <div class="progress" aria-label="全3問の${n+1}問目">${stepMeter(n+1)}<span>${num(n+1)} <small>/ 03</small></span></div>
+ ${voiceButton()}
  </div>
  <button class="fish" type="button" aria-label="フグを膨らませる"></button>
  <div class="speech"><div class="paper"><h1 tabindex="-1" class="question ${q.length>49?'long':q.length>27?'medium':''}" aria-label="${kind}　${e(q)}">${renderQuestion(q)}</h1></div></div>
@@ -1054,21 +1200,26 @@ function practice(){
  ${newStatus()}
  ${compareResponse(active)}
  <div id="hint" class="hinttext" hidden>${e(prev?.hint||starter(active)[1])}</div>
+ ${voicePanel()}
  <form id="answer-form"><div class="composer">
  <textarea id="answer" rows="3" maxlength="1500" aria-label="あなたの回答" placeholder="回答を入力…" spellcheck="false"></textarea>
+ <div class="draft-meta"><span id="draft-note"></span><span class="counter"><span id="length">0</span> / 1500</span></div>
  <div class="compose-bottom">
  <div class="engine" role="group" aria-label="出題方法">${btn('device','端末AI','','type="button" aria-pressed="'+!useGPT+'"')}${btn('gpt','GPT','','type="button" aria-pressed="'+useGPT+'"')}</div>
- <span class="counter"><span id="length">0</span> / 1500</span>
+ 
  <div class="answer-tools">
  ${prev?.brief?'':btn('hint',icon('bulb')+'<span>ヒント</span>','hint','type="button" aria-label="ヒント" title="ヒント" aria-expanded="false" aria-controls="hint"')}
  ${n?'':newQuestion}
  </div>
  <button class="cta" id="submit" type="submit">${useGPT&&!account?'ログイン':n===2?'講評を見る':'回答する'}</button>
  </div></div></form>
- <div class="message" role="alert" id="error">${e(lastError)}</div></section>`;
+ <div class="message" role="alert" id="error">${e(lastError)}</div>
+ ${priorTurns(active)}</section>`;
  mountFish();
  const ta=$('#answer');ta.value=active.draft||'';$('#length').textContent=ta.value.length;
- ta.oninput=()=>{active.draft=ta.value;save('current',active);$('#length').textContent=ta.value.length;$('#error').textContent='';lastError=''};
+ mountVoice();
+ bindComposer(ta);
+ ta.oninput=()=>{active.draft=ta.value;writeDraft(ta);$('#length').textContent=ta.value.length;$('#error').textContent='';lastError=''};
  ta.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();$('#answer-form').requestSubmit()}};
  $('#answer-form').onsubmit=ev=>{ev.preventDefault();submit(q)}
 }
@@ -1077,17 +1228,20 @@ async function submit(question){
  if(busy)return;
  if(useGPT&&!pagesConnection.connected())return loginPrompt();
  const ta=$('#answer'), answer=ta.value.trim(), send=$('#submit'), original=send.innerHTML;
+ if(!answer&&!useGPT&&!activeModel&&!preparing)return modelPicker();
  if(!answer){$('#error').textContent='回答を入力してから送信してください。';ta.focus();return}
  active.draft=ta.value;save('current',active);
+ if(!useGPT&&preparing?.queued)return toast('準備ができると自動で送信します。編集すると予約を解除できます。');
  if(!useGPT&&!activeModel)return modelPicker(()=>submit(question));
  const turns=[...active.turns.map(({question,answer})=>({question,answer})),{question,answer}];
- busy=true;ta.readOnly=true;ta.blur();send.disabled=true;send.innerHTML='<i class="progressive"></i> 確認中';$('#error').textContent='';
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),50000);
+ busy=true;ta.readOnly=true;ta.blur();send.disabled=true;ta.form.dataset.replyWait='true';$('#error').textContent='';
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(new DOMException('timeout','TimeoutError')),50000);
  try{
   let data;
   if(useGPT){
+  workingAI(turns.length===3?'GPTが講評を作成中':'GPTが追質問を作成中',ctrl);
   const resp=await pagesConnection.call('answer',{topic:active.topic,index:active.index,turns,material:docContext(),...(active.generated?{generated:active.generated.question,...generationPlan(active.topic)}:{})},ctrl.signal);
-  data=await resp.json().catch(()=>null);reportUsage(data?.remaining);
+  data=await resp.json().catch(()=>null);ensureReplyCurrent(ctrl.signal);reportUsage(data?.remaining);
   if(['quota','daily','pool'].includes(data?.error)){
    const notice=errors[data.error];
    useGPT=false;quotaBlocked=true;save('blocked',true);save('engine','device');data=null;
@@ -1100,7 +1254,7 @@ async function submit(question){
     busy=false;ta.readOnly=false;send.disabled=false;send.innerHTML=original;
     practice();return modelPicker(()=>submit(question),'GPTの利用枠が不足しています。回答を残したまま端末AIで続けられます。')
    }
-   workingAI(turns.length===3?'講評を作成中…':'回答を確認中…');
+   workingAI(turns.length===3?'講評をまとめています':'追質問を考えています');
    data=await localAnswer(active,turns)
   }
   active.turns.push({question,answer,...data});active.draft='';lastError='';busy=false;
@@ -1115,9 +1269,10 @@ async function submit(question){
   if(err.message==='auth')loginPrompt();
   lastError=errors[err.message]||errors[err.name==='AbortError'?'timeout':'network'];
   if(!useGPT){lastError=aiFailure(err);const st=$('#new-status');if(st)st.textContent=''}
+  else if(ctrl.signal.aborted)lastError=ctrl.signal.reason?.name==='TimeoutError'?errors.timeout:'待機をやめました。送信済みの分は利用回数に含まれる場合があります。';
   $('#error').textContent=lastError;
   ta.readOnly=false;send.disabled=false;send.innerHTML=original;
- }finally{stopClock();busy=false;clearTimeout(timer)}
+ }finally{stopClock();busy=false;clearTimeout(timer);restoreAnswer(ta)}
 }
 function choose(id,index,generated){
  if(!lookup(id)?.questions[index])return;
@@ -1141,14 +1296,11 @@ function records(){
 }
 function review(i){
  const row=historyRows[i],r=row.turns.at(-1);
- main.innerHTML=`<div class="review-wrap"><div class="flex"><p class="over">REVIEW</p>${btn('history','記録一覧','light')}</div><p class="footnote">${e(lookup(row.topic)?.title)} ・ ${dateTime(row.finished)}</p><h1 tabindex="-1">${e(row.turns[0].question)}</h1>
+ main.innerHTML=`<div class="review-wrap"><div class="flex"><div class="finish-heading"><span class="finish-fish" aria-hidden="true"></span><span>3問の講評</span></div>${btn('history','記録一覧','light')}</div><p class="footnote">${e(lookup(row.topic)?.title)} ・ ${dateTime(row.finished)}</p><h1 tabindex="-1">${e(row.turns[0].question)}</h1>
  ${[[r.device&&!r.model?'回答に含まれた言葉':'伝わった点','strength'],[r.device&&!r.model?'さらに考える問い':'次に磨く点','improvement'],[r.device&&!r.model?'照合の手掛かり':'最初の問いへの回答例','example']].map(([label,k])=>`<section class="review"><h2>${label}</h2><p class="${k==='example'?'model-answer':''}">${e(r[k])}</p></section>`).join('')}
- <details><summary>3問のやり取りを読む</summary>${transcript(row.turns)}</details>
- ${compareResponse(row,true)}
- ${retryOptions(row,i)}
- ${r.following?`<div class="next-up"><span class="over">次の新問</span><h2>${e(r.following.question)}</h2>${btn('next-created','この問題に進む','cta',`data-index="${i}"`)}</div>`:oralButton(row,i)}
- <div class="rowbuttons">${btn('continue','別の固定問題へ','light',`data-index="${i}"`)}${btn('redo',icon('repeat')+'もう一度答える','light',`data-index="${i}"`)}</div>
+ ${reviewActions(row,i)}
  <p class="footnote">${r.model?e(r.model)+' による講評です。数値や引用は原稿と照合してください。':r.device?'旧版で保存した語句照合の記録です。':'GPTによる講評です。数値や引用は原稿と照合してください。'}</p></div>`
+ finishFish();
 }
 
 function literature(t){
@@ -1997,7 +2149,8 @@ async function prepareLocal(id,resume,cacheOnly=false,audit=false){
 const stopAIButton=()=>btn('ai-stop','中止','hint','id="local-stop" type="button"');
 let aiClock;
 function stopClock(){clearInterval(aiClock);aiClock=undefined}
-function workingAI(label){
+function workingAI(label,controller){
+ if(showReplyWait(label,controller))return;
  stopClock();
  const box=$('#new-status');
  if(!box)return;
@@ -2254,10 +2407,17 @@ function canRetryTurn(row,turn){
  return true;
 }
 function retryOptions(row,index){
- const options=[1,2].filter(t=>canRetryTurn(row,t)).map(t=>btn('retry-turn',
-  '<span class="number">Q.'+num(t+1)+'</span><span>'+e(row.turns[t].question)+'</span>',
-  'entry','data-index="'+index+'" data-turn="'+t+'"')).join('');
- return options?'<details class="rehearsal"><summary>追質問から答え直す</summary>'+options+'</details>':'';
+ if(![1,2].some(t=>canRetryTurn(row,t)))return '';
+ const pairs=row.turns.map((r,t)=>{
+  const label='Q.'+num(t+1);
+  const retry=canRetryTurn(row,t)?btn('retry-turn','ここから答え直す','hint',
+   'data-index="'+index+'" data-turn="'+t+'" aria-label="'+label+' から答え直す"'):'';
+  const comment=r.brief||r.compact||!r.feedback?'':'<p class="note">'+e(r.feedback)+'</p>';
+  const model=r.model?e(r.model):r.device?'端末内':'GPT';
+  return '<section class="pair"><h3><span class="number">'+label+'</span>　'+e(r.question)+'</h3>'+
+   '<p>'+e(r.answer)+'</p>'+comment+'<div class="pair-tools"><small>'+model+'</small>'+retry+'</div></section>';
+ }).join('');
+ return '<details class="rehearsal previous"><summary>3問の回答を見る・答え直す</summary>'+pairs+'</details>';
 }
 function retryTurn(index,turn){
  const row=historyRows[index],previous=active;
@@ -2291,6 +2451,301 @@ function compareResponse(row,completed=false){
  return '<details class="rehearsal"><summary>'+title+'</summary>'+
   (completed?'<h3>'+e(prior.question)+'</h3><strong>前回</strong>'+before+
    '<strong>今回</strong><p>'+e(current.answer)+'</p>':before)+'</details>';
+}
+
+// 音声は最大1分。この練習画面だけで再生する。端末ストレージや面接の送信データには入れない。
+function voiceTimer(remaining){
+ const seconds=Math.ceil(Math.min(60000,Math.max(0,remaining))/1000);
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function voiceCapture({acquire,makeRecorder,now,tick,change,makeURL,dropURL,repeat,cancel}){
+ let state='idle',started,interval,url='',stream,recorder,frames=[];
+ const tell=(phase,message='')=>{state=phase;change(phase,{url,message})};
+ const stopTracks=s=>s?.getTracks().forEach(track=>track.stop());
+ function free(){
+  cancel(interval);
+  const current=recorder;
+  recorder=null;
+  if(current?.state==='recording')try{current.stop()}catch{}
+  stopTracks(stream);stream=null;
+ }
+ function clear(){
+  free();
+  frames=[];
+  if(url)dropURL(url);
+  url='';
+ }
+ function error(){
+  clear();
+  tell('failed','録音できませんでした。マイクの許可を確認するか、タイマーのみで練習できます。');
+ }
+ function finish(){
+  if(state==='requesting'){
+   clear();tell('idle');return;
+  }
+  if(state!=='recording'&&state!=='timer')return;
+  cancel(interval);
+  tick(Math.max(0,60000-(now()-started)));
+  if(state==='timer'){tell('done');return}
+  tell('finishing');
+  try{
+   recorder.stop();
+   stopTracks(stream);stream=null;
+  }catch{error()}
+ }
+ function update(){
+  if(!['recording','timer'].includes(state))return;
+  const left=60000-(now()-started);
+  if(left<=0)finish();
+  else tick(left);
+ }
+ let ticket=0;
+ async function start(mic){
+  if(!['idle','ready','failed','done'].includes(state))return;
+  const gen=++ticket;
+  clear();
+  if(mic){
+   tell('requesting');
+   try{
+    const pending=await acquire();
+    if(gen!==ticket||state!=='requesting'){stopTracks(pending);return}
+    stream=pending;
+    const rec=recorder=makeRecorder(stream);
+    rec.ondataavailable=({data})=>{if(recorder===rec&&data?.size)frames.push(data)};
+    rec.onerror=()=>{if(recorder===rec)error()};
+    rec.onstop=()=>{
+     if(recorder!==rec)return;
+     free();
+     if(!frames.length)return error();
+     try{
+      const clip=new Blob(frames,{type:rec.mimeType||frames[0].type});
+      frames=[];url=makeURL(clip);
+      tell('ready');
+     }catch{error()}
+    };
+    rec.start();
+   }catch{if(gen===ticket&&state==='requesting')error();return}
+  }
+  started=now();
+  tell(mic?'recording':'timer');tick(60000);
+  interval=repeat(update,200);
+ }
+ return {start,finish,dispose(){ticket++;state='closed';clear()}};
+}
+
+let voiceSession;
+function voiceButton(){
+ return '<button type="button" class="voice-open" aria-label="声で練習" aria-expanded="false" aria-controls="voice-panel">'+
+  '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 6h2v4H0zM4 2h2v12H4zM8 4h2v8H8zM12 0h2v16h-2z"/></svg>'+
+  '<span>声で練習</span></button>';
+}
+function closeVoice(){
+ voiceSession?.dispose();
+ voiceSession=null;
+}
+function mountVoice(){
+ const toggle=$('.voice-open'),panel=$('#voice-panel'),form=$('#answer-form');
+ if(!toggle||!panel||!form)return;
+ const mic=!!navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function';
+ toggle.onclick=()=>{
+  if(busy)return;
+  if(voiceSession){closeVoice();return}
+  cancelReservation(true);
+  form.hidden=true;panel.hidden=false;
+  toggle.setAttribute('aria-expanded','true');
+  const meter=panel.querySelector('progress'),clock=panel.querySelector('time');
+  const notice=panel.querySelector('[role=status]'),player=panel.querySelector('audio');
+  const record=panel.querySelector('.voice-record'),timer=panel.querySelector('.voice-timer');
+  const stop=panel.querySelector('.voice-stop'),back=panel.querySelector('.voice-back');
+  const unplay=()=>{
+   player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+  };
+  const change=(phase,{url,message}={})=>{
+   const working=['recording','timer','requesting','finishing'].includes(phase);
+   const messages={
+    idle:mic?'最長60秒。録音は送信せず、入力に戻ると消えます。':'録音は使えません。60秒で答える練習ができます。',
+    recording:'録音中',timer:'タイマーのみ・録音なし',requesting:'マイクの許可を待っています',
+    finishing:'録音を準備しています',ready:'聞き返したら、回答を文字で入力してください。',
+    done:'おつかれさまでした。答えを短くまとめてみましょう。'
+   };
+   panel.dataset.phase=phase;
+   notice.textContent=message||messages[phase];
+   record.hidden=!mic||working;timer.hidden=working||phase==='ready';
+   record.textContent=phase==='ready'?'録り直す':'録音する';
+   stop.hidden=!working;stop.disabled=phase==='finishing';
+   stop.textContent=phase==='requesting'?'取り消す':'止める';
+   timer.className='voice-timer '+(mic?'light':'cta');
+   back.textContent=phase==='ready'?'録音を消して入力へ':'入力に戻る';
+   if(url){player.src=url;player.hidden=false}
+   if(phase==='recording'||phase==='timer')stop.focus({preventScroll:true});
+  };
+  const capture=voiceCapture({
+   acquire:()=>navigator.mediaDevices.getUserMedia({audio:true}),makeRecorder:s=>new MediaRecorder(s),
+   now:()=>performance.now(),repeat:setInterval,cancel:clearInterval,
+   makeURL:b=>URL.createObjectURL(b),dropURL:u=>URL.revokeObjectURL(u),
+   tick:left=>{clock.textContent=voiceTimer(left);meter.value=(60000-left)/60000},change
+  });
+  record.onclick=()=>{unplay();capture.start(true)};
+  timer.onclick=()=>capture.start(false);
+  stop.onclick=capture.finish;
+  back.onclick=()=>{closeVoice();toggle.focus({preventScroll:true})};
+  voiceSession={stop(){player.pause();capture.finish()},dispose(){
+   unplay();capture.dispose();panel.hidden=true;form.hidden=false;
+   toggle.setAttribute('aria-expanded','false');
+   meter.value=0;clock.textContent='1:00';positionComposer();
+  }};
+  change('idle');panel.scrollIntoView({block:'nearest'});
+ };
+}
+function voicePanel(){
+ return '<section id="voice-panel" aria-label="声で練習" hidden>'+
+  '<div class="voice-meter"><time>1:00</time><progress value="0" max="1" aria-label="経過時間"></progress></div>'+
+  '<audio controls preload="metadata" aria-label="録音した回答" hidden></audio>'+
+  '<p role="status"></p><div class="voice-actions">'+
+  '<button class="voice-record cta">録音する</button><button class="voice-timer light">タイマーのみ</button>'+
+  '<button class="voice-stop cta">止める</button><button class="voice-back light">入力に戻る</button></div></section>';
+}
+if(typeof window!=='undefined'){
+ window.addEventListener('pagehide',closeVoice);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)voiceSession?.stop()});
+}
+
+// 最初の回答を書いている間にも、本人の操作でモデルを準備できる。
+function submitCaption({cloud,signed,ready,loading,queued,hasText,final}){
+ if(cloud&&!signed)return 'ログイン';
+ if(!cloud&&!ready){
+  if(queued)return '予約済み';
+  if(loading)return hasText?'予約する':'準備中';
+  if(!hasText)return 'AIを準備';
+ }
+ return final?'講評を見る':'回答する';
+}
+function syncComposer(){
+ if(typeof document==='undefined')return;
+ const ta=$('#answer'),send=$('#submit');
+ if(!ta||!send||ta.readOnly)return;
+ const hasText=!!ta.value.trim();
+ const label=submitCaption({cloud:useGPT,signed:!!account,ready:!!activeModel,loading:!!preparing,
+  queued:!!preparing?.queued,hasText,final:active.turns.length===2});
+ if(send.textContent!==label)send.textContent=label;
+ send.disabled=!useGPT&&!hasText&&!!preparing;
+ const device=$('#answer-form [data-action=device]');
+ if(device){
+  const title=activeModel?modelName(activeModel)+' を使用中':preparing?'端末AIを準備中':'端末AIを選ぶ';
+  device.title=title;device.setAttribute('aria-label',title);
+  device.classList.toggle('loaded',!useGPT&&!!activeModel);
+ }
+}
+function writeDraft(ta){
+ const saved=save('current',active);
+ const notice=$('#draft-note');
+ if(notice)notice.textContent=saved?(remembered?'端末に保存済み':'このタブに保存済み'):'保存できません';
+ syncComposer();
+}
+function fitAnswer(ta){
+ // 入力中のカーソル位置とスクロールを保ち、長文だけを枠内でスクロールする。
+ const top=ta.scrollTop;
+ ta.style.height='0px';
+ ta.style.height=ta.scrollHeight+'px';
+ ta.scrollTop=document.activeElement===ta&&ta.selectionStart===ta.value.length?ta.scrollHeight:top;
+}
+function positionComposer(){
+ const ta=document.querySelector('#answer');
+ if(!ta)return;
+ const win=window.visualViewport,height=win?.height||window.innerHeight;
+ const small=window.innerWidth<=760&&height<=540&&(!win||win.scale===1);
+ ta.closest('.interview').classList.toggle('compact-input',small);
+ fitAnswer(ta);
+ if(document.activeElement!==ta||window.innerWidth>760||win?.scale>1)return;
+ const form=ta.form.getBoundingClientRect();
+ const offset=win?.offsetTop||0,over=form.bottom-offset-height+10;
+ if(over>0)window.scrollBy(0,Math.min(over,Math.max(0,form.top-offset)));
+}
+function bindComposer(ta){
+ if(ta.value&&local)$('#draft-note').textContent=remembered?'端末に保存済み':'このタブに保存済み';
+ syncComposer();
+ ta.addEventListener('input',positionComposer);
+ ta.addEventListener('focus',()=>requestAnimationFrame(positionComposer));
+ positionComposer();
+}
+if(typeof window!=='undefined'){
+ window.addEventListener('resize',positionComposer);
+ window.visualViewport?.addEventListener('resize',positionComposer);
+}
+
+// 同じ処理の待ち表示を一か所にまとめる。途中の講評もこの領域だけを更新する。
+function showReplyWait(label,controller){
+ const box=$('#new-status'),ta=$('#answer');
+ if(!ta?.readOnly||!box)return false;
+ const form=ta.form;
+ if(!form?.dataset.replyWait)return false;
+ const first=!box.querySelector('.wait-line');
+ if(first){
+  form.hidden=true;
+  const answer=document.createElement('details'),title=document.createElement('summary'),body=document.createElement('p');
+  answer.className='sent-answer previous';
+  title.textContent='いまの回答を読む';
+  body.textContent=ta.value;
+  answer.append(title,body);box.after(answer);
+  box.innerHTML='<span class="wait-line"><span class="wait-pixels" aria-hidden="true"><i></i><i></i><i></i></span>'+
+   '<strong></strong><span class="wait-time" aria-hidden="true"></span>'+
+   '<button id="local-stop" class="hint" type="button"></button></span>';
+  const started=performance.now(),out=box.querySelector('.wait-time');
+  stopClock();
+  aiClock=setInterval(()=>{
+   if(!box.isConnected||!busy){stopClock();return}
+   out.textContent=Math.floor((performance.now()-started)/1000)+'秒';
+  },1000);
+  box.scrollIntoView({block:'nearest'});
+ }
+ box.querySelector('strong').textContent=label.replace(/…+$/,'');
+ const stop=box.querySelector('#local-stop');
+ stop.textContent=controller?'待機をやめる':'中止';
+ stop.onclick=()=>{
+  if(controller)controller.abort();
+  else releaseAI();
+ };
+ return true;
+}
+function restoreAnswer(ta){
+ if(!ta.isConnected)return;
+ const box=$('#new-status');
+ if(box)box.replaceChildren();
+ document.querySelector('.sent-answer')?.remove();
+ delete ta.form.dataset.replyWait;ta.form.hidden=false;
+ syncComposer();positionComposer();
+}
+function ensureReplyCurrent(signal){
+ if(signal.aborted)throw Error(signal.reason?.name==='TimeoutError'?'timeout':'cancelled');
+}
+
+function stepMeter(step){
+ return '<span class="step-meter" aria-hidden="true">'+[1,2,3].map(i=>
+  '<i class="'+(i<step?'done':i===step?'here':'')+'"></i>').join('')+'</span>';
+}
+function priorTurns(row){
+ if(!row.turns.length)return '';
+ return '<details class="previous prior-turns"><summary>ここまでの回答</summary>'+transcript(row.turns)+'</details>';
+}
+function reviewActions(row,index){
+ const last=row.turns.at(-1),topic=lookup(row.topic),attr='data-index="'+index+'"';
+ const all=retryOptions(row,index)||'<details class="previous"><summary>3問のやり取りを読む</summary>'+transcript(row.turns)+'</details>';
+ const record=compareResponse(row,true)+all;
+ if(!topic?.questions?.[row.index])return record;
+ const next=last.following?.question;
+ const change=topic.questions.length>1?btn('continue','次の問題へ','cta',attr):btn('topic','テーマを選ぶ','cta');
+ const primary=next?btn('next-created','次の問題へ','cta',attr):change;
+ const sub=next?(topic.questions.length>1?btn('continue','別の固定問題へ','light',attr):''):
+  '<details class="previous generate-more"><summary>AIで新問を作る</summary>'+oralButton(row,index)+'</details>';
+ return record+(next?'<p class="next-question"><b>次の問い</b>'+e(next)+'</p>':'')+
+  '<div class="review-actions">'+primary+btn('redo',icon('repeat')+'最初から答え直す','light',attr)+'</div>'+sub;
+}
+function finishFish(){
+ const slot=$('.finish-fish');
+ if(!slot)return;
+ const fish=$('#fish').content.cloneNode(true);
+ if(reduceMotion.matches)fish.querySelectorAll('animate,animateTransform').forEach(a=>a.remove());
+ slot.replaceChildren(fish);
 }
 
 const mb=n=>Math.ceil(n/1e6)+' MB';
@@ -2331,6 +2786,7 @@ if(typeof window!=='undefined')window.addEventListener('online',()=>{
  if($('#ai-preparation [role=alert]')||$('#transfer-warning'))toast('接続が戻りました。端末AIを選んで再開できます。');
 });
 function paintPreparation(error){
+ syncComposer();
  const bar=$('#ai-preparation');
  if(!bar)return;
  bar.setAttribute('role','group');bar.removeAttribute('aria-live');
@@ -2355,7 +2811,7 @@ function paintPreparation(error){
  else progress.removeAttribute('value');
  const queued=!!preparing.queued;
  bar.querySelector('[data-action=drop-queue]').hidden=!queued;
- const stage=queued?'準備後に実行':preparing.cacheOnly?'自動起動':'端末AI';
+ const stage=queued?'準備後に自動送信':preparing.cacheOnly?'自動起動':'端末AI';
  const title=stage+' · '+({transfer:'受信中',verify:'保存分を照合中',init:'起動中',lock:'別タブの完了待ち',retry:'再接続中',runtime:'準備中',gpu:'GPUの準備中'}[p.stage]||'準備中');
  const label=$('#ai-stage');
  if(label.getAttribute('aria-label')!==title){
@@ -2420,9 +2876,10 @@ async function modelPicker(resume,message=''){
   if(!changed)brief.checked=shortMode(id);
   $('#model-info').textContent=m.vram?'4ビット量子化。GPUメモリの目安は '+m.vram+'。':
    id==='native'?'導入済みの内蔵AIで処理します。':
-   (id==='lite'?'軽量版。精度より通信量を優先します。':'標準版。精度を優先します。')+
+   (id==='lite'?'軽量版。':'標準版。')+
    (need?'初回は実行ファイルも取得します。':'保存したモデルを確認して起動します。');
-  if(m.bytes&&brief.checked)$('#model-info').textContent+=' 講評は短くまとめます。';
+  if(resume)$('#model-info').textContent+=' 準備が終わると自動で練習を続けます。';
+  else if(!current&&view==='practice')$('#model-info').textContent+=' 準備中も回答を書けます。';
   warmLabel.hidden=!m.bytes;
   $('#audit-label').hidden=!stored;
   if(!stored)audit.checked=false;
