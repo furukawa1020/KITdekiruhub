@@ -101,7 +101,7 @@ async function modelPicker(resume,message=''){
  const state={current,stored:{},economy:!!navigator.connection?.saveData};
  let manual='',ready=false,free,removing=false;
  dialog('端末AI',info+'<div class="model-list" id="variants"></div><p id="model-info"></p>'+
-  '<label class="short-option"><input type="checkbox" id="brief-mode"> 追質問のみで進める（講評は最後に）</label>'+
+  '<label class="short-option"><input type="checkbox" id="brief-mode"> 追質問を優先し、最後に講評</label>'+
   '<details id="ai-settings"><summary>起動と保存</summary>'+
   '<label class="short-option" id="warm-label"><input type="checkbox" id="auto-warm"> 次回から保存分を自動起動</label>'+
   '<label class="short-option" id="audit-label" hidden><input type="checkbox" id="audit-local"> 今回は全体を再検証し、破損分を取得</label>'+
@@ -116,7 +116,7 @@ async function modelPicker(resume,message=''){
  showSessionTime();
  const audit=$('#audit-local');
  const brief=$('#brief-mode');let changed=false;
- brief.onchange=()=>{changed=true;save('shortInterview',brief.checked)};
+ brief.onchange=()=>{changed=true;save('shortInterview',brief.checked);update()};
  const selected=()=>list.querySelector(':checked').value;
  const valid=()=>modal.open&&ticket===modelDialog&&list.isConnected;
  function update(){
@@ -127,6 +127,7 @@ async function modelPicker(resume,message=''){
    id==='native'?'導入済みの内蔵AIで処理します。':
    (id==='lite'?'軽量版。精度より通信量を優先します。':'標準版。精度を優先します。')+
    (need?'初回は実行ファイルも取得します。':'保存したモデルを確認して起動します。');
+  if(m.bytes&&brief.checked)$('#model-info').textContent+=' 講評は短くまとめます。';
   warmLabel.hidden=!m.bytes;
   $('#audit-label').hidden=!stored;
   if(!stored)audit.checked=false;
