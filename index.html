@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'wasm-unsafe-eval' 'sha256-lVM0dzrsnpMAjUhoP7NqBqnGA6wpM0Dh9TZ32swTdKM=' blob:; worker-src blob:; connect-src blob: https://furukawa1020.github.io/KITdekiruhub/assets/pdfjs-5.6.205-e057cd491110.json https://cdn.jsdelivr.net/npm/ https://huggingface.co/ https://*.hf.co https://*.huggingface.co https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/ https://inshi-agent-study.f-kotaro-0530.chatgpt.site/pages/; style-src 'unsafe-inline'; img-src data:; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'wasm-unsafe-eval' 'sha256-bgzhPZa82YqG6QtgpmDcXyTV+5Jyf+zxZS3WFsPQ2ZM=' blob:; worker-src blob:; connect-src blob: https://furukawa1020.github.io/KITdekiruhub/assets/pdfjs-5.6.205-e057cd491110.json https://cdn.jsdelivr.net/npm/ https://huggingface.co/ https://*.hf.co https://*.huggingface.co https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/ https://inshi-agent-study.f-kotaro-0530.chatgpt.site/pages/; style-src 'unsafe-inline'; img-src data:; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -320,6 +320,13 @@ nav button[aria-current] .ico{stroke-width:2.2}
 
 .carry{margin-top:15px;display:flex;gap:12px;align-items:flex-start}.carry input{width:20px;height:20px;flex-shrink:0;accent-color:var(--green)}.engine button{padding:0}.engine button[aria-pressed=true]{color:var(--green)}
 </style>
+<style id="ai-loading-style">
+#ai-preparation:not(:empty){display:flex;align-items:center;gap:12px;max-width:960px;padding:10px 0 0;font-size:.82rem;color:var(--soft)}
+#ai-preparation>div{flex:1}#ai-preparation button{white-space:nowrap;min-height:36px}
+#ai-preparation progress{display:block;width:100%;height:4px;margin-top:6px;accent-color:var(--green)}
+#inside #clear-local{font-size:.78rem;margin-top:18px;text-align:left}#clear-local[hidden]{display:none}
+#inside .model-list label{gap:8px}#inside .model-list b{font-size:.93rem}#inside .model-list small{white-space:nowrap}
+</style>
 </head>
 <body>
 <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -350,6 +357,7 @@ nav button[aria-current] .ico{stroke-width:2.2}
 </nav>
 <button class="more" data-action="more" aria-label="その他" title="その他" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10h4v4H2zM10 10h4v4h-4zM18 10h4v4h-4z"/></svg></button>
 </div></header>
+<div class="wrap" id="ai-preparation" role="status" aria-live="polite"></div>
 <main id="main" class="wrap"><h1>院試Agent</h1><p>読み込んでいます。画面が変わらない場合は、Chrome または Safari で開いてください。</p></main>
 <div id="status" role="status" aria-live="polite"></div>
 <dialog id="modal" aria-labelledby="modal-title"><div id="inside"></div></dialog>
@@ -1328,90 +1336,289 @@ function englishAction(a,i){
 let useGPT=!!ghGPT, quotaBlocked=load('blocked',false);
 // A separate, disposable worker owns the model. No user data is posted until
 // its dependencies, tokenizer and weights are ready and network fetches are off.
-function inferenceWorker(){
- let infer;
- const progress=n=>postMessage({progress:Math.max(0,Math.min(1,Number(n)||0))});
+// BEGIN inshi local inference
+// 初回取得は0.8B以下。大きいモデルは利用者が選択する。
+const localCacheName='KITdekiruhub-inference-v1';
+const modelCatalog={
+ native:{name:'ブラウザ内蔵AI',size:'追加取得なし'},
+ lite:{name:'Qwen3 0.6B',bytes:382156480,rev:'50968a4468ef4233ed78cd7c3de230dd1d61a56b',
+  path:'Qwen3-0.6B-GGUF',file:'Qwen3-0.6B-Q4_0.gguf'},
+ cpu:{name:'Qwen3.5 0.8B · CPU',bytes:532517120,rev:'6ab461498e2023f6e3c1baea90a8f0fe38ab64d0',
+  path:'Qwen3.5-0.8B-GGUF',file:'Qwen3.5-0.8B-Q4_K_M.gguf'},
+ '0.8B':{name:'Qwen3.5 0.8B',size:'460 MB',vram:'1.7〜1.9 GB'},
+ '2B':{name:'Qwen3.5 2B',size:'1.1 GB',vram:'2.3〜2.6 GB'},
+ '4B':{name:'Qwen3.5 4B',size:'2.4 GB',vram:'3.9〜4.7 GB'},
+ '9B':{name:'Qwen3.5 9B',size:'5.1 GB',vram:'6.5〜7.6 GB'}
+};
+const modelName=id=>modelCatalog[id].name;
+function withinProbe(check,ms=900){
+ let timer;
+ return Promise.race([Promise.resolve().then(check).catch(()=>false),
+  new Promise(resolve=>{timer=setTimeout(()=>resolve(false),ms)})
+ ]).finally(()=>clearTimeout(timer));
+}
+function localCandidates({current,native,gpu,stored={},economy=false}){
+ const ids=['lite','cpu'];
+ if(native)ids.unshift('native');
+ if(gpu)ids.push('0.8B','2B','4B','9B');
+ if(current&&Object.hasOwn(modelCatalog,current)&&!ids.includes(current))ids.push(current);
+ const complete=id=>stored[id]===modelCatalog[id].bytes;
+ const first=current|| (native?'native':complete('cpu')&&!economy?'cpu':
+  complete('lite')?'lite':complete('cpu')?'cpu':gpu&&!economy?'0.8B':'lite');
+ return {ids,first};
+}
+
+// 本体は8MiBごとに確定する。全体のコピーや、保存エラー後の再ダウンロードを避ける。
+function weightStore(spec,cache,request,report=()=>{},unit=8*1024*1024){
+ const {path,rev,file,bytes}=spec;
+ const url='https://huggingface.co/unsloth/'+path+'/resolve/'+rev+'/'+file;
+ const legacy=url.replace('/'+rev+'/','/main/');
+ const key=start=>url+'?chunk='+unit+'-'+start;
+ const size=start=>Math.min(unit,bytes-start);
+ const magic=buf=>buf[0]===71&&buf[1]===71&&buf[2]===85&&buf[3]===70;
+ async function saved(){
+  if(!cache)return 0;
+  const keys=new Set((await cache.keys()).map(r=>r.url));
+  let offset=0;
+  while(offset<bytes&&keys.has(key(offset)))offset+=size(offset);
+  return offset;
+ }
+ async function read(){
+  let offset=0,writable=!!cache;
+  const parts=[];
+  const status=(stage,loaded)=>report({stage,loaded,total:bytes,temporary:!writable});
+  while(cache&&offset<bytes){
+   try{
+    const response=await cache.match(key(offset));
+    if(!response)break;
+    const blob=await response.blob();
+    if(blob.size!==size(offset)||(!offset&&!magic(new Uint8Array(await blob.slice(0,4).arrayBuffer())))){
+     await cache.delete(key(offset));break;
+    }
+    parts.push(blob);offset+=blob.size;status('restore',offset);
+   }catch{writable=false;break}
+  }
+  async function receive(){
+   const res=await request(url,offset?{headers:{Range:'bytes='+offset+'-'}}:{});
+   if(!res.ok||!res.body)throw Error('download');
+   const range=res.headers.get('content-range');
+   const expected='bytes '+offset+'-'+(bytes-1)+'/'+bytes;
+   if((res.status!==200&&res.status!==206)||(res.status===206&&range&&range!==expected)){
+    await res.body.cancel();throw Error('range');
+   }
+   // 配信元がRangeに非対応なら同じストリームの保存済み部分だけ読み飛ばす。
+   let skip=res.status===200?offset:0;
+   const reader=res.body.getReader();
+   let buf=new Uint8Array(size(offset)),used=0;
+   try{
+    status('transfer',offset);
+    while(offset<bytes){
+     const {value,done}=await reader.read();
+     if(done)throw Error('download');
+     let pos=Math.min(skip,value.length);skip-=pos;
+     while(pos<value.length){
+      const n=Math.min(value.length-pos,buf.length-used);
+      buf.set(value.subarray(pos,pos+n),used);pos+=n;used+=n;
+      if(!offset&&used>=4&&!magic(buf))throw Error('format');
+      if(used!==buf.length)break;
+      if(offset+used===bytes&&pos!==value.length)throw Error('range');
+      const blob=new Blob([buf]);
+      if(writable){
+       try{await cache.put(key(offset),new Response(blob))}catch{writable=false}
+      }
+      parts.push(blob);offset+=used;used=0;
+      if(offset<bytes)buf=new Uint8Array(size(offset));
+     }
+     status('transfer',offset+used);
+    }
+   }finally{await reader.cancel().catch(()=>{})}
+  }
+  for(let attempt=0;offset<bytes;attempt++){
+   try{await receive()}catch(err){
+    if(attempt||err.name==='AbortError'||['format','range'].includes(err.message))throw err;
+    status('retry',offset);
+    await new Promise(resolve=>setTimeout(resolve,500));
+   }
+  }
+  return [new Blob(parts)];
+ }
+ return {read,saved,legacy};
+}
+
+// コードの検証は初回・キャッシュの両方で行う。モデルの重みとは別に管理する。
+function inferenceAssets(cache,raw){
  const cdn='https://cdn.jsdelivr.net/npm/';
- const wasm=new Map([
-  [cdn+'@wllama/wllama@4.1.0/esm/wasm/wllama.wasm','fTPrE/yOX/LDzbbPAhl2pgdbnUrPuFEgZEmRPZy4MxPKCJjQ+m+0LGQr5KqXUe1z'],
+ const cpu=cdn+'@wllama/wllama@4.1.0/esm/index.js';
+ const gpu=cdn+'@mlc-ai/web-llm@0.2.89/lib/index.js';
+ const wasm=cdn+'@wllama/wllama@4.1.0/esm/wasm/wllama.wasm';
+ const hashes=new Map([
+  [cpu,'Gt9OdIzKT3fWa8iVFJXzPBLdUtdTPMf3qbHhxrJAG9xZPBfp5kLfRktln9MXCMwQ'],
+  [gpu,'Ref84b4rj3w459Bs/OGwaU2/d/XWiolN9Bp7MM/4sEPtBCVvkEGEHGmJ5NbiNj/A'],
+  [wasm,'fTPrE/yOX/LDzbbPAhl2pgdbnUrPuFEgZEmRPZy4MxPKCJjQ+m+0LGQr5KqXUe1z'],
   [cdn+'@wllama/wllama-compat@4.1.0/wasm/wllama.wasm','8QpGjv+t1/gqcx8M2pm2QIAgFgKrqqQsz0hGPy35Ej+xsA3XZ43ENPpHk0gaBxKP']
  ]);
- const load=self.fetch.bind(self);
- self.fetch=(input,opt={})=>{
-  const key=wasm.get(String(input));
-  return load(input,{...opt,credentials:'omit',referrerPolicy:'no-referrer',...(key?{integrity:'sha384-'+key}:{})})
- };
- async function dependency(name,hash){
-  const r=await fetch(cdn+name,{integrity:'sha384-'+hash});
-  if(!r.ok)throw Error('download');
-  const url=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'text/javascript'}));
-  try{return await import(url)}finally{URL.revokeObjectURL(url)}
- }
- async function start(model){
-  if(model==='cpu'){
-   const {Wllama}=await dependency('@wllama/wllama@4.1.0/esm/index.js','Gt9OdIzKT3fWa8iVFJXzPBLdUtdTPMf3qbHhxrJAG9xZPBfp5kLfRktln9MXCMwQ');
-   const engine=new Wllama({default:[...wasm.keys()][0]},{suppressNativeLog:true,logger:{log(){},debug(){},info(){},warn(){},error(){}}});
-   const url='https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf';
-   const bytes=532517120;
-   // Avoid mandatory OPFS. Private tabs and low-quota browsers can still run in RAM.
-   const space=await navigator.storage?.estimate?.().catch(()=>null);
-   const opts={n_threads:1,n_ctx:4096,n_gpu_layers:0,n_batch:256,n_ubatch:128};
-   let file;
-   try{
-    if(space&&space.quota-space.usage<bytes*1.2)throw Error('memory-only');
-    file=await engine.modelManager.getModelOrDownload({url},{progressCallback:p=>progress(p.loaded/(p.total||bytes))});
-   }catch{
-    const response=await fetch(url);
-    if(!response.ok)throw Error('download');
-    let received=0;
-    const stream=response.body.pipeThrough(new TransformStream({transform(chunk,ctl){
-     received+=chunk.byteLength;progress(received/bytes);ctl.enqueue(chunk)
-    }}));
-    const modelBlob=await new Response(stream).blob();
-    if(modelBlob.size!==bytes)throw Error('download');
-    file=[modelBlob]
+ const inFlight=new Map();
+ const get=(url,opt={})=>raw(url,{...opt,credentials:'omit',referrerPolicy:'no-referrer'});
+ async function verified(url){
+  const hash=hashes.get(url);
+  async function check(response){
+   if(!response?.ok)return null;
+   const data=await response.arrayBuffer();
+   const digest=new Uint8Array(await crypto.subtle.digest('SHA-384',data));
+   if(btoa(String.fromCharCode(...digest))!==hash)return null;
+   return new Blob([data],{type:url.endsWith('.wasm')?'application/wasm':'text/javascript'});
+  }
+  try{
+   const cached=await cache?.match(url);
+   if(cached){
+    const blob=await check(cached);
+    if(blob)return blob;
+    await cache.delete(url);
    }
-   await engine.loadModel(file,opts);
-   infer=(req,schema)=>engine.createChatCompletion({...req,chat_template_kwargs:{enable_thinking:false},
-    response_format:{type:'json_schema',json_schema:{name:'practice',strict:true,schema}}});
+  }catch{}
+  const blob=await check(await get(url,{integrity:'sha384-'+hash}));
+  if(!blob)throw Error('download');
+  try{await cache?.put(url,new Response(blob))}catch{}
+  return blob;
+ }
+ async function fetchAsset(input,options){
+  const url=typeof input==='string'?input:input.url||String(input);
+  if(!hashes.has(url))return get(input,options);
+  if(!inFlight.has(url))inFlight.set(url,verified(url).finally(()=>inFlight.delete(url)));
+  return new Response(await inFlight.get(url));
+ }
+ async function library(url){
+  const tmp=URL.createObjectURL(await (await fetchAsset(url)).blob());
+  try{return await import(tmp)}finally{URL.revokeObjectURL(tmp)}
+ }
+ return {library,fetchAsset,cpu,gpu,wasm};
+}
+
+// 言語パックの導入が必要な場合には「内蔵AI」を勧めない。
+function nativeOptions(){
+ return {expectedInputs:[{type:'text',languages:['ja','en']}],
+  expectedOutputs:[{type:'text',languages:['ja','en']}]};
+}
+function nativeReady(){
+ return withinProbe(async()=>await globalThis.LanguageModel?.availability(nativeOptions())==='available');
+}
+function nativeBridge(){
+ let active,session;
+ return {
+  terminate(){active?.abort();session?.destroy();session=null},
+  async postMessage({model,request,schema}){
+   const ctrl=active=new AbortController();
+   const {signal}=ctrl;
+   try{
+    if(!await nativeReady())throw Error('native');
+    if(signal.aborted)return;
+    if(model){this.onmessage({data:{ready:true}});return}
+    const initialPrompts=request.messages.filter(m=>m.role==='system');
+    const messages=request.messages.filter(m=>m.role!=='system');
+    session=await globalThis.LanguageModel.create({...nativeOptions(),initialPrompts,signal});
+    if(signal.aborted)return;
+    if(session.measureInputUsage&&await session.measureInputUsage(messages)>session.inputQuota-session.inputUsage)
+     throw Error('context');
+    const reply=await session.prompt(messages,{responseConstraint:schema,signal});
+    if(!signal.aborted)this.onmessage({data:{reply}});
+   }catch(err){
+    const error=err.name==='QuotaExceededError'||err.message==='context'?'context':'native';
+    if(!signal.aborted)this.onmessage({data:{error}});
+   }finally{
+    session?.destroy();session=null;
+    if(active===ctrl)active=null;
+   }
+  }
+ };
+}
+
+// 外部モジュールと重みの取得はここだけで行う。回答と資料は起動完了後に受け取る。
+function inferenceWorker(weightStore,inferenceAssets){
+ let infer,last=-Infinity,stage='',temporary=false;
+ function progress(info){
+  temporary=temporary||!!info.temporary;
+  const now=performance.now();
+  if(stage===info.stage&&now-last<180&&info.loaded!==info.total)return;
+  stage=info.stage;last=now;
+  postMessage({progress:{...info,temporary}});
+ }
+ async function start({model,spec,cacheName}){
+  let cache;
+  try{cache=await caches.open(cacheName)}catch{}
+  const assets=inferenceAssets(cache,self.fetch.bind(self));
+  self.fetch=assets.fetchAsset;
+  progress({stage:'runtime'});
+  if(spec.bytes){
+   const store=weightStore(spec,cache,self.fetch,progress);
+   const library=assets.library(assets.cpu).then(({Wllama})=>
+    new Wllama({default:assets.wasm},{suppressNativeLog:true,logger:{log(){},debug(){},info(){},warn(){},error(){}}}));
+   const weights=async()=>{
+    if(model==='cpu'){
+     const engine=await library;
+     let old;
+     try{
+      old=(await engine.modelManager.getModels()).find(m=>m.url===store.legacy&&m.size===spec.bytes&&!m.mmprojUrl&&!m.draftUrl&&!m.loraUrls.length);
+     }catch{}
+     if(old)return old;
+    }
+    return store.read();
+   };
+   const [engine,file]=await Promise.all([library,weights()]);
+   progress({stage:'init'});
+   await engine.loadModel(file,{n_threads:1,n_ctx:4096,n_gpu_layers:0,n_batch:256,n_ubatch:128});
+   infer=(req,schema)=>{
+    // 小型モデルでは長い対話例が混ざりやすい。例示を短くし、疑問文の形式を制約する。
+    if(model==='lite'&&schema.properties?.next){
+     const last=req.messages.at(-1);
+     const example=[{role:'user',content:'回答：利用者の評価を比較します。'},
+      {role:'assistant',content:JSON.stringify({next:'利用者の評価をどのように測りますか？',feedback:'比較する方針が明確です。',hint:'測定方法を説明しましょう。'})}];
+     schema.properties.next={type:'string',pattern:'^[^"。？\\n]{4,65}？$'};
+     req={...req,messages:[req.messages[0],...example,last],max_tokens:190};
+    }
+    return engine.createChatCompletion({...req,chat_template_kwargs:{enable_thinking:false},
+     response_format:{type:'json_schema',json_schema:{name:'practice',strict:true,schema}}});
+   };
   }else{
-   const gpu=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
+   const [gpu,{CreateMLCEngine,prebuiltAppConfig}]=await Promise.all([
+    navigator.gpu?.requestAdapter({powerPreference:'high-performance'}),assets.library(assets.gpu)]);
    if(!gpu)throw Error('gpu');
-   const f16=gpu.features.has('shader-f16');
-   const id='Qwen3.5-'+model+'-q4f'+(f16?'16':'32')+'_1-MLC';
-   const {CreateMLCEngine,prebuiltAppConfig}=await dependency('@mlc-ai/web-llm@0.2.89/lib/index.js','Ref84b4rj3w459Bs/OGwaU2/d/XWiolN9Bp7MM/4sEPtBCVvkEGEHGmJ5NbiNj/A');
+   const id='Qwen3.5-'+model+'-q4f'+(gpu.features.has('shader-f16')?'16':'32')+'_1-MLC';
    const entry=prebuiltAppConfig.model_list.find(m=>m.model_id===id);
    if(!entry)throw Error('model');
-   const engine=await CreateMLCEngine(id,{appConfig:{model_list:[entry],cacheBackend:'cache'},logLevel:'SILENT',initProgressCallback:p=>progress(p.progress)});
+   const engine=await CreateMLCEngine(id,{appConfig:{model_list:[entry],cacheBackend:'cache'},logLevel:'SILENT',
+    initProgressCallback:p=>progress({stage:p.progress>=1?'init':'gpu',ratio:p.progress})});
    infer=async(req,schema)=>{
     await engine.resetChat();
-    return engine.chat.completions.create({...req,extra_body:{enable_thinking:false},response_format:{type:'json_object',schema:JSON.stringify(schema)}})
+    return engine.chat.completions.create({...req,extra_body:{enable_thinking:false},response_format:{type:'json_object',schema:JSON.stringify(schema)}});
    };
   }
   self.fetch=()=>Promise.reject(Error('offline'));
  }
  self.onmessage=async({data})=>{
   try{
-   if(data.model){await start(data.model);postMessage({ready:true});return}
+   if(data.model){await start(data);postMessage({ready:true,temporary});return}
    const result=await infer(data.request,data.schema);
    const reply=result?.choices?.[0]?.message?.content;
-   postMessage({reply:typeof reply==='string'?reply:''})
+   postMessage({reply:typeof reply==='string'?reply:''});
   }catch(err){
    const reason=String(err?.message||err);
    const error=/out of memory|buffer size|device lost|insufficient memory|allocat/i.test(reason)?'memory':
     /quotaexceeded|disk space|storage quota/i.test(reason)?'space':
     /context.*(exceed|long)|exceed.*context/i.test(reason)?'context':
     /gpu|shader|adapter/i.test(reason)?'gpu':data.model?'download':'infer';
-   postMessage({error})
+   postMessage({error});
   }
  };
 }
-const modelChoices=[
- ['9B','5.1 GB','6.5〜7.6 GB'],['4B','2.4 GB','3.9〜4.7 GB'],['2B','1.1 GB','2.3〜2.6 GB'],
- ['0.8B','460 MB','1.7〜1.9 GB'],['cpu','550 MB','']
-];
-const modelName=id=>'Qwen3.5 '+(id==='cpu'?'0.8B CPU':id);
+function localWorker(){
+ const src='('+inferenceWorker.toString()+')('+weightStore.toString()+','+inferenceAssets.toString()+')';
+ const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+ try{return new Worker(url,{type:'module',name:'inshi-local'})}
+ finally{URL.revokeObjectURL(url)}
+}
+
 const localErrors={
+ native:'内蔵AIを使えません。別のモデルを選んでください。',
  memory:'メモリが足りません。小さいモデルを選んでください。',
  space:'保存領域が足りません。空きを増やすか、小さいモデルを選んでください。',
  gpu:'このブラウザでWebGPUを使えません。CPU版を選べます。',
@@ -1422,42 +1629,95 @@ const localErrors={
  duplicate:'直前と同じ設問でした。もう一度お試しください。',
  cancelled:'中止しました。',timeout:'端末AIの処理がタイムアウトしました。小さいモデルをお試しください。'
 };
-let aiWorker=null,activeModel='',pendingAI=null,modelDialog=0;
+
+let aiWorker=null,activeModel='',pendingAI=null,modelDialog=0,preparing=null;
 function releaseAI(){
- aiWorker?.terminate();aiWorker=null;activeModel='';
- if(pendingAI)pendingAI.reject(Error('cancelled'))
+ const current=aiWorker;
+ aiWorker=null;activeModel='';preparing=null;
+ if(pendingAI)pendingAI.reject(Error('cancelled'));
+ current?.terminate();
+ paintPreparation();
 }
 function exchangeAI(payload,report){
- if(!aiWorker||pendingAI)return Promise.reject(Error('infer'));
+ const worker=aiWorker;
+ if(!worker||pendingAI)return Promise.reject(Error('infer'));
  return new Promise((resolve,reject)=>{
   let timer;
+  const live=()=>pendingAI?.reject===cancel;
   const finish=(reason,value)=>{
-   if(!pendingAI||pendingAI.reject!==cancel)return;
+   if(!live())return;
    clearTimeout(timer);pendingAI=null;
-   if(reason)reject(reason);else resolve(value)
+   worker.onmessage=worker.onerror=null;
+   if(reason)reject(reason);else resolve(value);
   };
   const cancel=err=>finish(err);
   pendingAI={reject:cancel};
-  const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>{cancel(Error('timeout'));releaseAI()},payload.model?240000:300000)};
-  reset();
-  aiWorker.onmessage=({data})=>{
-   if(data.error)return cancel(Error(data.error));
-   if('progress' in data){reset();report?.(data.progress);return}
-   finish(null,data)
+  const reset=()=>{
+   clearTimeout(timer);
+   timer=setTimeout(()=>{if(live()){cancel(Error('timeout'))}},payload.model?120000:300000);
   };
-  aiWorker.onerror=()=>{cancel(Error(payload.model?'download':'infer'));releaseAI()};
-  aiWorker.postMessage(payload)
- })
+  reset();
+  worker.onmessage=({data})=>{
+   if(!live())return;
+   if(data.error)return cancel(Error(data.error));
+   if(data.progress){reset();report?.(data.progress);return}
+   finish(null,data);
+  };
+  worker.onerror=()=>{if(live())cancel(Error(payload.model?'download':'infer'))};
+  try{worker.postMessage(payload)}catch{cancel(Error('infer'))}
+ });
 }
-async function createAI(model,report){
- releaseAI();
- const url=URL.createObjectURL(new Blob(['('+inferenceWorker.toString()+')()'],{type:'text/javascript'}));
+function selectLocal(){
+ const previous=useGPT;
+ useGPT=false;save('engine','device');lastError='';
+ if(previous&&view==='practice')practice();
+}
+// 回答を編集したり、画面やプロフィールを切り替えたりした場合は送信予約を取り消す。
+function queuedAction(resume){
+ if(!resume)return;
+ const field=$('#answer'),value=field?.value,screen=main.firstElementChild,row=active,owner=prefix;
+ let changed=false;
+ const edited=()=>{
+  changed=true;
+  if(preparing?.queued?.run===run){preparing.queued=null;paintPreparation()}
+ };
+ field?.addEventListener('input',edited,{once:true});
+ function run(){
+   if(busy||modal.open||useGPT||changed||row!==active||prefix!==owner||screen!==main.firstElementChild||
+     field!==$('#answer')||value!==field?.value)return false;
+   resume();return true;
+ }
+ return {run,dispose(){field?.removeEventListener('input',edited)}};
+}
+function queueLocal(resume){
+ preparing.queued?.dispose();
+ preparing.queued=queuedAction(resume);
+ paintPreparation();
+}
+async function prepareLocal(id,resume){
+ if(busy)return;
+ if(preparing?.id===id){queueLocal(resume);return}
+ if(activeModel===id){selectLocal();if(resume)resume();return}
+ releaseAI();selectLocal();
+ const job=preparing={id,queued:queuedAction(resume),progress:{stage:'runtime'}};
+ paintPreparation();
  try{
-  aiWorker=new Worker(url,{type:'module',name:'inshi-local'});
-  const result=await exchangeAI({model},report);
+  aiWorker=id==='native'?nativeBridge():localWorker();
+  const result=await exchangeAI({model:id,spec:modelCatalog[id],cacheName:localCacheName},p=>{
+   if(preparing!==job)return;
+   job.progress=p;paintPreparation();
+  });
+  if(job!==preparing)return;
   if(!result.ready)throw Error('download');
-  activeModel=model;save('model',model)
- }catch(err){releaseAI();throw err}finally{URL.revokeObjectURL(url)}
+  activeModel=id;preparing=null;
+  paintPreparation();
+  if(result.temporary)toast('端末AIの準備完了。空き容量不足などのため一時利用です。');
+  if(!job.queued?.run()&&!result.temporary)toast(modelName(id)+' の準備ができました。');
+ }catch(err){
+  if(preparing!==job)return;
+  releaseAI();
+  paintPreparation(localErrors[err.message]||localErrors.download);
+ }finally{job.queued?.dispose()}
 }
 const stopAIButton=()=>btn('ai-stop','中止','hint','id="local-stop" type="button"');
 let aiClock;
@@ -1475,63 +1735,116 @@ function workingAI(label){
   if(elapsed>=5)status.textContent=label+' '+elapsed+'秒'
  },1000);
 }
-function selectLocal(){
- useGPT=false;save('engine','device');lastError='';
- if(view==='practice')practice()
+
+
+const mb=n=>Math.ceil(n/1e6)+' MB';
+function progressText(job){
+ const p=job.progress;
+ if(p.stage==='gpu')return 'GPUの準備　'+Math.floor(100*(p.ratio||0))+'%';
+ if(p.stage==='restore')return '保存分を確認中　'+mb(p.loaded);
+ if(p.stage==='retry')return '接続を再試行中';
+ if(p.stage==='init'||p.loaded&&p.loaded===p.total)return 'モデルを起動中';
+ if(p.stage!=='transfer')return '起動準備中';
+ const now=performance.now();
+ if(!job.sample||job.sample.bytes>p.loaded)job.sample={time:now,bytes:p.loaded};
+ const seconds=(now-job.sample.time)/1000;
+ const speed=(p.loaded-job.sample.bytes)/seconds;
+ const remaining=(p.total-p.loaded)/speed;
+ let text=mb(p.loaded)+' / '+mb(p.total);
+ if(seconds>=1&&speed>0){
+  text+=' · '+(speed/1e6).toFixed(1)+' MB/s';
+  if(seconds>=3&&Number.isFinite(remaining))text+=' · 残り約'+(remaining>=90?Math.ceil(remaining/60)+'分':Math.ceil(remaining)+'秒');
+ }
+ return text;
+}
+function paintPreparation(error){
+ const bar=$('#ai-preparation');
+ if(!bar)return;
+ if(error){
+  bar.innerHTML='<span role="alert">'+e(error)+'</span>'+btn('models','選び直す','hint')+btn('ai-stop','閉じる','hint');
+  return;
+ }
+ if(!preparing){bar.replaceChildren();return}
+ if(!$('#ai-detail')){
+  bar.innerHTML='<div><div id="ai-detail"></div><progress aria-label="端末AIの準備" max="1"></progress></div>'+btn('ai-stop','中止','hint');
+ }
+ const p=preparing.progress,progress=bar.querySelector('progress');
+ const ratio=p.total?p.loaded/p.total:p.ratio;
+ if(Number.isFinite(ratio))progress.value=ratio;
+ else progress.removeAttribute('value');
+ $('#ai-detail').textContent=(preparing.queued?'準備後に実行　':'')+progressText(preparing);
 }
 async function modelPicker(resume,message=''){
- const ticket=++modelDialog;
- dialog('端末AI','<p role="status">端末を確認しています…</p>');
- let adapter;
- try{adapter=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'})}catch{}
- if(!modal.open||ticket!==modelDialog)return;
- const phone=/Android|iPhone|iPod|iPad/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
- const discrete=/nvidia|amd/i.test(adapter?.info?.vendor||'');
- const suggested=!adapter?'cpu':phone?(navigator.deviceMemory<=4?'0.8B':'2B'):discrete?'9B':'4B';
- const saved=activeModel||load('model','');
- const first=adapter&&modelChoices.some(([m])=>m===saved)?saved:suggested;
- const current=activeModel;
- const rows=modelChoices.filter(([id])=>adapter||id==='cpu').map(([id,size])=>
-  '<label><input type="radio" name="variant" value="'+id+'" '+(first===id?'checked':'')+'><b>'+(id==='cpu'?'0.8B · CPU':id)+'</b><small>'+(current===id?'使用中':'約 '+size)+'</small></label>').join('');
- const info=message?'<p class="message" role="alert">'+e(message)+'</p>':'';
- dialog('端末AI',info+'<p class="model-note">Qwen3.5 ・ 4ビット量子化</p><div class="model-list">'+rows+'</div><p id="model-info"></p>'+
- '<p class="model-note">初回はWi-Fi推奨です。モデルはブラウザに保存される場合があります。回答と資料は端末内で処理します。</p>'+
- '<div class="model-options">'+(current?btn('unload-ai','メモリを解放','light'):'')+btn('load-ai','読み込む','cta','id="load-ai"')+'</div>');
- const selected=()=>$('#inside input[name="variant"]:checked').value;
- const update=()=>{
-  const id=selected(),gpu=modelChoices.find(c=>c[0]===id)[2];
-  $('#model-info').textContent=id==='cpu'?(adapter?'CPUで処理するため、時間がかかります。':'WebGPUが使えないため、CPUで動かします。処理に時間がかかります。'):
-   '必要なGPUメモリの目安は '+gpu+'。'+(id==='9B'?'高性能PC向けです。':id==='4B'?'PCや高性能スマホ向けです。':'スマホ向けです。');
-  $('#load-ai').textContent=current===id?'使う':'読み込む'
- };
- for(const radio of document.querySelectorAll('#inside input[name="variant"]'))radio.onchange=update;
- update();
- $('#load-ai').onclick=async()=>{
-  if(busy)return;
-  const id=selected();
-  if(current!==id){
-   busy=true;
-   dialog(modelName(id),'<progress class="model-progress" max="100"></progress><p id="loading" role="status">準備しています…</p><div class="model-options">'+stopAIButton()+'</div>');
-   modal.oncancel=ev=>{ev.preventDefault();releaseAI()};
-   try{
-    await createAI(id,p=>{
-     if(!modal.open)return;
-     const n=Math.round(100*p);
-     $('.model-progress').value=n;
-     $('#loading').textContent=n>=100?'モデルを起動中…':'読み込み中　'+n+'%'
-    })
-   }catch(err){
-    if(err.message==='cancelled')modal.close();
-    else modelPicker(resume,localErrors[err.message]||localErrors.download);
-    return
-   }finally{modal.oncancel=null;busy=false}
-  }
-  modal.close();
-  if(resume)return resume();
-  selectLocal();toast(modelName(id)+' を使います。')
+ if(preparing){
+  if(resume&&!useGPT){
+   queueLocal(resume);toast('準備でき次第、実行します。編集や画面移動で取り消せます。');
+  }else toast('端末AIを準備中です。変更するには「中止」を押してください。');
+  return;
  }
+ const ticket=++modelDialog;
+ const info=message?'<p class="message" role="alert">'+e(message)+'</p>':'';
+ const current=activeModel;
+ const state={current,stored:{},economy:!!navigator.connection?.saveData};
+ let manual='';
+ dialog('端末AI',info+'<div class="model-list" id="variants"></div><p id="model-info"></p>'+
+  '<p class="model-note">回答と資料は端末内で処理します。準備中も入力できます。</p>'+
+  '<div class="model-options">'+(current?btn('unload-ai','メモリ解放','light'):'')+btn('load-ai','準備する','cta','id="load-ai"')+'</div>'+
+  '<button class="hint" id="clear-local" hidden>追加保存したCPUモデルと実行ファイルを削除</button>');
+ const list=$('#variants'),start=$('#load-ai'),clear=$('#clear-local');
+ const selected=()=>list.querySelector(':checked').value;
+ function update(){
+  const id=selected(),m=modelCatalog[id];
+  const note=m.vram?'4ビット量子化。GPUメモリの目安は '+m.vram+'。':
+   id==='native'?'導入済みのブラウザAIを使用します。':
+   (id==='lite'?'軽量版 · 4ビット。通信量を抑える分、精度は下がります。':'標準版 · 4ビット量子化。')+
+   'CPUでの生成には時間がかかります。初回は実行ファイルも取得します。';
+  $('#model-info').textContent=note;
+  start.textContent=current===id||id==='native'?'使う':state.stored[id]&&state.stored[id]<m.bytes?'続きから取得':'準備する';
+ }
+ function render(){
+  const {first,ids}=localCandidates(state);
+  const focus=list.contains(document.activeElement);
+  list.innerHTML=ids.map(id=>{
+   const m=modelCatalog[id],stored=state.stored[id]||0;
+   const size=current===id?'使用中':!m.bytes?(m.vram?'約 ':'')+m.size:
+    stored===m.bytes?'本体保存済み':(stored?'残り ':'約 ')+mb(m.bytes-stored);
+   return '<label><input type="radio" name="variant" value="'+id+'" '+((manual||first)===id?'checked':'')+'><b>'+m.name+'</b><small>'+size+'</small></label>';
+  }).join('');
+  if(focus)list.querySelector(':checked').focus();
+  update();
+ }
+ list.onchange=()=>{manual=selected();update()};
+ start.onclick=()=>{
+  if(busy||ticket!==modelDialog)return;
+  const id=selected();modal.close();
+  prepareLocal(id,resume);
+ };
+ clear.onclick=async()=>{
+  if(!confirm('追加保存したCPUモデルと実行ファイルを削除しますか？ 資料や回答は残ります。'))return;
+  start.disabled=true;clear.disabled=true;
+  try{
+   await caches.delete(localCacheName);
+   state.stored={};clear.hidden=true;render();toast('追加保存したファイルを削除しました。');
+  }catch{toast('削除できませんでした。')}
+  finally{start.disabled=false;clear.disabled=false}
+ };
+ render();
+ const [gpu,native,snapshot]=await Promise.all([
+  withinProbe(()=>navigator.gpu?.requestAdapter({powerPreference:'high-performance'}).then(Boolean)),
+  nativeReady(),
+  withinProbe(async()=>{
+   if(!await caches.has(localCacheName))return;
+   const cache=await caches.open(localCacheName);
+   const [lite,cpu]=await Promise.all(['lite','cpu'].map(id=>weightStore(modelCatalog[id],cache).saved()));
+   return {lite,cpu};
+  })
+ ]);
+ if(!modal.open||ticket!==modelDialog||!list.isConnected)return;
+ state.gpu=gpu;state.native=native;
+ if(snapshot){state.stored=snapshot;clear.hidden=false}
+ render();
 }
-
+// END inshi local inference
 
 function excerpt(v,n){
  const s=String(v||'').replace(/<\|[^|]{1,64}\|>|<\/?think>/gi,'').trim();
