@@ -36,10 +36,12 @@ function inferenceWorker(weightStore,inferenceAssets,weightHashes){
    const [engine,file]=await Promise.all([library,weights()]);
    progress({stage:'init'});
    await engine.loadModel(file,{n_threads:1,n_ctx:4096,n_gpu_layers:0,n_batch:256,n_ubatch:128});
-   infer=(req,schema)=>{
+   infer=(req,schema,topic)=>{
     // 小型モデルでは長い対話例が混ざりやすい。例示を短くし、疑問文の形式を制約する。
     if(schema.properties?.next&&schema.required.length===1){
-     schema.properties.next={type:'string',pattern:'^(どの|どう|なぜ|何|どんな|誰|どこ|どれ|どちら)[^"。？：:\\n]{4,55}？$'};
+     const anchor=typeof topic==='string'&&/^[a-zA-Z0-9\p{Script=Han}ァ-ヺー]{2,20}$/u.test(topic)?topic:'';
+     if(anchor)schema.properties.next={type:'string',pattern:'^'+anchor+'(をどう|をどのように|はどのように|はなぜ|のどの|にはどんな|にどのような|の何を|をなぜ)[^"。、？：:\\n]{2,20}(ますか|ですか|でしょうか)？$'};
+     else schema.properties.next={type:'string',pattern:'^(どの|どう|なぜ|何|どんな|誰|どこ|どれ|どちら)[^"。？：:\\n]{4,55}？$'};
     }else if(model==='lite'&&schema.properties?.next){
      const last=req.messages.at(-1);
      const example=[{role:'user',content:'回答：利用者の評価を比較します。'},
@@ -69,7 +71,7 @@ function inferenceWorker(weightStore,inferenceAssets,weightHashes){
  self.onmessage=async({data})=>{
   try{
    if(data.model){await start(data);postMessage({ready:true,temporary});return}
-   const result=await infer(data.request,data.schema);
+   const result=await infer(data.request,data.schema,data.topic);
    const reply=result?.choices?.[0]?.message?.content;
    postMessage({reply:typeof reply==='string'?reply:''});
   }catch(err){
