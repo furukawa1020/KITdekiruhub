@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {Script} from 'node:vm';
 
-const modules=['policy','weights','runtime','native','worker','session','picker'];
+const modules=['policy','hashes','weights','runtime','native','worker','session','picker'];
 export const code=modules.map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
 const from='// BEGIN inshi local inference';
 const to='// END inshi local inference';
