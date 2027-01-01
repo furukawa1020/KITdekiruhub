@@ -125,3 +125,22 @@ test('中止した講評は再実行せず、復旧失敗時にも無限ルー�
  calls=0;env.mock=()=>{calls++;return {reply:'{}'}};
  await assert.rejects(env.compactReview({},rows),/shape/);assert.equal(calls,2);
 });
+
+test('目的語の前に別の文が付いていても、回答全体を繰り返した質問を採用しない',()=>{
+ const {sameStatement}=setup();
+ assert.equal(sameStatement('緊張について、発表の前後で心拍変動を計測しますか？','発表の前後で心拍変動を計測します。'),true);
+ assert.equal(sameStatement('発表の時刻はどう決めますか？','発表の前後で心拍変動を計測します。'),false);
+});
+test('モデルが指示文を再掲したら、直前の回答に基づいて再試行する',async()=>{
+ const env=setup({lookup:()=>null,distinctQuestion:async(_,__,gen)=>{
+  const first=await gen(0);
+  assert.equal(first.next,'');
+  return gen(1);
+ }});
+ const replies=['心拍について質問を質問しますか？','心拍変動をどう測定しますか？'];
+ env.mock=()=>({reply:JSON.stringify({next:replies.shift()})});
+ runInNewContext("activeModel='lite';exchangeAI=mock",env);
+ const result=await env.briefInterview({topic:'p'},[{question:'何を調べますか？',answer:'緊張の変化を心拍変動から推定します。'}]);
+ assert.equal(result.next,'心拍変動をどう測定しますか？');
+ assert.equal(replies.length,0);
+});
