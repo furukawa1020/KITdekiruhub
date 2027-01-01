@@ -70,7 +70,10 @@ function inferenceWorker(weightStore,inferenceAssets,weightHashes,streamReview){
     // 小型モデルでは長い対話例が混ざりやすい。例示を短くし、疑問文の形式を制約する。
     if(schema.properties?.next&&schema.required.length===1){
      const anchor=typeof topic==='string'&&/^[a-zA-Z0-9\p{Script=Han}ァ-ヺー]{2,20}$/u.test(topic)?topic:'';
-     if(anchor)schema.properties.next={type:'string',pattern:'^'+anchor+'(をどう|をどのように|はどのように|はなぜ|のどの|にはどんな|にどのような|の何を|をなぜ)[^"。、？：:\\n]{2,20}(ますか|ですか|でしょうか)？$'};
+     if(anchor){
+      const link=/(?:時|中|後|前)$/.test(anchor)?'(はどのように|には何を|にどう)':'(をどう|をどのように|の何を|はどう)';
+      schema.properties.next={type:'string',pattern:'^'+anchor+link+'[一-龠ァ-ヶー]{2,10}(しますか|できますか|しましたか|する予定ですか)？$'};
+     }
      else schema.properties.next={type:'string',pattern:'^(どの|どう|なぜ|何|どんな|誰|どこ|どれ|どちら)[^"。？：:\\n]{4,55}？$'};
     }else if(model==='lite'&&schema.properties?.next){
      const last=req.messages.at(-1);
