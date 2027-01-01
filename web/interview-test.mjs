@@ -98,3 +98,30 @@ test('講評のプレビューはテキストで一度だけ描画する',()=>{
  for(const strength of ['<img src=x>','異なる文'])env.previewReview({stage:'review',partial:{strength}});
  assert.equal(fields.get('strength').text,'<img src=x>');
 });
+
+test('完成済みの2項目を使い、途中で切れた回答例だけを再生成する',async()=>{
+ const env=setup({lookup:()=>null});
+ runInNewContext("activeModel='lite';exchangeAI=(...a)=>mock(...a)",env);
+ const keys=[];
+ env.mock=async(payload,report)=>{
+  keys.push([...payload.schema.required]);
+  if(payload.review){
+   report({stage:'review',partial:{strength:'データが明確',improvement:'人数も記載する'}});
+   return {reply:'{"strength":"データが明確","improvement":"人数も記載する","example":"未完'};
+  }
+  return {reply:'{"example":"同じ集団で比較します","strength":"この項目は無視"}'};
+ };
+ const result=await env.compactReview({},[1,2,3].map(i=>({question:'問'+i,answer:'答'+i})));
+ assert.deepEqual(keys,[['strength','improvement','example'],['example']]);
+ assert.equal(result.strength,'データが明確');assert.equal(result.example,'同じ集団で比較します');
+});
+test('中止した講評は再実行せず、復旧失敗時にも無限ループしない',async()=>{
+ const env=setup({lookup:()=>null});
+ runInNewContext("activeModel='lite';exchangeAI=(...a)=>mock(...a)",env);
+ const rows=[1,2,3].map(i=>({question:'問'+i,answer:'答'+i}));
+ let calls=0;
+ env.mock=()=>{calls++;throw Error('cancelled')};
+ await assert.rejects(env.compactReview({},rows),/cancelled/);assert.equal(calls,1);
+ calls=0;env.mock=()=>{calls++;return {reply:'{}'}};
+ await assert.rejects(env.compactReview({},rows),/shape/);assert.equal(calls,2);
+});
