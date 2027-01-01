@@ -49,12 +49,16 @@ async function modelPicker(resume,message=''){
  let manual='';
  dialog('端末AI',info+'<div class="model-list" id="variants"></div><p id="model-info"></p>'+
   '<p class="model-note">回答と資料は端末内で処理します。準備中も入力できます。</p>'+
+  '<label class="short-option"><input type="checkbox" id="brief-mode"> 追質問のみで進める（講評は最後に）</label>'+
   '<div class="model-options">'+(current?btn('unload-ai','メモリ解放','light'):'')+btn('load-ai','準備する','cta','id="load-ai"')+'</div>'+
   '<button class="hint" id="clear-local" hidden>追加保存したCPUモデルと実行ファイルを削除</button>');
  const list=$('#variants'),start=$('#load-ai'),clear=$('#clear-local');
+ const brief=$('#brief-mode');let changed=false;
+ brief.onchange=()=>{changed=true;save('shortInterview',brief.checked)};
  const selected=()=>list.querySelector(':checked').value;
  function update(){
   const id=selected(),m=modelCatalog[id];
+  if(!changed)brief.checked=shortMode(id);
   const note=m.vram?'4ビット量子化。GPUメモリの目安は '+m.vram+'。':
    id==='native'?'導入済みのブラウザAIを使用します。':
    (id==='lite'?'軽量版 · 4ビット。通信量を抑える分、精度は下がります。':'標準版 · 4ビット量子化。')+

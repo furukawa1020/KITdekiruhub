@@ -36,7 +36,9 @@ function inferenceWorker(weightStore,inferenceAssets,weightHashes){
    await engine.loadModel(file,{n_threads:1,n_ctx:4096,n_gpu_layers:0,n_batch:256,n_ubatch:128});
    infer=(req,schema)=>{
     // 小型モデルでは長い対話例が混ざりやすい。例示を短くし、疑問文の形式を制約する。
-    if(model==='lite'&&schema.properties?.next){
+    if(schema.properties?.next&&schema.required.length===1){
+     schema.properties.next={type:'string',pattern:'^(どの|どう|なぜ|何|どんな|誰|どこ|どれ|どちら)[^"。？：:\\n]{4,55}？$'};
+    }else if(model==='lite'&&schema.properties?.next){
      const last=req.messages.at(-1);
      const example=[{role:'user',content:'回答：利用者の評価を比較します。'},
       {role:'assistant',content:JSON.stringify({next:'利用者の評価をどのように測りますか？',feedback:'比較する方針が明確です。',hint:'測定方法を説明しましょう。'})}];
