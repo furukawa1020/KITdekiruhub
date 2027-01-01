@@ -37,3 +37,33 @@
  .compose-bottom #submit {min-width:5.5em;padding-inline:6px;font-size:.85rem}
  .compose-bottom {gap:2px}
 }
+
+.voice-open {display:inline-flex;align-items:center;min-height:44px;gap:9px;font-size:.88rem;color:var(--soft);white-space:nowrap}
+.voice-open[aria-expanded=true] {color:var(--green)}
+#voice-panel {margin:26px 0 0;scroll-margin-bottom:90px;padding:18px 0 10px;border-top:1px solid var(--line)}
+#voice-panel p {font-size:.9rem;line-height:1.6;color:#cecadb;margin:12px 0}
+#voice-panel audio {width:100%;margin-top:14px;height:44px}
+.voice-meter {display:flex;align-items:center;gap:18px}
+.voice-meter time {font:700 1.95rem var(--mono);color:var(--green)}
+.voice-meter progress {flex:1;min-width:0;height:7px;accent-color:var(--green)}
+#voice-panel[data-phase=recording] [role=status]::before {display:inline-block;content:"";width:8px;height:8px;background:var(--green);margin-right:8px}
+.voice-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px}
+.voice-actions .voice-back {margin-left:auto}
+.voice-actions .light {min-height:44px}
+@media(max-width:760px){
+ .voice-open {font-size:.84rem;gap:7px}
+ #voice-panel {margin-top:21px;padding-top:12px}
+ .voice-actions {gap:4px 10px}
+ .voice-actions .cta {font-size:.91rem;padding:0 13px;min-height:44px}
+ .voice-actions .light {font-size:.83rem}
+ .interview.compact-input .stage .question-meta {flex-wrap:wrap;gap:0 12px}
+ .interview.compact-input .voice-open {min-height:38px;width:32px;justify-content:center}
+ .interview.compact-input .voice-open span {display:none}
+ .interview.compact-input .stage .selector {max-width:calc(100% - 124px)}
+ .interview.compact-input .stage .selector span {-webkit-line-clamp:1}
+}
+@media(min-width:761px){
+ .stage .progress {margin-left:auto}
+ .stage .voice-open {margin-left:12px}
+ .stage .selector {max-width:54%}
+}
