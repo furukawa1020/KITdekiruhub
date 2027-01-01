@@ -30,6 +30,27 @@ function readCompact(reply){
 }
 async function compactReview(row,turns){
  const context=lookup(row.topic)?.custom?interviewMaterial(row,turns[0],240):'';
- const {reply}=await exchangeAI(compactRequest(turns,context));
+ const {reply}=await exchangeAI({...compactRequest(turns,context),review:true},previewReview);
  return {...readCompact(reply),device:true,compact:true,feedback:'',model:modelName(activeModel)};
+}
+
+// 未確定のJSONは保存せず、表示はテキストだけに限定する。
+function previewReview({stage,partial}){
+ if(stage!=='review'||!partial||typeof document==='undefined')return;
+ const box=document.querySelector('#new-status');
+ if(!box||!box.querySelector('#local-stop'))return;
+ const names={strength:'伝わった点',improvement:'次に磨く点',example:'回答例'};
+ let preview=box.querySelector('.review-progress');
+ if(!preview){
+  preview=document.createElement('span');preview.className='review-progress';
+  box.append(preview);
+ }
+ for(const key of compactFields){
+  if(!Object.hasOwn(partial,key)||preview.querySelector('[data-field="'+key+'"]'))continue;
+  const line=document.createElement('span'),heading=document.createElement('strong');
+  heading.textContent=names[key];
+  line.dataset.field=key;
+  line.append(heading,document.createTextNode(partial[key]));
+  preview.append(line);
+ }
 }
