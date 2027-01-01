@@ -57,3 +57,44 @@ test('回答例には最初の問いを使い、追加資料のない場合も�
  assert.ok(env.prompt.startsWith('問1 質問1'));assert.doesNotMatch(env.prompt,/参考資料/);
  assert.equal(result.example,'同条件で計測する');assert.equal(result.compact,true);
 });
+
+function tokens(s){
+ return Array.from(s,content=>({choices:[{delta:{content}}]}));
+}
+test('ストリームの読点、引用符、改行、分割されたエスケープに対応する',async()=>{
+ const {streamReview}=setup();
+ const complete={strength:'引用 "A, B" と {記号}。',improvement:'対象を示し、\n期限を書く。',example:'同じ時刻で比較する。'};
+ const text=JSON.stringify(complete),seen=[];
+ const reply=await streamReview(tokens(text),p=>seen.push(p.partial));
+ assert.equal(reply,text);
+ assert.deepEqual(seen.map(part=>Object.keys(part)),[['strength'],['strength','improvement']]);
+ assert.equal(seen[0].strength,complete.strength);
+ assert.equal(seen[1].improvement,complete.improvement);
+});
+test('未完のフィールドと想定外のキーをプレビューしない',async()=>{
+ const {streamReview,readCompact}=setup();
+ for(const text of ['{"strength":"途中,', '{"secret":"表示しない",', '{"strength":"<think>途中の思考",']){
+  const reply=await streamReview(tokens(text),()=>assert.fail('未確定の内容を通知'));
+  assert.throws(()=>readCompact(reply),/shape/);
+ }
+});
+test('生成中のエラーは完了として処理しない',async()=>{
+ const {streamReview}=setup();
+ async function* interrupted(){
+  yield* tokens('{"strength":"具体的な目的",');
+  throw Error('cancelled');
+ }
+ const seen=[];
+ await assert.rejects(streamReview(interrupted(),p=>seen.push(p)),/cancelled/);
+ assert.equal(seen.length,1);
+});
+test('講評のプレビューはテキストで一度だけ描画する',()=>{
+ const fields=new Map();
+ const host={querySelector:()=>true,append(){}};
+ const view={querySelector(selector){return fields.get(selector.split('"')[1])},
+  append(node){fields.set(node.dataset.field,node)}};
+ const env=setup({document:{querySelector:()=>({...host,querySelector:s=>s==='.review-progress'?view:true}),
+  createTextNode:v=>v,createElement:()=>({dataset:{},append(heading,text){this.text=text}})}});
+ for(const strength of ['<img src=x>','異なる文'])env.previewReview({stage:'review',partial:{strength}});
+ assert.equal(fields.get('strength').text,'<img src=x>');
+});
