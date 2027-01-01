@@ -72,3 +72,34 @@ test('公開ページの再ビルドで、追質問の操作を重複させず�
   assert.ok(!s.includes('if(next?.question===active.generated?.question)'));
  }
 });
+
+test('回答のすぐ下に再開ボタンを置き、設問と回答を文字として扱う',()=>{
+ const c=setup(),row=c.historyRows[0];
+ row.turns[2].question=row.turns[1].next='<比較>？';
+ const list=c.retryOptions(row,4);
+ assert.match(list,/&lt;観察>[\s\S]*?data-index="4" data-turn="1"/);
+ assert.match(list,/&lt;比較>？[\s\S]*?&lt;心拍数>[\s\S]*?data-turn="2"/);
+ assert.doesNotMatch(list,/<心拍数>|<比較>|data-turn="0"/);
+});
+test('テーマに1問しかない場合も次の操作を選べて、新問がある場合はそちらを優先する',()=>{
+ const c=setup(),row=c.historyRows[0];
+ Object.assign(c,{icon:()=>'',oralButton:()=>'<mock/>',transcript:()=>''});
+ const first=c.reviewActions(row,0);
+ assert.match(first,/topic [^<]*テーマを選ぶ/);
+ assert.doesNotMatch(first,/continue /);
+ assert.match(first,/AIで新問を作る/);
+ row.turns[2].following={question:'<次の問題>'};
+ const next=c.reviewActions(row,0);
+ assert.match(next,/next-created data-index="0"/);
+ assert.match(next,/&lt;次の問題>/);assert.doesNotMatch(next,/AIで新問を作る/);
+ c.lookup=()=>undefined;
+ assert.doesNotMatch(c.reviewActions(row,0),/next-created|retry-turn|AIで新問を作る/);
+});
+test('各質問で現在の位置と完了済みの数が変わる',()=>{
+ const c=setup();
+ for(let step=1;step<=3;step++){
+  const html=c.stepMeter(step);
+  assert.equal(html.split('class="done"').length-1,step-1);
+  assert.equal(html.split('class="here"').length-1,1);
+ }
+});

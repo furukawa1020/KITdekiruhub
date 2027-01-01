@@ -25,8 +25,12 @@ export function integrate(html){
  once(actions,actions+"\n if(a==='drop-queue')return cancelReservation(true);\n if(a==='reselect-ai'&&!busy)return switchModel();\n if(['gpt','more','disconnect'].includes(a))cancelReservation();");
  once('if(next?.question===active.generated?.question)return go(\'practice\');',
   "if(a==='next-created'&&next?.question&&row.topic===active.topic&&row.index===active.index&&next.question===active.generated?.question)return go('practice');");
- const transcriptEnd='${transcript(row.turns)}</details>';
- once(transcriptEnd,transcriptEnd+'\n ${compareResponse(row,true)}\n ${retryOptions(row,i)}');
+ if(!html.includes('${reviewActions(row,i)}')){
+  const a=html.indexOf('<details><summary>3問のやり取りを読む</summary>${transcript(row.turns)}</details>');
+  const b=html.indexOf('<p class="footnote">${r.model?',a);
+  if(a<0||b<a||!html.slice(a,b).includes('oralButton(row,i)'))throw Error('講評下の操作を確認してください');
+  once(html.slice(a,b),'${reviewActions(row,i)}\n ');
+ }
  const hint='<div id="hint" class="hinttext"';
  once(hint,'${compareResponse(active)}\n '+hint);
  const disconnect="if(a==='disconnect'&&!busy)";
@@ -63,5 +67,12 @@ export function integrate(html){
  const afterError="if(!useGPT){lastError=aiFailure(err);const st=$('#new-status');if(st)st.textContent=''}";
  once(afterError,afterError+"\n  else if(ctrl.signal.aborted)lastError=ctrl.signal.reason?.name==='TimeoutError'?errors.timeout:'待機をやめました。送信済みの分は利用回数に含まれる場合があります。';");
  once('}finally{stopClock();busy=false;clearTimeout(timer)}','}finally{stopClock();busy=false;clearTimeout(timer);restoreAnswer(ta)}');
+ once('<span>${num(n+1)} <small>/ 03','${stepMeter(n+1)}<span>${num(n+1)} <small>/ 03');
+ once('<div class="message" role="alert" id="error">${e(lastError)}</div></section>',
+  '<div class="message" role="alert" id="error">${e(lastError)}</div>\n ${priorTurns(active)}</section>');
+ once('<p class="over">REVIEW</p>','<div class="finish-heading"><span class="finish-fish" aria-hidden="true"></span><span>3問の講評</span></div>');
+ const follow='\n}\n\nfunction literature(t){';
+ once(follow,'\n finishFish();'+follow);
+ once("reduceMotion.addEventListener('change',mountFish);","reduceMotion.addEventListener('change',mountFish);\nreduceMotion.addEventListener('change',finishFish);");
  return html;
 }

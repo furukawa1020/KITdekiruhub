@@ -106,3 +106,32 @@ function restoreAnswer(ta){
 function ensureReplyCurrent(signal){
  if(signal.aborted)throw Error(signal.reason?.name==='TimeoutError'?'timeout':'cancelled');
 }
+
+function stepMeter(step){
+ return '<span class="step-meter" aria-hidden="true">'+[1,2,3].map(i=>
+  '<i class="'+(i<step?'done':i===step?'here':'')+'"></i>').join('')+'</span>';
+}
+function priorTurns(row){
+ if(!row.turns.length)return '';
+ return '<details class="previous prior-turns"><summary>ここまでの回答</summary>'+transcript(row.turns)+'</details>';
+}
+function reviewActions(row,index){
+ const last=row.turns.at(-1),topic=lookup(row.topic),attr='data-index="'+index+'"';
+ const all=retryOptions(row,index)||'<details class="previous"><summary>3問のやり取りを読む</summary>'+transcript(row.turns)+'</details>';
+ const record=compareResponse(row,true)+all;
+ if(!topic?.questions?.[row.index])return record;
+ const next=last.following?.question;
+ const change=topic.questions.length>1?btn('continue','次の問題へ','cta',attr):btn('topic','テーマを選ぶ','cta');
+ const primary=next?btn('next-created','次の問題へ','cta',attr):change;
+ const sub=next?(topic.questions.length>1?btn('continue','別の固定問題へ','light',attr):''):
+  '<details class="previous generate-more"><summary>AIで新問を作る</summary>'+oralButton(row,index)+'</details>';
+ return record+(next?'<p class="next-question"><b>次の問い</b>'+e(next)+'</p>':'')+
+  '<div class="review-actions">'+primary+btn('redo',icon('repeat')+'最初から答え直す','light',attr)+'</div>'+sub;
+}
+function finishFish(){
+ const slot=$('.finish-fish');
+ if(!slot)return;
+ const fish=$('#fish').content.cloneNode(true);
+ if(reduceMotion.matches)fish.querySelectorAll('animate,animateTransform').forEach(a=>a.remove());
+ slot.replaceChildren(fish);
+}

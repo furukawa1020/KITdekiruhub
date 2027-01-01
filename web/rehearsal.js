@@ -10,10 +10,17 @@ function canRetryTurn(row,turn){
  return true;
 }
 function retryOptions(row,index){
- const options=[1,2].filter(t=>canRetryTurn(row,t)).map(t=>btn('retry-turn',
-  '<span class="number">Q.'+num(t+1)+'</span><span>'+e(row.turns[t].question)+'</span>',
-  'entry','data-index="'+index+'" data-turn="'+t+'"')).join('');
- return options?'<details class="rehearsal"><summary>追質問から答え直す</summary>'+options+'</details>':'';
+ if(![1,2].some(t=>canRetryTurn(row,t)))return '';
+ const pairs=row.turns.map((r,t)=>{
+  const label='Q.'+num(t+1);
+  const retry=canRetryTurn(row,t)?btn('retry-turn','ここから答え直す','hint',
+   'data-index="'+index+'" data-turn="'+t+'" aria-label="'+label+' から答え直す"'):'';
+  const comment=r.brief||r.compact||!r.feedback?'':'<p class="note">'+e(r.feedback)+'</p>';
+  const model=r.model?e(r.model):r.device?'端末内':'GPT';
+  return '<section class="pair"><h3><span class="number">'+label+'</span>　'+e(r.question)+'</h3>'+
+   '<p>'+e(r.answer)+'</p>'+comment+'<div class="pair-tools"><small>'+model+'</small>'+retry+'</div></section>';
+ }).join('');
+ return '<details class="rehearsal previous"><summary>3問の回答を見る・答え直す</summary>'+pairs+'</details>';
 }
 function retryTurn(index,turn){
  const row=historyRows[index],previous=active;
