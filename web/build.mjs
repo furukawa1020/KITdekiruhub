@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {Script} from 'node:vm';
 
-const modules=['policy','hashes','weights','runtime','native','worker','session','warm','interview','compact','picker'];
+const modules=['policy','hashes','weights','runtime','native','worker','session','warm','interview','compact','rehearsal','picker'];
 export const code=modules.map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
 const from='// BEGIN inshi local inference';
 const to='// END inshi local inference';
@@ -25,6 +25,7 @@ const css='<style id="ai-loading-style">\n'+
  '#ai-preparation .ai-controls{display:flex;flex:0 0 auto;gap:14px;flex-wrap:wrap}#ai-preparation .ai-controls button[hidden]{display:none}#ai-preparation .ai-controls button{font-size:.82rem;padding:0}#ai-preparation .ai-progress{min-width:0;line-height:1.6}\n'+
  '@media(max-width:640px){#ai-preparation:not(:empty){flex-wrap:wrap;gap:4px}#ai-preparation .ai-progress{flex-basis:100%}#ai-preparation .ai-controls{margin-left:auto;gap:20px}#ai-preparation .ai-controls button{min-height:40px}}\n'+
  '.interview #new-status .review-progress{display:block;color:var(--white);font-size:.94rem;line-height:1.65;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}.review-progress>span{display:block;padding:8px 0;border-top:1px solid var(--line)}.review-progress strong{color:var(--green);font-size:.78rem;margin-right:10px}\n'+
+ '.rehearsal{font-size:.94rem;line-height:1.65;text-align:left;overflow-wrap:anywhere}.rehearsal summary{cursor:pointer;color:var(--soft);padding:10px 0}.rehearsal .entry{padding:16px 0;justify-content:flex-start;align-items:baseline}.rehearsal p{white-space:pre-wrap;margin:4px 0 16px}.rehearsal strong{font-size:.82rem;color:var(--green)}.rehearsal h3{margin:10px 0 14px}.interview .rehearsal{margin-bottom:10px}\n'+
  '</style>';
 const bar='<div class="wrap" id="ai-preparation" role="status" aria-live="polite"></div>';
 export const digest=src=>createHash('sha256').update(src).digest('base64');

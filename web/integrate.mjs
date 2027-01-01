@@ -23,5 +23,11 @@ export function integrate(html){
  once('function go(tab,idx){','function go(tab,idx){\n cancelReservation();');
  const actions="if(a==='ai-stop'||(a==='close'&&busy&&pendingAI))return releaseAI();";
  once(actions,actions+"\n if(a==='drop-queue')return cancelReservation(true);\n if(a==='reselect-ai'&&!busy)return switchModel();\n if(['gpt','more','disconnect'].includes(a))cancelReservation();");
+ const transcriptEnd='${transcript(row.turns)}</details>';
+ once(transcriptEnd,transcriptEnd+'\n ${compareResponse(row,true)}\n ${retryOptions(row,i)}');
+ const hint='<div id="hint" class="hinttext"';
+ once(hint,'${compareResponse(active)}\n '+hint);
+ const disconnect="if(a==='disconnect'&&!busy)";
+ once(disconnect,"if(a==='retry-turn')return retryTurn(idx,Number(b.dataset.turn));\n "+disconnect);
  return html;
 }
