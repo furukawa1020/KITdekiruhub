@@ -17,5 +17,8 @@ export function integrate(html){
  once('${prev?`<div class="feedback">','${prev&&!prev.brief?`<div class="feedback">');
  once("${btn('hint',icon('bulb')", "${prev?.brief?'':btn('hint',icon('bulb')");
  once("${e(r.feedback)}</p>", "${r.brief?'追質問のみ':e(r.feedback)}</p>");
+ once('function go(tab,idx){','function go(tab,idx){\n cancelReservation();');
+ const actions="if(a==='ai-stop'||(a==='close'&&busy&&pendingAI))return releaseAI();";
+ once(actions,actions+"\n if(a==='drop-queue')return cancelReservation(true);\n if(a==='reselect-ai'&&!busy)return switchModel();\n if(['gpt','more','disconnect'].includes(a))cancelReservation();");
  return html;
 }

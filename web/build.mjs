@@ -22,6 +22,8 @@ const css='<style id="ai-loading-style">\n'+
  '#inside #ai-settings .hint{display:block;padding:6px 0;white-space:normal;margin:6px 0}#inside #ai-settings p{font-size:.82rem;line-height:1.6;margin-top:10px}#transfer-warning:empty{display:none}\n'+
  '#inside #transfer-warning{font-size:.86rem;color:var(--green);margin-top:12px}#inside #model-info{font-size:.84rem;line-height:1.55}#inside .model-list b{overflow-wrap:anywhere}\n'+
  '@media(max-width:390px){#inside .model-list b,#inside .model-list small{font-size:.8rem}#inside .model-options{flex-wrap:wrap;gap:8px}#inside .model-list label{gap:6px}}\n'+
+ '#ai-preparation .ai-controls{display:flex;flex:0 0 auto;gap:14px;flex-wrap:wrap}#ai-preparation .ai-controls button[hidden]{display:none}#ai-preparation .ai-controls button{font-size:.82rem;padding:0}#ai-preparation .ai-progress{min-width:0;line-height:1.6}\n'+
+ '@media(max-width:640px){#ai-preparation:not(:empty){flex-wrap:wrap;gap:4px}#ai-preparation .ai-progress{flex-basis:100%}#ai-preparation .ai-controls{margin-left:auto;gap:20px}#ai-preparation .ai-controls button{min-height:40px}}\n'+
  '</style>';
 const bar='<div class="wrap" id="ai-preparation" role="status" aria-live="polite"></div>';
 export const digest=src=>createHash('sha256').update(src).digest('base64');
