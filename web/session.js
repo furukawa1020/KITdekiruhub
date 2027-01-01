@@ -15,13 +15,14 @@ const localErrors={
 let aiWorker=null,activeModel='',pendingAI=null,modelDialog=0,preparing=null;
 function releaseAI(){
  const current=aiWorker;
+ preparing?.queued?.dispose();
  aiWorker=null;activeModel='';preparing=null;
  if(pendingAI)pendingAI.reject(Error('cancelled'));
  current?.terminate();
  paintPreparation();
 }
 function exchangeAI(payload,report){
- const worker=aiWorker;
+ const worker=aiWorker,started=performance.now(),id=payload.model||activeModel;
  if(!worker||pendingAI)return Promise.reject(Error('infer'));
  return new Promise((resolve,reject)=>{
   let timer;
@@ -30,7 +31,11 @@ function exchangeAI(payload,report){
    if(!live())return;
    clearTimeout(timer);pendingAI=null;
    worker.onmessage=worker.onerror=null;
-   if(reason)reject(reason);else resolve(value);
+   if(reason)reject(reason);
+   else{
+    if(id)sessionTime[payload.model?'launch':'reply']={id,ms:performance.now()-started};
+    resolve(value);
+   }
   };
   const cancel=err=>finish(err);
   pendingAI={reject:cancel};
@@ -61,7 +66,7 @@ function queuedAction(resume){
  let changed=false;
  const edited=()=>{
   changed=true;
-  if(preparing?.queued?.run===run){preparing.queued=null;paintPreparation()}
+  if(preparing?.queued?.run===run)cancelReservation(true);
  };
  field?.addEventListener('input',edited,{once:true});
  function run(){
@@ -76,16 +81,16 @@ function queueLocal(resume){
  preparing.queued=queuedAction(resume);
  paintPreparation();
 }
-async function prepareLocal(id,resume,cacheOnly=false){
+async function prepareLocal(id,resume,cacheOnly=false,audit=false){
  if(busy)return;
- if(preparing?.id===id){queueLocal(resume);return}
- if(activeModel===id){selectLocal();if(resume)resume();return}
+ if(preparing?.id===id){if(resume)queueLocal(resume);return}
+ if(activeModel===id&&!audit){selectLocal();if(resume)resume();return}
  releaseAI();if(!cacheOnly)selectLocal();
  const job=preparing={id,cacheOnly,queued:queuedAction(resume),progress:{stage:'runtime'}};
  paintPreparation();
  try{
   aiWorker=id==='native'?nativeBridge():localWorker();
-  const result=await exchangeAI({model:id,spec:{...modelCatalog[id],cacheOnly,economy:!!navigator.connection?.saveData},cacheName:localCacheName},p=>{
+  const result=await exchangeAI({model:id,spec:{...modelCatalog[id],cacheOnly,audit,economy:!!navigator.connection?.saveData},cacheName:localCacheName},p=>{
    if(preparing!==job)return;
    job.progress=p;paintPreparation();
   });
@@ -115,7 +120,7 @@ function workingAI(label){
  aiClock=setInterval(()=>{
   if(!status.isConnected||!busy){stopClock();return}
   const elapsed=Math.floor((Date.now()-started)/1000);
-  if(elapsed>=5)status.textContent=label+' '+elapsed+'秒'
+  if(elapsed>=2)status.textContent=label+' '+elapsed+'秒'
  },1000);
 }
 

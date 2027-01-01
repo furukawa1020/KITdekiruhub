@@ -4,6 +4,7 @@ function weightStore(spec,cache,request,report=()=>{},unit=8*1024*1024){
  const {path,rev,file,bytes,hashes,cacheOnly}=spec;
  const url='https://huggingface.co/unsloth/'+path+'/resolve/'+rev+'/'+file;
  const legacy=url.replace('/'+rev+'/','/main/');
+ const stamp='X-Inshi-Chunk-SHA256';
  const key=i=>url+'?chunk='+unit+'-'+i*unit;
  const size=i=>Math.min(unit,bytes-i*unit);
  const blocks=Array.from({length:Math.ceil(bytes/unit)},(_,i)=>i);
@@ -35,6 +36,7 @@ function weightStore(spec,cache,request,report=()=>{},unit=8*1024*1024){
  }
  async function run(){
   const parts=[],partial=new Map();
+  const record=(i,blob)=>new Response(blob,{headers:hashes?{[stamp]:hashes[i]}:{}});
   let loaded=0,writable=!!cache,stopped=false;
   const status=stage=>report({stage,loaded:loaded+[...partial.values()].reduce((a,b)=>a+b,0),
    total:bytes,temporary:!writable});
@@ -51,7 +53,14 @@ function weightStore(spec,cache,request,report=()=>{},unit=8*1024*1024){
      try{
       const blob=await entry.blob();
       if(blob.size!==size(i))throw Error('invalid');
-      await verify(i,new Uint8Array(await blob.arrayBuffer()));
+      // 初回・旧キャッシュ・再検査時は本文を検証。通常の再起動では検証記録と長さを確認する。
+      const known=hashes?.[i]&&entry.headers.get(stamp)===hashes[i];
+      if(!known||spec.audit){
+       await verify(i,new Uint8Array(await blob.arrayBuffer()));
+       if(hashes&&!known&&writable){
+        try{await cache.put(key(i),record(i,blob))}catch{/* 有効な旧データは残す */}
+       }
+      }
       parts[i]=blob;loaded+=blob.size;status('verify');
      }catch{try{await cache.delete(key(i))}catch{writable=false}}
     }
@@ -94,7 +103,7 @@ function weightStore(spec,cache,request,report=()=>{},unit=8*1024*1024){
        await verify(i,buf);
        const blob=new Blob([buf]);
        if(writable){
-        try{await cache.put(key(i),new Response(blob))}catch{writable=false}
+        try{await cache.put(key(i),record(i,blob))}catch{writable=false}
        }
        parts[i]=blob;loaded+=used;
       }
