@@ -23,6 +23,8 @@ export function integrate(html){
  once('function go(tab,idx){','function go(tab,idx){\n cancelReservation();');
  const actions="if(a==='ai-stop'||(a==='close'&&busy&&pendingAI))return releaseAI();";
  once(actions,actions+"\n if(a==='drop-queue')return cancelReservation(true);\n if(a==='reselect-ai'&&!busy)return switchModel();\n if(['gpt','more','disconnect'].includes(a))cancelReservation();");
+ once('if(next?.question===active.generated?.question)return go(\'practice\');',
+  "if(a==='next-created'&&next?.question&&row.topic===active.topic&&row.index===active.index&&next.question===active.generated?.question)return go('practice');");
  const transcriptEnd='${transcript(row.turns)}</details>';
  once(transcriptEnd,transcriptEnd+'\n ${compareResponse(row,true)}\n ${retryOptions(row,i)}');
  const hint='<div id="hint" class="hinttext"';
