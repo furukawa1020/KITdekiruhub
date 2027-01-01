@@ -1,5 +1,35 @@
+// Wllamaのストリームを読み、JSONオブジェクトの値が閉じた時だけプレビューを送る。
+async function streamReview(iterable,notify){
+ let text='',quoted=false,escape=false,depth=0,shown=0;
+ for await(const chunk of iterable){
+  const value=chunk?.choices?.[0]?.delta?.content;
+  if(typeof value!=='string')continue;
+  for(const c of value){
+   text+=c;
+   if(text.length>12000)throw Error('shape');
+   if(quoted){
+    if(escape)escape=false;
+    else if(c==='\\')escape=true;
+    else if(c==='"')quoted=false;
+    continue;
+   }
+   if(c==='"'){quoted=true;continue}
+   if(c==='{')depth++;
+   if(c==='}')depth--;
+   if(c!==','||depth!==1)continue;
+   let partial;
+   try{partial=JSON.parse(text.slice(0,-1)+'}')}catch{continue}
+   const keys=Object.keys(partial);
+   if(keys.length<=shown||keys.length>2||keys.some(k=>!['strength','improvement','example'].includes(k)||
+     typeof partial[k]!=='string'||partial[k].trim().length<4||partial[k].length>150||/<\||<\/?think>/i.test(partial[k])))continue;
+   shown=keys.length;
+   notify({stage:'review',partial});
+  }
+ }
+ return text;
+}
 // 外部モジュールと重みの取得はここだけで行う。回答と資料は起動完了後に受け取る。
-function inferenceWorker(weightStore,inferenceAssets,weightHashes){
+function inferenceWorker(weightStore,inferenceAssets,weightHashes,streamReview){
  let infer,last=-Infinity,stage='',temporary=false;
  function progress(info){
   temporary=temporary||!!info.temporary;
@@ -71,6 +101,11 @@ function inferenceWorker(weightStore,inferenceAssets,weightHashes){
  self.onmessage=async({data})=>{
   try{
    if(data.model){await start(data);postMessage({ready:true,temporary});return}
+   if(data.review){
+    const stream=await infer({...data.request,stream:true},data.schema);
+    const reply=await streamReview(stream,progress);
+    postMessage({reply});return;
+   }
    const result=await infer(data.request,data.schema,data.topic);
    const reply=result?.choices?.[0]?.message?.content;
    postMessage({reply:typeof reply==='string'?reply:''});
@@ -85,7 +120,7 @@ function inferenceWorker(weightStore,inferenceAssets,weightHashes){
  };
 }
 function localWorker(){
- const src='('+inferenceWorker.toString()+')('+weightStore.toString()+','+inferenceAssets.toString()+','+JSON.stringify(weightHashes)+')';
+ const src='('+inferenceWorker.toString()+')('+weightStore.toString()+','+inferenceAssets.toString()+','+JSON.stringify(weightHashes)+','+streamReview.toString()+')';
  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
  try{return new Worker(url,{type:'module',name:'inshi-local'})}
  finally{URL.revokeObjectURL(url)}
