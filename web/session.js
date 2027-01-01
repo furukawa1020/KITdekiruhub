@@ -110,7 +110,8 @@ async function prepareLocal(id,resume,cacheOnly=false,audit=false){
 const stopAIButton=()=>btn('ai-stop','中止','hint','id="local-stop" type="button"');
 let aiClock;
 function stopClock(){clearInterval(aiClock);aiClock=undefined}
-function workingAI(label){
+function workingAI(label,controller){
+ if(showReplyWait(label,controller))return;
  stopClock();
  const box=$('#new-status');
  if(!box)return;

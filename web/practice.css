@@ -67,3 +67,24 @@
  .stage .voice-open {margin-left:12px}
  .stage .selector {max-width:54%}
 }
+
+.interview #new-status:has(.wait-line) {margin:24px 0 0;scroll-margin-block:6px 100px}
+.wait-line {display:flex;align-items:center;gap:10px;min-height:55px;border-block:1px solid var(--line)}
+.wait-line strong {font-size:.94rem;color:var(--white);margin:0;font-weight:650}
+.wait-line .wait-time {font:500 .86rem var(--mono);color:var(--dim)}
+.interview .wait-line #local-stop {font-size:.89rem;margin-left:auto;min-height:44px;flex-shrink:0}
+.wait-pixels {display:flex;gap:3px}
+.wait-pixels i {width:5px;height:5px;background:var(--green);animation:wait-dots 1.2s steps(3,end) infinite}
+.wait-pixels i:nth-child(2) {animation-delay:.2s}
+.wait-pixels i:nth-child(3) {animation-delay:.4s}
+@keyframes wait-dots {0%,65%,100%{opacity:.55;transform:none}35%{opacity:1;transform:translateY(-5px)}}
+.interview #new-status .review-progress>span {padding:15px 0;border-top:0;border-bottom:1px solid var(--line)}
+.interview #new-status .review-progress strong {display:block;margin-bottom:3px}
+@media(max-width:385px){
+ .wait-line {gap:6px}
+ .wait-line strong,.interview .wait-line #local-stop {font-size:.82rem}
+ .wait-pixels {gap:2px}
+ .wait-pixels i {width:4px;height:4px}
+}
+.sent-answer p {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.interview:has([data-reply-wait]) :is(.voice-open,.selector) {opacity:.62;pointer-events:none}

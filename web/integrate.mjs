@@ -50,5 +50,18 @@ export function integrate(html){
  once('function go(tab,idx){\n cancelReservation();','function go(tab,idx){\n cancelReservation();\n closeVoice();');
  once('function practice(){','function practice(){\n closeVoice();');
  once('function practiceMenu(){','function practiceMenu(){\n closeVoice();');
+ once("busy=true;ta.readOnly=true;ta.blur();send.disabled=true;send.innerHTML='<i class=\"progressive\"></i> 確認中';",
+  "busy=true;ta.readOnly=true;ta.blur();send.disabled=true;ta.form.dataset.replyWait='true';");
+ once("const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),50000);\n try{\n  let data;",
+  "const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(new DOMException('timeout','TimeoutError')),50000);\n try{\n  let data;");
+ const call="const resp=await pagesConnection.call('answer',";
+ once(call,"workingAI(turns.length===3?'GPTが講評を作成中':'GPTが追質問を作成中',ctrl);\n  "+call);
+ once('data=await resp.json().catch(()=>null);reportUsage(data?.remaining);',
+  'data=await resp.json().catch(()=>null);ensureReplyCurrent(ctrl.signal);reportUsage(data?.remaining);');
+ once("workingAI(turns.length===3?'講評を作成中…':'回答を確認中…');",
+  "workingAI(turns.length===3?'講評をまとめています':'追質問を考えています');");
+ const afterError="if(!useGPT){lastError=aiFailure(err);const st=$('#new-status');if(st)st.textContent=''}";
+ once(afterError,afterError+"\n  else if(ctrl.signal.aborted)lastError=ctrl.signal.reason?.name==='TimeoutError'?errors.timeout:'待機をやめました。送信済みの分は利用回数に含まれる場合があります。';");
+ once('}finally{stopClock();busy=false;clearTimeout(timer)}','}finally{stopClock();busy=false;clearTimeout(timer);restoreAnswer(ta)}');
  return html;
 }

@@ -32,3 +32,33 @@ test('保存が拒否されたときに保存済みと表示しない',()=>{
  const {writeDraft}=setup({$:()=>notice,active:{},save:()=>false,remembered:true});
  writeDraft({});assert.equal(notice.textContent,'保存できません');
 });
+
+test('GPTの待機をやめた後に届いた結果と、期限切れの結果を区別して破棄する',()=>{
+ const {ensureReplyCurrent}=setup();
+ const ctrl=new AbortController();
+ assert.doesNotThrow(()=>ensureReplyCurrent(ctrl.signal));
+ ctrl.abort();
+ assert.throws(()=>ensureReplyCurrent(ctrl.signal),/cancelled/);
+ const timeout=new AbortController();
+ timeout.abort(new DOMException('timeout','TimeoutError'));
+ assert.throws(()=>ensureReplyCurrent(timeout.signal),/timeout/);
+});
+
+test('待ち時間に送信した文章を安全に見返せて、再試行では表示も時計も増えない',()=>{
+ const seconds=[],panels=[];
+ const element=()=>({children:[],append(...nodes){this.children.push(...nodes)}});
+ const form={dataset:{replyWait:'true'}},ta={form,readOnly:true,value:'<img src=x>'};
+ const stop={},title={},box={isConnected:true,scrollIntoView(){},after:panel=>panels.push(panel),
+  querySelector:sel=>sel==='.wait-line'?box.innerHTML:sel==='#local-stop'?stop:title};
+ const env=setup({document:{createElement:element},$:s=>s==='#answer'?ta:box,
+  performance:{now:()=>10},clearInterval(){},setInterval:fn=>seconds.push(fn)});
+ assert.equal(env.showReplyWait('生成中'),true);
+ assert.equal(env.showReplyWait('再試行'),true);
+ assert.equal(title.textContent,'再試行');
+ assert.equal(stop.textContent,'中止');assert.equal(form.hidden,true);
+ assert.equal(seconds.length,1);assert.equal(panels.length,1);
+ const body=panels[0].children[1];
+ assert.equal(body.textContent,ta.value);assert.equal(body.innerHTML,undefined);
+ const ctrl=new AbortController();env.showReplyWait('GPT',ctrl);
+ assert.equal(stop.textContent,'待機をやめる');stop.onclick();assert.equal(ctrl.signal.aborted,true);
+});
