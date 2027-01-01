@@ -41,5 +41,14 @@ export function integrate(html){
  once("ta.oninput=()=>{active.draft=ta.value;save('current',active);","bindComposer(ta);\n ta.oninput=()=>{active.draft=ta.value;writeDraft(ta);");
  once("if(!answer){$('#error').textContent=","if(!answer&&!useGPT&&!activeModel&&!preparing)return modelPicker();\n if(!answer){$('#error').textContent=");
  once("if(!useGPT&&!activeModel)return modelPicker(()=>submit(question));","if(!useGPT&&preparing?.queued)return toast('準備ができると自動で送信します。編集すると予約を解除できます。');\n if(!useGPT&&!activeModel)return modelPicker(()=>submit(question));");
+ once("img-src data:; object-src 'none'","img-src data:; media-src blob:; object-src 'none'");
+ const turnCount='<small>/ 03</small></span></div>';
+ once(turnCount,turnCount+'\n ${voiceButton()}');
+ const form='<form id="answer-form">';
+ once(form,'${voicePanel()}\n '+form);
+ once('bindComposer(ta);\n ta.oninput=', 'mountVoice();\n bindComposer(ta);\n ta.oninput=');
+ once('function go(tab,idx){\n cancelReservation();','function go(tab,idx){\n cancelReservation();\n closeVoice();');
+ once('function practice(){','function practice(){\n closeVoice();');
+ once('function practiceMenu(){','function practiceMenu(){\n closeVoice();');
  return html;
 }
