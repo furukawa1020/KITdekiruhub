@@ -30,3 +30,30 @@ test('回答を疑問形にしただけの文と追加条件を尋ねる文を�
  assert.ok(sameStatement('なぜＡＵＲＯＣですか？','AUROCです。'));
  assert.ok(!sameStatement('心拍変動を測る時間帯はどう揃えますか？','心拍変動を測ります。'));
 });
+
+test('講評の材料には3回答を含め、長文の上限を守る',()=>{
+ const {compactRequest}=setup();
+ const turns=['研究目的','比較群','限界'].map(segment=>({question:'どんな条件ですか？',answer:segment+'答'.repeat(1500)}));
+ const {request,schema}=compactRequest(turns,'資料'.repeat(900));
+ const body=request.messages.at(-1).content;
+ assert.match(body,/研究目的[\s\S]+比較群[\s\S]+限界/);
+ assert.ok(body.length<1900);
+ assert.deepEqual([...schema.required],['strength','improvement','example']);
+ assert.ok(request.max_tokens<=250);
+});
+test('講評の欠落・重複・途中までのJSONを練習記録に残さない',()=>{
+ const {readCompact}=setup();
+ const good={strength:'比較群が明確です。',improvement:'条件を揃えてください。',example:'同じ場所で比較します。'};
+ assert.deepEqual({...readCompact(JSON.stringify(good))},good);
+ for(const data of [{},{...good,example:''},{...good,improvement:good.strength},{...good,strength:null}]){
+  assert.throws(()=>readCompact(JSON.stringify(data)),/shape/);
+ }
+ assert.throws(()=>readCompact('{"strength":"未完'),/shape/);
+});
+test('回答例には最初の問いを使い、追加資料のない場合も生成できる',async()=>{
+ const env=setup({lookup:()=>null});
+ runInNewContext("activeModel='lite'; exchangeAI=async({request})=>{globalThis.prompt=request.messages[1].content;return {reply:JSON.stringify({strength:'対照群が明確',improvement:'標本数を説明',example:'同条件で計測する'})}}",env);
+ const result=await env.compactReview({topic:'plan'},[1,2,3].map(i=>({question:'質問'+i,answer:'回答'+i})));
+ assert.ok(env.prompt.startsWith('問1 質問1'));assert.doesNotMatch(env.prompt,/参考資料/);
+ assert.equal(result.example,'同条件で計測する');assert.equal(result.compact,true);
+});

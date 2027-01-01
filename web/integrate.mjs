@@ -13,10 +13,13 @@ export function integrate(html){
  once('\nstartPages();','\nstartPages().then(scheduleWarm);');
  const start='async function localAnswer(row,turns){';
  once(start,start+'\n if(turns.length<3&&shortMode(activeModel))return briefInterview(row,turns);');
+ const short='if(turns.length<3&&shortMode(activeModel))return briefInterview(row,turns);';
+ once(short,short+'\n if(turns.length===3&&modelCatalog[activeModel]?.bytes&&shortMode(activeModel))return compactReview(row,turns);');
  once('const data=final?await localJSON(', 'ctx.資料=interviewMaterial(row,turns.at(-1),turns.length===1?900:680);\n const data=final?await localJSON(');
  once('${prev?`<div class="feedback">','${prev&&!prev.brief?`<div class="feedback">');
  once("${btn('hint',icon('bulb')", "${prev?.brief?'':btn('hint',icon('bulb')");
- once("${e(r.feedback)}</p>", "${r.brief?'追質問のみ':e(r.feedback)}</p>");
+ if(!html.includes("r.compact?'講評は上の3項目にまとめました'"))once("${e(r.feedback)}</p>", "${r.brief?'追質問のみ':e(r.feedback)}</p>");
+ once("r.brief?'追質問のみ':e(r.feedback)", "r.compact?'講評は上の3項目にまとめました':r.brief?'追質問のみ':e(r.feedback)");
  once('function go(tab,idx){','function go(tab,idx){\n cancelReservation();');
  const actions="if(a==='ai-stop'||(a==='close'&&busy&&pendingAI))return releaseAI();";
  once(actions,actions+"\n if(a==='drop-queue')return cancelReservation(true);\n if(a==='reselect-ai'&&!busy)return switchModel();\n if(['gpt','more','disconnect'].includes(a))cancelReservation();");
