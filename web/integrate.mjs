@@ -1,0 +1,20 @@
+// 既存の公開画面のうち端末AIとの接続部だけを更新する。
+export function integrate(html){
+ if(!html.includes('async function localAnswer(')){
+  if(html.includes('id="answer-form"'))throw Error('面接画面の構造が変わっています');
+  return html;
+ }
+ const once=(before,after)=>{
+  if(html.includes(after))return;
+  if(!html.includes(before)||html.indexOf(before)!==html.lastIndexOf(before))
+   throw Error('接続位置を確認してください '+before);
+  html=html.replace(before,()=>after);
+ };
+ const start='async function localAnswer(row,turns){';
+ once(start,start+'\n if(turns.length<3&&shortMode(activeModel))return briefInterview(row,turns);');
+ once('const data=final?await localJSON(', 'ctx.資料=interviewMaterial(row,turns.at(-1),turns.length===1?900:680);\n const data=final?await localJSON(');
+ once('${prev?`<div class="feedback">','${prev&&!prev.brief?`<div class="feedback">');
+ once("${btn('hint',icon('bulb')", "${prev?.brief?'':btn('hint',icon('bulb')");
+ once("${e(r.feedback)}</p>", "${r.brief?'追質問のみ':e(r.feedback)}</p>");
+ return html;
+}

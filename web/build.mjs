@@ -1,3 +1,4 @@
+import {integrate} from "./integrate.mjs";
 // node web/build.mjs upstream dist
 // upstream は gh-pages のチェックアウト。元のHTMLと静的資材を残し、端末AIの範囲のみ更新する。
 import {readFileSync,writeFileSync,cpSync} from 'node:fs';
@@ -6,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {Script} from 'node:vm';
 
-const modules=['policy','hashes','weights','runtime','native','worker','session','picker'];
+const modules=['policy','hashes','weights','runtime','native','worker','session','interview','picker'];
 export const code=modules.map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
 const from='// BEGIN inshi local inference';
 const to='// END inshi local inference';
@@ -16,6 +17,7 @@ const css='<style id="ai-loading-style">\n'+
  '#ai-preparation progress{display:block;width:100%;height:4px;margin-top:6px;accent-color:var(--green)}\n'+
  '#inside #clear-local{font-size:.78rem;margin-top:18px;text-align:left}#clear-local[hidden]{display:none}\n'+
  '#inside .model-list label{gap:8px}#inside .model-list b{font-size:.93rem}#inside .model-list small{white-space:nowrap}\n'+
+ '#inside .short-option{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:.86rem;line-height:1.6}#inside .short-option input{accent-color:var(--green);width:17px;height:17px;margin:0;flex:none}\n'+
  '</style>';
 const bar='<div class="wrap" id="ai-preparation" role="status" aria-live="polite"></div>';
 export const digest=src=>createHash('sha256').update(src).digest('base64');
@@ -38,6 +40,7 @@ export function transform(html){
   single(html,'</head>');single(html,'<main id="main"');
   html=html.replace('</head>',()=>css+'\n</head>').replace('<main id="main"',()=>bar+'\n<main id="main"');
  }
+ html=integrate(html);
  const start=single(html,'<script>')+8;
  const end=single(html,'</script>');
  const src=html.slice(start,end);
