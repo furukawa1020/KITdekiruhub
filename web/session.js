@@ -76,16 +76,16 @@ function queueLocal(resume){
  preparing.queued=queuedAction(resume);
  paintPreparation();
 }
-async function prepareLocal(id,resume){
+async function prepareLocal(id,resume,cacheOnly=false){
  if(busy)return;
  if(preparing?.id===id){queueLocal(resume);return}
  if(activeModel===id){selectLocal();if(resume)resume();return}
- releaseAI();selectLocal();
- const job=preparing={id,queued:queuedAction(resume),progress:{stage:'runtime'}};
+ releaseAI();if(!cacheOnly)selectLocal();
+ const job=preparing={id,cacheOnly,queued:queuedAction(resume),progress:{stage:'runtime'}};
  paintPreparation();
  try{
   aiWorker=id==='native'?nativeBridge():localWorker();
-  const result=await exchangeAI({model:id,spec:modelCatalog[id],cacheName:localCacheName},p=>{
+  const result=await exchangeAI({model:id,spec:{...modelCatalog[id],cacheOnly,economy:!!navigator.connection?.saveData},cacheName:localCacheName},p=>{
    if(preparing!==job)return;
    job.progress=p;paintPreparation();
   });
@@ -94,10 +94,11 @@ async function prepareLocal(id,resume){
   activeModel=id;preparing=null;
   paintPreparation();
   if(result.temporary)toast('端末AIの準備完了。空き容量不足などのため一時利用です。');
-  if(!job.queued?.run()&&!result.temporary)toast(modelName(id)+' の準備ができました。');
+  if(!job.queued?.run()&&!result.temporary&&!cacheOnly)toast(modelName(id)+' の準備ができました。');
  }catch(err){
   if(preparing!==job)return;
   releaseAI();
+  if(cacheOnly&&!job.queued)return;
   paintPreparation(localErrors[err.message]||localErrors.download);
  }finally{job.queued?.dispose()}
 }

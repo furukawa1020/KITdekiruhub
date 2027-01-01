@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {Script} from 'node:vm';
 
-const modules=['policy','hashes','weights','runtime','native','worker','session','interview','picker'];
+const modules=['policy','hashes','weights','runtime','native','worker','session','warm','interview','picker'];
 export const code=modules.map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
 const from='// BEGIN inshi local inference';
 const to='// END inshi local inference';
@@ -18,6 +18,10 @@ const css='<style id="ai-loading-style">\n'+
  '#inside #clear-local{font-size:.78rem;margin-top:18px;text-align:left}#clear-local[hidden]{display:none}\n'+
  '#inside .model-list label{gap:8px}#inside .model-list b{font-size:.93rem}#inside .model-list small{white-space:nowrap}\n'+
  '#inside .short-option{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:.86rem;line-height:1.6}#inside .short-option input{accent-color:var(--green);width:17px;height:17px;margin:0;flex:none}\n'+
+ '#ai-settings{margin-top:16px;border-top:1px solid var(--line);padding-top:13px}#ai-settings summary{font-size:.9rem;cursor:pointer;color:var(--soft)}#ai-settings [hidden]{display:none!important}\n'+
+ '#inside #ai-settings .hint{display:block;padding:6px 0;white-space:normal;margin:6px 0}#inside #ai-settings p{font-size:.82rem;line-height:1.6;margin-top:10px}#transfer-warning:empty{display:none}\n'+
+ '#inside #transfer-warning{font-size:.86rem;color:var(--green);margin-top:12px}#inside #model-info{font-size:.84rem;line-height:1.55}#inside .model-list b{overflow-wrap:anywhere}\n'+
+ '@media(max-width:390px){#inside .model-list b,#inside .model-list small{font-size:.8rem}#inside .model-options{flex-wrap:wrap;gap:8px}#inside .model-list label{gap:6px}}\n'+
  '</style>';
 const bar='<div class="wrap" id="ai-preparation" role="status" aria-live="polite"></div>';
 export const digest=src=>createHash('sha256').update(src).digest('base64');

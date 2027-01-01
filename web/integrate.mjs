@@ -10,6 +10,7 @@ export function integrate(html){
    throw Error('接続位置を確認してください '+before);
   html=html.replace(before,()=>after);
  };
+ once('\nstartPages();','\nstartPages().then(scheduleWarm);');
  const start='async function localAnswer(row,turns){';
  once(start,start+'\n if(turns.length<3&&shortMode(activeModel))return briefInterview(row,turns);');
  once('const data=final?await localJSON(', 'ctx.資料=interviewMaterial(row,turns.at(-1),turns.length===1?900:680);\n const data=final?await localJSON(');
