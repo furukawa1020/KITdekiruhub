@@ -1,0 +1,39 @@
+/* 回答が短いときは狭い端末にも余白を残し、長いときだけ回答欄を広げる。 */
+.interview #answer {max-height:min(31svh,300px);overflow-y:auto;scroll-padding-bottom:6px}
+.interview .composer:has(#answer:not(:placeholder-shown)) #answer {margin-bottom:4px}
+.draft-meta {display:flex;gap:8px;justify-content:space-between;align-items:center;min-height:22px;font-size:.76rem;color:var(--dim);margin-bottom:5px}
+.draft-meta .counter {font-size:.76rem}
+.composer:has(#answer:placeholder-shown) .draft-meta {display:none}
+.engine .loaded:before {content:"";width:5px;height:5px;background:var(--green);margin-right:6px}
+.compose-bottom .answer-tools {margin-left:auto}
+.compose-bottom #submit {min-width:7.9em}
+#answer-form {scroll-margin-block:14px}
+#answer-form #submit:disabled {opacity:.72}
+.interview #new-status:empty {display:none}
+@media(max-width:760px){
+ .compose-bottom #submit {min-width:6.1em;padding-inline:9px}
+ .compose-bottom .answer-tools .newq span {display:none}
+ .interview .composer:has(#answer:not(:placeholder-shown)) #answer {margin-bottom:3px}
+ .interview .composer {margin-top:clamp(19px,3.7svh,31px)}
+ .stage {row-gap:25px}
+ #main:has(>.interview) {padding-top:clamp(12px,calc((100svh - 610px)*.27),90px)}
+ .interview #answer {max-height:clamp(115px,25svh,200px);line-height:1.65}
+ .interview.compact-input .stage {grid-template-columns:minmax(0,1fr) 59px;row-gap:5px}
+ .interview.compact-input .stage .question-meta {flex-direction:row;align-items:center;gap:13px}
+ .interview.compact-input .stage .selector {max-width:62%;font-size:.82rem}
+ .interview.compact-input .stage .fish svg {max-height:47px}
+ .interview.compact-input .speech:after {height:10px;width:14px;left:88%}
+ .interview.compact-input .paper {min-height:65px;padding:11px 15px}
+ .interview.compact-input .question {font-size:1.07rem;line-height:1.4}
+ .interview.compact-input .composer {padding-block:10px 8px;margin-top:15px}
+ .interview.compact-input #answer {min-height:58px;max-height:94px;line-height:1.5}
+ #main:has(>.compact-input) {padding-top:3px}
+}
+@media(max-width:355px){
+ .interview .composer {padding-inline:8px}
+ .compose-bottom .engine button {min-width:34px;font-size:.81rem;padding-inline:4px}
+ .compose-bottom .engine button:first-child {margin-left:-4px}
+ .compose-bottom .answer-tools button {min-width:35px;padding-inline:5px}
+ .compose-bottom #submit {min-width:5.5em;padding-inline:6px;font-size:.85rem}
+ .compose-bottom {gap:2px}
+}

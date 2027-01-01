@@ -31,5 +31,15 @@ export function integrate(html){
  once(hint,'${compareResponse(active)}\n '+hint);
  const disconnect="if(a==='disconnect'&&!busy)";
  once(disconnect,"if(a==='retry-turn')return retryTurn(idx,Number(b.dataset.turn));\n "+disconnect);
+ const counter='<span class="counter"><span id="length">0</span> / 1500</span>';
+ const footer='<div class="compose-bottom">';
+ if(!html.includes('id="draft-note"')){
+  if(html.split(counter).length!==2)throw Error('文字数の表示位置を確認してください');
+  html=html.replace(counter,'');
+  once(footer,'<div class="draft-meta"><span id="draft-note"></span>'+counter+'</div>\n '+footer);
+ }
+ once("ta.oninput=()=>{active.draft=ta.value;save('current',active);","bindComposer(ta);\n ta.oninput=()=>{active.draft=ta.value;writeDraft(ta);");
+ once("if(!answer){$('#error').textContent=","if(!answer&&!useGPT&&!activeModel&&!preparing)return modelPicker();\n if(!answer){$('#error').textContent=");
+ once("if(!useGPT&&!activeModel)return modelPicker(()=>submit(question));","if(!useGPT&&preparing?.queued)return toast('準備ができると自動で送信します。編集すると予約を解除できます。');\n if(!useGPT&&!activeModel)return modelPicker(()=>submit(question));");
  return html;
 }
