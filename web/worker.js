@@ -1,0 +1,84 @@
+// 外部モジュールと重みの取得はここだけで行う。回答と資料は起動完了後に受け取る。
+function inferenceWorker(weightStore,inferenceAssets){
+ let infer,last=-Infinity,stage='',temporary=false;
+ function progress(info){
+  temporary=temporary||!!info.temporary;
+  const now=performance.now();
+  if(stage===info.stage&&now-last<180&&info.loaded!==info.total)return;
+  stage=info.stage;last=now;
+  postMessage({progress:{...info,temporary}});
+ }
+ async function start({model,spec,cacheName}){
+  let cache;
+  try{cache=await caches.open(cacheName)}catch{}
+  const assets=inferenceAssets(cache,self.fetch.bind(self));
+  self.fetch=assets.fetchAsset;
+  progress({stage:'runtime'});
+  if(spec.bytes){
+   const store=weightStore(spec,cache,self.fetch,progress);
+   const library=assets.library(assets.cpu).then(({Wllama})=>
+    new Wllama({default:assets.wasm},{suppressNativeLog:true,logger:{log(){},debug(){},info(){},warn(){},error(){}}}));
+   const weights=async()=>{
+    if(model==='cpu'){
+     const engine=await library;
+     let old;
+     try{
+      old=(await engine.modelManager.getModels()).find(m=>m.url===store.legacy&&m.size===spec.bytes&&!m.mmprojUrl&&!m.draftUrl&&!m.loraUrls.length);
+     }catch{}
+     if(old)return old;
+    }
+    return store.read();
+   };
+   const [engine,file]=await Promise.all([library,weights()]);
+   progress({stage:'init'});
+   await engine.loadModel(file,{n_threads:1,n_ctx:4096,n_gpu_layers:0,n_batch:256,n_ubatch:128});
+   infer=(req,schema)=>{
+    // 小型モデルでは長い対話例が混ざりやすい。例示を短くし、疑問文の形式を制約する。
+    if(model==='lite'&&schema.properties?.next){
+     const last=req.messages.at(-1);
+     const example=[{role:'user',content:'回答：利用者の評価を比較します。'},
+      {role:'assistant',content:JSON.stringify({next:'利用者の評価をどのように測りますか？',feedback:'比較する方針が明確です。',hint:'測定方法を説明しましょう。'})}];
+     schema.properties.next={type:'string',pattern:'^[^"。？\\n]{4,65}？$'};
+     req={...req,messages:[req.messages[0],...example,last],max_tokens:190};
+    }
+    return engine.createChatCompletion({...req,chat_template_kwargs:{enable_thinking:false},
+     response_format:{type:'json_schema',json_schema:{name:'practice',strict:true,schema}}});
+   };
+  }else{
+   const [gpu,{CreateMLCEngine,prebuiltAppConfig}]=await Promise.all([
+    navigator.gpu?.requestAdapter({powerPreference:'high-performance'}),assets.library(assets.gpu)]);
+   if(!gpu)throw Error('gpu');
+   const id='Qwen3.5-'+model+'-q4f'+(gpu.features.has('shader-f16')?'16':'32')+'_1-MLC';
+   const entry=prebuiltAppConfig.model_list.find(m=>m.model_id===id);
+   if(!entry)throw Error('model');
+   const engine=await CreateMLCEngine(id,{appConfig:{model_list:[entry],cacheBackend:'cache'},logLevel:'SILENT',
+    initProgressCallback:p=>progress({stage:p.progress>=1?'init':'gpu',ratio:p.progress})});
+   infer=async(req,schema)=>{
+    await engine.resetChat();
+    return engine.chat.completions.create({...req,extra_body:{enable_thinking:false},response_format:{type:'json_object',schema:JSON.stringify(schema)}});
+   };
+  }
+  self.fetch=()=>Promise.reject(Error('offline'));
+ }
+ self.onmessage=async({data})=>{
+  try{
+   if(data.model){await start(data);postMessage({ready:true,temporary});return}
+   const result=await infer(data.request,data.schema);
+   const reply=result?.choices?.[0]?.message?.content;
+   postMessage({reply:typeof reply==='string'?reply:''});
+  }catch(err){
+   const reason=String(err?.message||err);
+   const error=/out of memory|buffer size|device lost|insufficient memory|allocat/i.test(reason)?'memory':
+    /quotaexceeded|disk space|storage quota/i.test(reason)?'space':
+    /context.*(exceed|long)|exceed.*context/i.test(reason)?'context':
+    /gpu|shader|adapter/i.test(reason)?'gpu':data.model?'download':'infer';
+   postMessage({error});
+  }
+ };
+}
+function localWorker(){
+ const src='('+inferenceWorker.toString()+')('+weightStore.toString()+','+inferenceAssets.toString()+')';
+ const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+ try{return new Worker(url,{type:'module',name:'inshi-local'})}
+ finally{URL.revokeObjectURL(url)}
+}
