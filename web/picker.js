@@ -36,6 +36,7 @@ if(typeof window!=='undefined')window.addEventListener('online',()=>{
  if($('#ai-preparation [role=alert]')||$('#transfer-warning'))toast('接続が戻りました。端末AIを選んで再開できます。');
 });
 function paintPreparation(error){
+ syncComposer();
  const bar=$('#ai-preparation');
  if(!bar)return;
  bar.setAttribute('role','group');bar.removeAttribute('aria-live');
@@ -60,7 +61,7 @@ function paintPreparation(error){
  else progress.removeAttribute('value');
  const queued=!!preparing.queued;
  bar.querySelector('[data-action=drop-queue]').hidden=!queued;
- const stage=queued?'準備後に実行':preparing.cacheOnly?'自動起動':'端末AI';
+ const stage=queued?'準備後に自動送信':preparing.cacheOnly?'自動起動':'端末AI';
  const title=stage+' · '+({transfer:'受信中',verify:'保存分を照合中',init:'起動中',lock:'別タブの完了待ち',retry:'再接続中',runtime:'準備中',gpu:'GPUの準備中'}[p.stage]||'準備中');
  const label=$('#ai-stage');
  if(label.getAttribute('aria-label')!==title){
@@ -125,9 +126,10 @@ async function modelPicker(resume,message=''){
   if(!changed)brief.checked=shortMode(id);
   $('#model-info').textContent=m.vram?'4ビット量子化。GPUメモリの目安は '+m.vram+'。':
    id==='native'?'導入済みの内蔵AIで処理します。':
-   (id==='lite'?'軽量版。精度より通信量を優先します。':'標準版。精度を優先します。')+
+   (id==='lite'?'軽量版。':'標準版。')+
    (need?'初回は実行ファイルも取得します。':'保存したモデルを確認して起動します。');
-  if(m.bytes&&brief.checked)$('#model-info').textContent+=' 講評は短くまとめます。';
+  if(resume)$('#model-info').textContent+=' 準備が終わると自動で練習を続けます。';
+  else if(!current&&view==='practice')$('#model-info').textContent+=' 準備中も回答を書けます。';
   warmLabel.hidden=!m.bytes;
   $('#audit-label').hidden=!stored;
   if(!stored)audit.checked=false;

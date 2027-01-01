@@ -1,0 +1,62 @@
+// 最初の回答を書いている間にも、本人の操作でモデルを準備できる。
+function submitCaption({cloud,signed,ready,loading,queued,hasText,final}){
+ if(cloud&&!signed)return 'ログイン';
+ if(!cloud&&!ready){
+  if(queued)return '予約済み';
+  if(loading)return hasText?'予約する':'準備中';
+  if(!hasText)return 'AIを準備';
+ }
+ return final?'講評を見る':'回答する';
+}
+function syncComposer(){
+ if(typeof document==='undefined')return;
+ const ta=$('#answer'),send=$('#submit');
+ if(!ta||!send||ta.readOnly)return;
+ const hasText=!!ta.value.trim();
+ const label=submitCaption({cloud:useGPT,signed:!!account,ready:!!activeModel,loading:!!preparing,
+  queued:!!preparing?.queued,hasText,final:active.turns.length===2});
+ if(send.textContent!==label)send.textContent=label;
+ send.disabled=!useGPT&&!hasText&&!!preparing;
+ const device=$('#answer-form [data-action=device]');
+ if(device){
+  const title=activeModel?modelName(activeModel)+' を使用中':preparing?'端末AIを準備中':'端末AIを選ぶ';
+  device.title=title;device.setAttribute('aria-label',title);
+  device.classList.toggle('loaded',!useGPT&&!!activeModel);
+ }
+}
+function writeDraft(ta){
+ const saved=save('current',active);
+ const notice=$('#draft-note');
+ if(notice)notice.textContent=saved?(remembered?'端末に保存済み':'このタブに保存済み'):'保存できません';
+ syncComposer();
+}
+function fitAnswer(ta){
+ // 入力中のカーソル位置とスクロールを保ち、長文だけを枠内でスクロールする。
+ const top=ta.scrollTop;
+ ta.style.height='0px';
+ ta.style.height=ta.scrollHeight+'px';
+ ta.scrollTop=document.activeElement===ta&&ta.selectionStart===ta.value.length?ta.scrollHeight:top;
+}
+function positionComposer(){
+ const ta=document.querySelector('#answer');
+ if(!ta)return;
+ const win=window.visualViewport,height=win?.height||window.innerHeight;
+ const small=window.innerWidth<=760&&height<=540&&(!win||win.scale===1);
+ ta.closest('.interview').classList.toggle('compact-input',small);
+ fitAnswer(ta);
+ if(document.activeElement!==ta||window.innerWidth>760||win?.scale>1)return;
+ const form=ta.form.getBoundingClientRect();
+ const offset=win?.offsetTop||0,over=form.bottom-offset-height+10;
+ if(over>0)window.scrollBy(0,Math.min(over,Math.max(0,form.top-offset)));
+}
+function bindComposer(ta){
+ if(ta.value&&local)$('#draft-note').textContent=remembered?'端末に保存済み':'このタブに保存済み';
+ syncComposer();
+ ta.addEventListener('input',positionComposer);
+ ta.addEventListener('focus',()=>requestAnimationFrame(positionComposer));
+ positionComposer();
+}
+if(typeof window!=='undefined'){
+ window.addEventListener('resize',positionComposer);
+ window.visualViewport?.addEventListener('resize',positionComposer);
+}
