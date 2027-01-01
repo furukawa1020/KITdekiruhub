@@ -60,3 +60,49 @@ if(typeof window!=='undefined'){
  window.addEventListener('resize',positionComposer);
  window.visualViewport?.addEventListener('resize',positionComposer);
 }
+
+// 同じ処理の待ち表示を一か所にまとめる。途中の講評もこの領域だけを更新する。
+function showReplyWait(label,controller){
+ const box=$('#new-status'),ta=$('#answer');
+ if(!ta?.readOnly||!box)return false;
+ const form=ta.form;
+ if(!form?.dataset.replyWait)return false;
+ const first=!box.querySelector('.wait-line');
+ if(first){
+  form.hidden=true;
+  const answer=document.createElement('details'),title=document.createElement('summary'),body=document.createElement('p');
+  answer.className='sent-answer previous';
+  title.textContent='いまの回答を読む';
+  body.textContent=ta.value;
+  answer.append(title,body);box.after(answer);
+  box.innerHTML='<span class="wait-line"><span class="wait-pixels" aria-hidden="true"><i></i><i></i><i></i></span>'+
+   '<strong></strong><span class="wait-time" aria-hidden="true"></span>'+
+   '<button id="local-stop" class="hint" type="button"></button></span>';
+  const started=performance.now(),out=box.querySelector('.wait-time');
+  stopClock();
+  aiClock=setInterval(()=>{
+   if(!box.isConnected||!busy){stopClock();return}
+   out.textContent=Math.floor((performance.now()-started)/1000)+'秒';
+  },1000);
+  box.scrollIntoView({block:'nearest'});
+ }
+ box.querySelector('strong').textContent=label.replace(/…+$/,'');
+ const stop=box.querySelector('#local-stop');
+ stop.textContent=controller?'待機をやめる':'中止';
+ stop.onclick=()=>{
+  if(controller)controller.abort();
+  else releaseAI();
+ };
+ return true;
+}
+function restoreAnswer(ta){
+ if(!ta.isConnected)return;
+ const box=$('#new-status');
+ if(box)box.replaceChildren();
+ document.querySelector('.sent-answer')?.remove();
+ delete ta.form.dataset.replyWait;ta.form.hidden=false;
+ syncComposer();positionComposer();
+}
+function ensureReplyCurrent(signal){
+ if(signal.aborted)throw Error(signal.reason?.name==='TimeoutError'?'timeout':'cancelled');
+}
