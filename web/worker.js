@@ -1,5 +1,5 @@
 // 外部モジュールと重みの取得はここだけで行う。回答と資料は起動完了後に受け取る。
-function inferenceWorker(weightStore,inferenceAssets){
+function inferenceWorker(weightStore,inferenceAssets,weightHashes){
  let infer,last=-Infinity,stage='',temporary=false;
  function progress(info){
   temporary=temporary||!!info.temporary;
@@ -15,6 +15,8 @@ function inferenceWorker(weightStore,inferenceAssets){
   self.fetch=assets.fetchAsset;
   progress({stage:'runtime'});
   if(spec.bytes){
+   spec.hashes=weightHashes[spec.rev+"/"+spec.file];
+   if(!spec.hashes)throw Error("checksum");
    const store=weightStore(spec,cache,self.fetch,progress);
    const library=assets.library(assets.cpu).then(({Wllama})=>
     new Wllama({default:assets.wasm},{suppressNativeLog:true,logger:{log(){},debug(){},info(){},warn(){},error(){}}}));
@@ -68,7 +70,7 @@ function inferenceWorker(weightStore,inferenceAssets){
    postMessage({reply:typeof reply==='string'?reply:''});
   }catch(err){
    const reason=String(err?.message||err);
-   const error=/out of memory|buffer size|device lost|insufficient memory|allocat/i.test(reason)?'memory':
+   const error=reason==='checksum'||reason==='format'?'checksum':/out of memory|buffer size|device lost|insufficient memory|allocat/i.test(reason)?'memory':
     /quotaexceeded|disk space|storage quota/i.test(reason)?'space':
     /context.*(exceed|long)|exceed.*context/i.test(reason)?'context':
     /gpu|shader|adapter/i.test(reason)?'gpu':data.model?'download':'infer';
@@ -77,7 +79,7 @@ function inferenceWorker(weightStore,inferenceAssets){
  };
 }
 function localWorker(){
- const src='('+inferenceWorker.toString()+')('+weightStore.toString()+','+inferenceAssets.toString()+')';
+ const src='('+inferenceWorker.toString()+')('+weightStore.toString()+','+inferenceAssets.toString()+','+JSON.stringify(weightHashes)+')';
  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
  try{return new Worker(url,{type:'module',name:'inshi-local'})}
  finally{URL.revokeObjectURL(url)}
