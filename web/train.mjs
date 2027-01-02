@@ -14,7 +14,7 @@ export function features(text){
   for(let i=0;i<chars.length;i++){
    for(let size=2;size<=3&&i+size<=chars.length;size++){
     const part=chars.slice(i,i+size).join('');
-    if(!/^[ぁ-ゖ]+$/u.test(part))out.add(part);
+    if(!/[ぁ-ゖ]/u.test(part))out.add(part);
    }
   }
  }
