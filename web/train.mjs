@@ -24,7 +24,9 @@ export function scoreText(model,text){
  const scores=new Float64Array(model.count);
  for(const term of features(text)){
   const terms=model.index[term];
-  if(Array.isArray(terms))for(let i=0;i<terms.length;i+=2)scores[terms[i]]+=terms[i+1];
+  // 日本語の専門語は複数の部分文字列が一致する。単一の特徴になる英単語も同程度に扱う。
+  const factor=/^[a-z][a-z0-9]{2,}$/.test(term)?3:1;
+  if(Array.isArray(terms))for(let i=0;i<terms.length;i+=2)scores[terms[i]]+=terms[i+1]*factor;
  }
  return scores;
 }
