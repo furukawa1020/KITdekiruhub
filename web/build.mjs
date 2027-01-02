@@ -1,3 +1,4 @@
+import {train,features,scoreText,readRows} from './train.mjs';
 import {integrate} from "./integrate.mjs";
 // node web/build.mjs upstream dist
 // upstream は gh-pages のチェックアウト。元のHTMLと静的資材を残し、端末AIの範囲のみ更新する。
@@ -7,8 +8,12 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {Script} from 'node:vm';
 
-const modules=['policy','hashes','weights','runtime','native','worker','session','warm','interview','compact','rehearsal','voice','practice','picker'];
-export const code=modules.map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
+const rows=readRows(['core','plan','reason'].map(name=>new URL(name+'.tsv',import.meta.url)));
+const inference=[features.toString(),scoreText.toString(),
+ 'const rapidModel='+JSON.stringify(train(rows))+';',
+ 'const rapidBank='+JSON.stringify(rows.map(({train,check,...item})=>item))+';'].join('\n');
+const modules=['policy','hashes','weights','runtime','native','worker','session','warm','interview','compact','rehearsal','voice','practice','rapid','picker'];
+export const code=inference+'\n'+modules.map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
 const from='// BEGIN inshi local inference';
 const to='// END inshi local inference';
 const css='<style id="ai-loading-style">\n'+
